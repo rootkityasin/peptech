@@ -252,8 +252,9 @@ export async function prepareCheckout(input: {
   return result
 }
 
-export async function checkoutStatus(attemptId: string, token: string): Promise<CheckoutSession> {
-  return commerceRequest(`/store/custom/checkout?attempt_id=${encodeURIComponent(attemptId)}`, token)
+export async function checkoutStatus(attemptId: string, token: string, txnRef?: string): Promise<CheckoutSession> {
+  const suffix = txnRef ? `&txn_ref=${encodeURIComponent(txnRef)}` : ""
+  return commerceRequest(`/store/custom/checkout?attempt_id=${encodeURIComponent(attemptId)}${suffix}`, token)
 }
 
 export async function completeOrderCheckout(cartId: string, token: string) {

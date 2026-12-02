@@ -1,8 +1,9 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { actor, commerce, endpoint } from "../../../../lib/commerce/http"
 import { prepareCheckout, publicAttempt } from "../../../../lib/commerce/checkout"
-import { owned } from "../../../../lib/commerce/policy"
+import { fail, owned } from "../../../../lib/commerce/policy"
 import { reconcileSession } from "../../../../lib/commerce/events"
+import { matchesReturnToken, reconcileSquareAttempt } from "../../../../lib/commerce/square"
 
 const checkoutRateLimitMap = new Map<string, number[]>()
 const CHECKOUT_WINDOW_MS = 15 * 60 * 1000 // 15 minutes
@@ -48,8 +49,21 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     let attempt = owned(await ledger.get(attemptId), actor(req))
     const sessionId = (req.query.session_id as string) || attempt.data?.session_id
     const isBankTransfer = attempt.data?.payment_method === "bank_transfer" || attempt.state === "awaiting_transfer"
+    const isSquare = attempt.data?.payment_method === "square"
+    const txnRef = typeof req.query.txn_ref === "string" ? req.query.txn_ref : ""
 
-    if (!isBankTransfer && attempt && sessionId && !["confirmed", "held", "expired", "failed"].includes(attempt.state)) {
+    if (isSquare) {
+      if (txnRef && !matchesReturnToken(attempt.data?.square_return_token, txnRef)) fail("Record not found", 404)
+      if (!["confirmed", "held"].includes(attempt.state)) {
+        try {
+          await reconcileSquareAttempt(req.scope, ledger, attempt.id)
+          const refreshed = await ledger.get(attempt.id)
+          if (refreshed) attempt = refreshed
+        } catch (e: any) {
+          console.warn("[PEPTECH Commerce] Square verification on checkout GET warning:", e?.message || e)
+        }
+      }
+    } else if (!isBankTransfer && attempt && sessionId && !["confirmed", "held", "expired", "failed"].includes(attempt.state)) {
       try {
         await reconcileSession(req.scope, ledger, sessionId)
         const refreshed = await ledger.get(attempt.id)

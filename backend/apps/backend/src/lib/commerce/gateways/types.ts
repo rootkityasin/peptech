@@ -28,6 +28,8 @@ export interface GatewayCheckoutInput {
   revision: string
   origin: string
   uiMode?: "embedded" | "hosted" | "embedded_page" | "hosted_page"
+  orderNumber?: string
+  returnToken?: string
 }
 
 export interface GatewayCheckoutResult {
@@ -36,6 +38,7 @@ export interface GatewayCheckoutResult {
   checkoutUrl?: string
   publishableKey?: string
   stripeCustomerId?: string
+  providerOrderId?: string
   transferReference?: string
   bankInstructions?: {
     account_name: string

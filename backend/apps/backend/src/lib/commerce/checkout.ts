@@ -7,11 +7,14 @@ import { checkoutSchema, fail, owned } from "./policy"
 import { buildQuote, reserveQuote, releaseQuote, Quote } from "./quote"
 import { getPaymentGateway, isCardGatewayActive } from "./gateways/registry"
 import { resolveStorefrontOrigin } from "./http"
+import { generateOrderNumber } from "./settlement"
+import { SQUARE_RECURRING_MESSAGE } from "./square"
 
 export async function prepareCheckout(scope: any, ledger: CommerceService, customerId: string, body: unknown, req?: any) {
   const input = checkoutSchema.parse(body)
   const paymentMethod = input.payment_method || "bank_transfer"
   const isBankTransfer = paymentMethod === "bank_transfer"
+  const isSquare = paymentMethod === "square"
   const isStripeMethod = paymentMethod === "stripe" || paymentMethod === "card"
 
   let context: Awaited<ReturnType<typeof assertStripeAccount>> | null = null
@@ -46,6 +49,7 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
     }
     profile = context.profile
   } else {
+    if (isSquare && input.items.some((item) => item.recurring)) fail(SQUARE_RECURRING_MESSAGE, 400)
     getPaymentGateway(paymentMethod)
     profile = `${paymentMethod}:v1`
   }
@@ -189,6 +193,46 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
         total_minor: quote.total_minor,
       }).catch(() => {})
       return publicAttempt(attempt, liveBankInstructions)
+    }
+
+    if (isSquare) {
+      if (!attempt.data.checkout_url || !attempt.data.square_order_id) {
+        if (attempt.data.expires_at <= Math.floor(Date.now() / 1000) + 60) fail("Checkout has expired. Refresh your basket.", 409)
+        if (!attempt.data.square_return_token) {
+          attempt.data.order_number = attempt.data.order_number || generateOrderNumber(id)
+          attempt.data.display_id = attempt.data.order_number
+          attempt.data.square_return_token = randomBytes(24).toString("hex")
+          await ledger.save(attempt)
+        }
+        const result = await gateway.createCheckoutSession({
+          attemptId: id,
+          customer: {
+            id: customerId,
+            email: quote.email,
+            firstName: customerObj?.first_name,
+            lastName: customerObj?.last_name,
+            phone: customerObj?.phone,
+            companyName: customerObj?.company_name,
+            address: quote.address,
+          },
+          quote,
+          revision: input.revision,
+          origin,
+          orderNumber: attempt.data.order_number,
+          returnToken: attempt.data.square_return_token,
+        })
+
+        attempt.data.session_id = result.sessionId
+        attempt.data.checkout_url = result.checkoutUrl
+        attempt.data.square_order_id = result.providerOrderId
+        attempt.state = result.state
+        await ledger.save(attempt)
+        await ledger.audit(attempt.id, customerId, "square-link-created", {
+          order_number: attempt.data.order_number,
+          total_minor: quote.total_minor,
+        }).catch(() => {})
+      }
+      return publicAttempt(attempt)
     }
 
     if (!context) {

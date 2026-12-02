@@ -1,6 +1,7 @@
 import type { PaymentGatewayAdapter } from "./types"
 import { StripeGatewayAdapter } from "./stripe-adapter"
 import { BankTransferGatewayAdapter } from "./bank-transfer-adapter"
+import { SquareGatewayAdapter } from "./square-adapter"
 import { fail } from "../policy"
 
 const adapters = new Map<string, PaymentGatewayAdapter>()
@@ -11,6 +12,7 @@ const defaultStripeAdapter = new StripeGatewayAdapter()
 adapters.set("bank_transfer", defaultBankTransferAdapter)
 adapters.set("stripe", defaultStripeAdapter)
 adapters.set("card", defaultStripeAdapter)
+adapters.set("square", new SquareGatewayAdapter())
 
 export function isCardGatewayActive(env: Record<string, string | undefined> = process.env): boolean {
   return env.COMMERCE_ENABLE_STRIPE_CHECKOUT === "true" && defaultStripeAdapter.isConfigured()

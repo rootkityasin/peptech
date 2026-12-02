@@ -25,15 +25,17 @@ export async function settleReceipt(
     payment_intent_id: string | null
     invoice_id?: string
     session_id?: string
-    source?: "bank_transfer"
+    source?: "bank_transfer" | "square"
     verified_by?: string
     receipt_url?: string | null
   },
   quote?: Quote
 ) {
   const isBankTransfer = evidence.source === "bank_transfer"
-  const context = isBankTransfer ? null : stripeContext()
-  const activeProfile = isBankTransfer ? (attempt.profile || "bank_transfer:v1") : context!.profile
+  const isSquare = evidence.source === "square"
+  const isManualRail = isBankTransfer || isSquare
+  const context = isManualRail ? null : stripeContext()
+  const activeProfile = isManualRail ? (attempt.profile || (isSquare ? "square:v1" : "bank_transfer:v1")) : context!.profile
   const q = quote || (attempt.data.quote as Quote)
   const renewal = !!quote && quote.lines[0]?.line_id !== attempt.data.quote.lines[0]?.line_id
   if (attempt.profile !== activeProfile || evidence.currency !== q.currency || evidence.amount !== q.total_minor) {
@@ -43,6 +45,8 @@ export async function settleReceipt(
   const orderId = recordId("order", id)
   const orderNumber = isBankTransfer
     ? (attempt.data?.transfer_reference || generateOrderNumber(attempt.id))
+    : isSquare
+    ? (attempt.data?.order_number || generateOrderNumber(attempt.id))
     : orderId
   const receiptUrl = evidence.receipt_url || null
   return ledger.locked(id, async () => {
@@ -253,7 +257,7 @@ export async function settleReceipt(
       relations: ["payment_sessions", "payments", "payments.captures"],
     })
     let paymentRecord: any
-    if (isBankTransfer) {
+    if (isManualRail) {
       paymentRecord = collection.payments?.[0]
       if (!paymentRecord && collection.status !== "completed" && collection.status !== "authorized") {
         await markPaymentCollectionAsPaid(scope).run({

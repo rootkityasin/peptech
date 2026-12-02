@@ -163,6 +163,7 @@ export default defineMiddlewares({
     { matcher: "/admin/custom/products*", middlewares: [authenticate("user", ["session", "bearer"])] },
     { matcher: "/admin/custom/storefront-settings*", middlewares: [authenticate("user", ["session", "bearer"])] },
     { matcher: "/hooks/peptech-stripe", bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
+    { matcher: "/hooks/peptech-square", bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
     {
       matcher: "/images/*",
       middlewares: [serveStaticImage],

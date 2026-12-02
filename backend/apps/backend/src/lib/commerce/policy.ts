@@ -68,7 +68,7 @@ export const checkoutSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(30),
   ruo_accepted: z.literal(true),
   recurring_accepted: z.boolean(),
-  payment_method: z.enum(["bank_transfer", "card", "stripe", "truevo", "nmi", "authorizenet"]).default("bank_transfer"),
+  payment_method: z.enum(["bank_transfer", "card", "stripe", "square", "truevo", "nmi", "authorizenet"]).default("bank_transfer"),
   shipping_option_id: z.string().trim().min(3).max(100).optional(),
   ui_mode: z.enum(["embedded", "hosted", "embedded_page", "hosted_page"]).default("embedded").optional(),
   promo_code: z.string().trim().max(50).optional().nullable(),

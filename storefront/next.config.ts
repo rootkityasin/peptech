@@ -161,6 +161,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/checkout",
+        headers: [
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
+        source: "/checkout/:path*",
+        headers: [
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
         source: "/products/:path*",
         headers: [
           {
@@ -247,6 +265,10 @@ const nextConfig: NextConfig = {
       {
         source: "/auth/:path*",
         destination: `${medusaBackendUrl}/auth/:path*`,
+      },
+      {
+        source: "/api/webhooks/square",
+        destination: `${medusaBackendUrl}/hooks/peptech-square`,
       },
     ];
   },
