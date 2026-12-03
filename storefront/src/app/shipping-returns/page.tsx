@@ -50,15 +50,13 @@ function LegalSidebar() {
           OPERATIONS &amp; RETURNS HUB
         </span>
         <h5 className="font-bold text-[#0b1f3a]">PEPTECH LIMITED</h5>
-        <div className="space-y-2 text-[#64748b] leading-relaxed">
-          <p>
-            <strong className="block text-[10px] text-[#0b1f3a] uppercase">Hong Kong Registered Office</strong>
-            807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong
-          </p>
-          <p>
-            <strong className="block text-[10px] text-[#0b1f3a] uppercase">UK Correspondence &amp; Returns Office</strong>
-            Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom
-          </p>
+        <div>
+          <a
+            href="mailto:support@peptech.bio"
+            className="text-[#16a6a3] hover:underline font-semibold"
+          >
+            support@peptech.bio
+          </a>
         </div>
         <div className="pt-2 border-t border-[#e2e8f0] flex justify-between items-center text-[11px]">
           <span className="text-[#64748b]">Same-day cutoff:</span>
@@ -200,7 +198,7 @@ export default function ShippingReturnsPage() {
                   <div className="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs space-y-1.5">
                     <strong className="text-[#0b1f3a] block font-bold">✓ Complete Pen Sets (14-Day Return Window)</strong>
                     <span className="text-[#64748b] leading-relaxed block">
-                      Unopened Complete Pen Sets with intact tamper-evident seals on the presentation box may be returned within 14 calendar days of delivery. Authorized returns should be addressed to: <em>PEPTECH LIMITED (Returns), Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom</em>.
+                      Unopened Complete Pen Sets with intact tamper-evident seals on the presentation box may be returned within 14 calendar days of delivery. Email <a href="mailto:support@peptech.bio" className="underline font-semibold text-[#0b1f3a]">support@peptech.bio</a> with your order reference to request return authorization instructions.
                     </span>
                     <span className="text-[#0b1f3a] font-medium leading-relaxed block">
                       Approved refunds are processed within 5–10 business days to the original payment method.

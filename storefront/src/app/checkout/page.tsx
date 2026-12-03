@@ -1820,22 +1820,6 @@ function CheckoutContent() {
             <dl className="grid grid-cols-1 gap-1.5 text-[11px] leading-relaxed">
               <div>
                 <dt className="inline font-semibold text-[#0B1F3A]">
-                  Hong Kong Registered Office:{" "}
-                </dt>
-                <dd className="inline">
-                  807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-[#0B1F3A]">
-                  UK Correspondence &amp; Returns Office:{" "}
-                </dt>
-                <dd className="inline">
-                  Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-[#0B1F3A]">
                   Merchant Support:{" "}
                 </dt>
                 <dd className="inline">

@@ -50,16 +50,6 @@ function LegalSidebar() {
           DATA CONTROLLER &amp; DPO
         </span>
         <h5 className="font-bold text-[#0b1f3a]">PEPTECH LIMITED</h5>
-        <div className="space-y-2 text-[#64748b] leading-relaxed">
-          <p>
-            <strong className="block text-[10px] text-[#0b1f3a] uppercase">Hong Kong Registered Office</strong>
-            807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong
-          </p>
-          <p>
-            <strong className="block text-[10px] text-[#0b1f3a] uppercase">UK Correspondence &amp; Returns Office</strong>
-            Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom
-          </p>
-        </div>
         <div className="pt-2 border-t border-[#e2e8f0]">
           <a
             href="mailto:support@peptech.bio"
@@ -121,13 +111,10 @@ export default function PrivacyPolicyPage() {
                   DATA CONTROLLER IDENTIFICATION
                 </span>
                 <p className="text-[#0b1f3a] font-semibold">
-                  PEPTECH LIMITED · Support: support@peptech.bio
-                </p>
-                <p className="text-[#64748b]">
-                  Hong Kong Registered Office: 807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong
-                </p>
-                <p className="text-[#64748b]">
-                  UK Correspondence &amp; Returns Office: Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom
+                  PEPTECH LIMITED · Support:{" "}
+                  <a href="mailto:support@peptech.bio" className="text-[#16a6a3] hover:underline">
+                    support@peptech.bio
+                  </a>
                 </p>
               </div>
 

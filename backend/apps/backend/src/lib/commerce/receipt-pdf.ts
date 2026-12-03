@@ -196,8 +196,8 @@ export function generateReceiptPdfBuffer(data: ReceiptPdfData): Buffer {
 
   // Footer bar
   content += `0.5 0.55 0.6 rg\n`
-  content += `BT\n/F1 7.5 Tf 40 52 Td (PEPTECH LIMITED | HK Office: 807A, 8/F, Two Harbourfront, 22 Tak Fung St, Hung Hom, Kowloon, HK) Tj\nET\n`
-  content += `BT\n/F1 7.5 Tf 40 40 Td (UK Office: Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, UK | support@peptech.bio) Tj\nET\n`
+  content += `BT\n/F1 7.5 Tf 40 52 Td (PEPTECH LIMITED | peptech.bio) Tj\nET\n`
+  content += `BT\n/F1 7.5 Tf 40 40 Td (Laboratory & Order Support: support@peptech.bio) Tj\nET\n`
 
   const streamLength = Buffer.byteLength(content)
 

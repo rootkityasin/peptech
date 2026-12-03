@@ -335,27 +335,6 @@ export default function ContactPage() {
                       <p className="text-[11px] text-slate-500 font-medium mt-0.5">Average response SLA: &lt; 2 Hours</p>
                     </div>
                   </div>
-
-                  {/* Registered Trading Address */}
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-8 h-8 rounded-lg border border-[#e2e8f0] bg-white flex items-center justify-center text-black shrink-0 shadow-2xs">
-                      <svg className="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                    </div>
-                    <div className="space-y-2">
-                      <strong className="block text-black font-semibold">Registered &amp; Correspondence Addresses</strong>
-                      <address className="not-italic text-slate-600 leading-relaxed block">
-                        <span className="block font-semibold text-black text-[11px] uppercase">PEPTECH LIMITED · Hong Kong Registered Office</span>
-                        807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong
-                      </address>
-                      <address className="not-italic text-slate-600 leading-relaxed block">
-                        <span className="block font-semibold text-black text-[11px] uppercase">UK Correspondence &amp; Returns Office</span>
-                        Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom
-                      </address>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Quick Link Cards */}

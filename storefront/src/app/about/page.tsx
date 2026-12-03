@@ -195,7 +195,7 @@ export default function AboutPage() {
                 Operating with Rigorous Laboratory Standards
               </h2>
               <p className="text-[14px] text-[#64748B] leading-[22px]">
-                Operated by PEPTECH LIMITED from our Hong Kong headquarters and UK correspondence and fulfillment office, PEPTECH works alongside independent analytical testing partners, synthesis suppliers, and research laboratories internationally.
+                Operated by PEPTECH LIMITED, PEPTECH works alongside independent analytical testing partners, synthesis suppliers, and research laboratories internationally.
               </p>
               
               <div className="space-y-3 pt-2">
@@ -241,34 +241,25 @@ export default function AboutPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 text-xs">
-                  <div>
-                    <span className="text-[#64748b] block">Registered Office</span>
-                    <span className="font-semibold text-[#0b1f3a]">Hung Hom, Hong Kong</span>
-                  </div>
-                  <div>
-                    <span className="text-[#64748b] block">UK Returns &amp; Dispatch</span>
-                    <span className="font-semibold text-[#0b1f3a]">Colburn, United Kingdom</span>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
                     <span className="text-[#64748b] block">Courier Logistics</span>
                     <span className="font-semibold text-[#0b1f3a]">Royal Mail Tracked</span>
                   </div>
                   <div>
-                    <span className="text-[#64748b] block">Inquiries</span>
-                    <span className="font-semibold text-[#0b1f3a]">support@peptech.bio</span>
+                    <span className="text-[#64748b] block">Inquiries &amp; Support</span>
+                    <a href="mailto:support@peptech.bio" className="font-semibold text-[#16a6a3] hover:underline">
+                      support@peptech.bio
+                    </a>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-white border border-[#e2e8f0] text-xs text-[#64748b] space-y-2.5 leading-relaxed">
-                  <div>
-                    <p className="font-semibold text-[#0b1f3a]">Hong Kong Registered Office:</p>
-                    <p>PEPTECH LIMITED<br />807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong</p>
-                  </div>
-                  <div className="pt-2 border-t border-[#f1f5f9]">
-                    <p className="font-semibold text-[#0b1f3a]">UK Correspondence &amp; Returns Office:</p>
-                    <p>Office 17 Ips Innovate, Chartermark Way, Colburn Business Park, DL9 4QJ, Colburn, United Kingdom</p>
-                  </div>
+                <div className="p-4 rounded-xl bg-white border border-[#e2e8f0] text-xs text-[#64748b] leading-relaxed">
+                  For all laboratory, order, and regulatory support inquiries, contact our team directly via{" "}
+                  <a href="mailto:support@peptech.bio" className="font-semibold text-[#0b1f3a] underline hover:text-[#16a6a3]">
+                    support@peptech.bio
+                  </a>
+                  .
                 </div>
               </div>
             </div>

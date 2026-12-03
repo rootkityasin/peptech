@@ -282,8 +282,6 @@ export function UnifiedReceipt({
             </div>
             <div className="mt-3 text-xs text-slate-500 space-y-0.5 leading-relaxed">
               <p className="font-semibold text-slate-700">PEPTECH LIMITED</p>
-              <p>HK Registered: 807A, 8/F, Two Harbourfront, 22 Tak Fung Street, Hung Hom, Kowloon, Hong Kong</p>
-              <p>UK Correspondence &amp; Returns: Office 17 Ips Innovate, Chartermark Way, DL9 4QJ, Colburn, UK</p>
               <p>support@peptech.bio</p>
             </div>
           </div>
