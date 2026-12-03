@@ -219,7 +219,6 @@ describe("ACTIVE_PAYMENT_GATEWAY registry routing", () => {
 
     expect(isCardGatewayActive()).toBe(false)
     expect(listAvailableGateways()).toEqual([
-      { id: "bank_transfer", name: "UK Faster Payments (Bank Transfer)" },
       { id: "square", name: "Debit / Credit Card" },
     ])
     expect(getPaymentGateway("square").id).toBe("square")

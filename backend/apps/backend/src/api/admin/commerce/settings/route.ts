@@ -19,11 +19,6 @@ const schema = z.object({
   vat_number: z.string().max(100).optional(),
   prices_include_vat: z.boolean().optional(),
   vat_rates: z.record(z.string().regex(/^[a-z]{2}$/), z.number().min(0).max(100)).optional(),
-  bank_instructions: z.object({
-    account_name: z.string().min(1),
-    sort_code: z.string().regex(/^\d{2}-?\d{2}-?\d{2}$/),
-    account_number: z.string().regex(/^\d{8}$/),
-  }).optional(),
   shipping_rates: shippingRatesSchema.optional(),
   service_zone_rates: z.record(z.string(), serviceZoneRateTierSchema).optional(),
   subscription_first_order_free: z.boolean().optional(),

@@ -311,7 +311,7 @@ export function UnifiedReceipt({
                 ) : receipt.isAwaitingTransfer || /awaiting/i.test(receipt.status || "") ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                    Awaiting UK Bank Transfer ({receipt.paymentMethod || "UK Faster Payments"})
+                    Awaiting Settlement ({receipt.paymentMethod || "Legacy Bank Transfer"})
                   </span>
                 ) : (
                   <span className="text-slate-700">

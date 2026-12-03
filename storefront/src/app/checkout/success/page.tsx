@@ -61,45 +61,6 @@ export default function CheckoutSuccessPage() {
         if (!active) return
         setResult(data)
 
-        if (data.state === "awaiting_transfer") {
-          setMessage(
-            "Your order reference has been reserved. Please complete a UK Faster Payments transfer for the exact total shown below using your mandatory transfer reference. Cold-chain packing begins automatically once settlement clears."
-          )
-          clearPurchasedSnapshot(id)
-
-          try {
-            const ref = data.transferReference || data.orderNumber || data.attemptId
-            const existingRaw = localStorage.getItem("peptech_bank_orders")
-            const existing = existingRaw ? JSON.parse(existingRaw) : []
-            const list = Array.isArray(existing) ? existing : []
-            if (ref && !list.some((o: any) => o?.orderReference === ref)) {
-              list.unshift({
-                orderReference: ref,
-                placedAt: new Date().toISOString(),
-                total: data.total,
-                currency: data.currency || "gbp",
-                customer: customer
-                  ? {
-                      email: customer.email,
-                      name: `${customer.first_name || ""} ${customer.last_name || ""}`.trim() || undefined,
-                    }
-                  : undefined,
-                items: (data.items || []).map((it, idx) => ({
-                  id: `${ref}_${idx}`,
-                  title: it.name,
-                  price: it.unitPrice,
-                  quantity: it.quantity,
-                })),
-              })
-              localStorage.setItem("peptech_bank_orders", JSON.stringify(list.slice(0, 25)))
-            }
-          } catch {}
-
-          void refreshCustomer()
-          setIsChecking(false)
-          return
-        }
-
         if (data.state === "confirmed") {
           trackPurchase({
             transaction_id: String(data.orderNumber || data.orderId || data.attemptId),
@@ -164,13 +125,9 @@ export default function CheckoutSuccessPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isLoading, retry])
 
-  const isAwaitingTransfer = result?.state === "awaiting_transfer"
   const isConfirmed = result?.state === "confirmed"
-  const orderDisplayId =
-    result?.transferReference || result?.orderNumber || result?.orderId || null
+  const orderDisplayId = result?.orderNumber || result?.orderId || null
   const isConfirming = isChecking || result?.state === "processing" || (!result && !!token)
-  const bank = result?.bankInstructions || null
-  const hasBankAccountDetails = Boolean(bank?.account_name && bank?.sort_code && bank?.account_number)
   const formattedTotal = result
     ? new Intl.NumberFormat("en-GB", { style: "currency", currency: result.currency || "GBP" }).format(result.total)
     : null
@@ -187,30 +144,14 @@ export default function CheckoutSuccessPage() {
       <div className="w-full max-w-xl bg-white rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-200/50 border border-slate-200/80 flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center gap-3.5">
-          <div
-            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-xs border ${
-              isAwaitingTransfer
-                ? "bg-amber-50 border-amber-200 text-amber-700"
-                : "bg-teal-50 border-teal-200 text-[#16A6A3]"
-            }`}
-          >
-            {isAwaitingTransfer ? (
-              <svg className="w-6 h-6 stroke-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6 stroke-[#16A6A3]" fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-              </svg>
-            )}
+          <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-xs border bg-teal-50 border-teal-200 text-[#16A6A3]">
+            <svg className="w-6 h-6 stroke-[#16A6A3]" fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B1F3A]">
-              {isAwaitingTransfer
-                ? "Order Reserved — Awaiting Bank Transfer"
-                : isConfirmed
-                ? "Order Confirmed"
-                : "Payment Confirmation"}
+              {isConfirmed ? "Order Confirmed" : "Payment Confirmation"}
             </h1>
             <p className="text-xs font-medium text-slate-500">
               PEPTECH® · RUO Certified Laboratory Order
@@ -223,12 +164,12 @@ export default function CheckoutSuccessPage() {
           {message}
         </p>
 
-        {/* Order / Transfer Reference Box */}
+        {/* Order Reference Box */}
         {orderDisplayId && (
           <div className="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 sm:p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {isAwaitingTransfer ? "Mandatory Payment Reference" : "Official Order Reference"}
+                Official Order Reference
               </span>
               <button
                 type="button"
@@ -256,80 +197,6 @@ export default function CheckoutSuccessPage() {
             <div className="font-mono text-sm sm:text-base font-bold text-[#0B1F3A] bg-white px-3.5 py-2.5 rounded-lg border border-slate-200/80 select-all break-all tracking-tight leading-relaxed">
               {orderDisplayId}
             </div>
-            {isAwaitingTransfer && (
-              <p className="text-[11.5px] text-amber-800 font-medium">
-                Include <strong>{orderDisplayId}</strong> as your payment reference so our operations team can reconcile your transfer without delay.
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* UK Faster Payments Instructions (when awaiting transfer) */}
-        {isAwaitingTransfer && (
-          <div className="rounded-xl bg-[#F6F9FF] border border-slate-200 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">
-                UK Faster Payments Transfer Details
-              </h2>
-              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                Awaiting Settlement
-              </span>
-            </div>
-
-            {hasBankAccountDetails ? (
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {bank?.bank_name && (
-                  <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                    <dt className="text-slate-500 text-[11px]">Bank Name</dt>
-                    <dd className="font-semibold text-[#0B1F3A] mt-0.5">{bank.bank_name}</dd>
-                  </div>
-                )}
-                <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                  <dt className="text-slate-500 text-[11px]">Account Name</dt>
-                  <dd className="font-semibold text-[#0B1F3A] mt-0.5 select-all">{bank?.account_name}</dd>
-                </div>
-                <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                  <dt className="text-slate-500 text-[11px]">Sort Code</dt>
-                  <dd className="font-mono font-bold text-[#0B1F3A] mt-0.5 select-all">{bank?.sort_code}</dd>
-                </div>
-                <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                  <dt className="text-slate-500 text-[11px]">Account Number</dt>
-                  <dd className="font-mono font-bold text-[#0B1F3A] mt-0.5 select-all">{bank?.account_number}</dd>
-                </div>
-                {bank?.iban && (
-                  <div className="bg-white rounded-lg border border-slate-200/80 p-2.5 sm:col-span-2">
-                    <dt className="text-slate-500 text-[11px]">IBAN (International)</dt>
-                    <dd className="font-mono font-semibold text-[#0B1F3A] mt-0.5 select-all break-all">{bank.iban}</dd>
-                  </div>
-                )}
-                {bank?.bic && (
-                  <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                    <dt className="text-slate-500 text-[11px]">SWIFT / BIC</dt>
-                    <dd className="font-mono font-semibold text-[#0B1F3A] mt-0.5 select-all">{bank.bic}</dd>
-                  </div>
-                )}
-                {formattedTotal && (
-                  <div className="bg-white rounded-lg border border-slate-200/80 p-2.5">
-                    <dt className="text-slate-500 text-[11px]">Exact Amount to Send</dt>
-                    <dd className="font-mono font-extrabold text-[#0B1F3A] text-sm mt-0.5">{formattedTotal}</dd>
-                  </div>
-                )}
-              </dl>
-            ) : (
-              <div className="bg-white rounded-lg border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed">
-                Transfer account credentials are managed securely by our compliance desk. If they do not appear in your order confirmation email, please write to{" "}
-                <a href="mailto:support@peptech.bio" className="font-semibold text-[#16A6A3] underline">
-                  support@peptech.bio
-                </a>{" "}
-                quoting reference <strong className="font-mono text-[#0B1F3A]">{orderDisplayId || result?.attemptId}</strong>.
-              </div>
-            )}
-
-            {bank?.instructions && (
-              <p className="text-[11.5px] text-slate-600 leading-relaxed pt-1 border-t border-slate-200/70">
-                {bank.instructions}
-              </p>
-            )}
           </div>
         )}
 
@@ -338,17 +205,10 @@ export default function CheckoutSuccessPage() {
           <div className="rounded-xl bg-slate-50/60 border border-slate-200/80 p-3.5 sm:p-4 space-y-2.5">
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span>Payment Status</span>
-              {isAwaitingTransfer ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  Awaiting Bank Transfer
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Verified &amp; Paid
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Verified &amp; Paid
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span>Dispatch Logistics</span>
@@ -358,7 +218,7 @@ export default function CheckoutSuccessPage() {
             </div>
             <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700">
-                {isAwaitingTransfer ? "Total Due via Transfer" : "Total Paid"}
+                Total Paid
               </span>
               <span className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] font-mono">
                 {formattedTotal}
@@ -379,8 +239,8 @@ export default function CheckoutSuccessPage() {
           </div>
         ) : null}
 
-        {/* Action CTAs for Confirmed OR Awaiting Bank Transfer */}
-        {(isConfirmed || isAwaitingTransfer) && (
+        {/* Action CTAs for Confirmed Orders */}
+        {isConfirmed && (
           <div className="flex flex-col sm:flex-row gap-3 pt-1">
             <Link
               href={`/receipt/${encodeURIComponent(orderDisplayId || result?.orderId || "PEP-ORDER")}`}
@@ -390,7 +250,7 @@ export default function CheckoutSuccessPage() {
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span>{isAwaitingTransfer ? "View Proforma Invoice" : "View & Print Receipt"}</span>
+              <span>View &amp; Print Receipt</span>
             </Link>
             <Link
               href="/account?tab=orders"
@@ -426,7 +286,7 @@ export default function CheckoutSuccessPage() {
                 <span>Checking Settlement Status…</span>
               </>
             ) : (
-              <span>{isAwaitingTransfer ? "Refresh Transfer Settlement Status" : "Check Confirmation Status"}</span>
+              <span>Check Confirmation Status</span>
             )}
           </button>
         )}

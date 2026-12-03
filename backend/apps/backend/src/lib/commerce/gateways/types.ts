@@ -39,14 +39,8 @@ export interface GatewayCheckoutResult {
   publishableKey?: string
   stripeCustomerId?: string
   providerOrderId?: string
-  transferReference?: string
-  bankInstructions?: {
-    account_name: string
-    sort_code: string
-    account_number: string
-  } | null
   expiresAt: number
-  state: "open" | "processing" | "paid" | "awaiting_transfer" | "expired" | "failed"
+  state: "open" | "processing" | "paid" | "expired" | "failed"
 }
 
 export interface PaymentGatewayAdapter {

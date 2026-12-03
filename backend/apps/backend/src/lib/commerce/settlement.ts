@@ -25,17 +25,16 @@ export async function settleReceipt(
     payment_intent_id: string | null
     invoice_id?: string
     session_id?: string
-    source?: "bank_transfer" | "square"
+    source?: "square"
     verified_by?: string
     receipt_url?: string | null
   },
   quote?: Quote
 ) {
-  const isBankTransfer = evidence.source === "bank_transfer"
   const isSquare = evidence.source === "square"
-  const isManualRail = isBankTransfer || isSquare
+  const isManualRail = isSquare
   const context = isManualRail ? null : stripeContext()
-  const activeProfile = isManualRail ? (attempt.profile || (isSquare ? "square:v1" : "bank_transfer:v1")) : context!.profile
+  const activeProfile = isManualRail ? (attempt.profile || "square:v1") : context!.profile
   const q = quote || (attempt.data.quote as Quote)
   const renewal = !!quote && quote.lines[0]?.line_id !== attempt.data.quote.lines[0]?.line_id
   if (attempt.profile !== activeProfile || evidence.currency !== q.currency || evidence.amount !== q.total_minor) {
@@ -43,9 +42,7 @@ export async function settleReceipt(
   }
   const id = recordId("receipt", activeProfile, evidence.reference)
   const orderId = recordId("order", id)
-  const orderNumber = isBankTransfer
-    ? (attempt.data?.transfer_reference || generateOrderNumber(attempt.id))
-    : isSquare
+  const orderNumber = isSquare
     ? (attempt.data?.order_number || generateOrderNumber(attempt.id))
     : orderId
   const receiptUrl = evidence.receipt_url || null
@@ -113,9 +110,8 @@ export async function settleReceipt(
         metadata: {
           peptech_receipt_id: id,
           peptech_attempt: attempt.id,
-          payment_gateway: isBankTransfer ? "bank_transfer" : "card",
-          payment_method: isBankTransfer ? "UK Faster Payments (Bank Transfer)" : "Card Payment (3-D Secure)",
-          ...(isBankTransfer ? { transfer_reference: orderNumber, bank_reference: evidence.reference } : {}),
+          payment_gateway: "card",
+          payment_method: "Card Payment (3-D Secure)",
           ...(evidence.verified_by ? { verified_by: evidence.verified_by } : {}),
           subscription_id: attempt.data.subscription_id || null,
           is_subscription_renewal: Boolean(renewal),
@@ -192,7 +188,7 @@ export async function settleReceipt(
           }
         } catch {}
       }
-      if (!isBankTransfer && context && q.customer_id && attempt.data?.stripe_customer_id) {
+      if (context && q.customer_id && attempt.data?.stripe_customer_id) {
         try {
           const custKey = recordId("customer", context.profile, q.customer_id)
           await ledger
@@ -264,16 +260,16 @@ export async function settleReceipt(
           input: {
             order_id: orderId,
             payment_collection_id: collectionId,
-            captured_by: evidence.verified_by || "Admin Faster Payments Settlement",
+            captured_by: evidence.verified_by || "Square Checkout Settlement",
           },
         })
         const refreshedCollection = await payment.retrievePaymentCollection(collectionId, {
           relations: ["payment_sessions", "payments", "payments.captures"],
         })
-        paymentRecord = refreshedCollection.payments?.[0] || { id: `bank_${collectionId}` }
+        paymentRecord = refreshedCollection.payments?.[0] || { id: `square_${collectionId}` }
       }
       if (!paymentRecord) {
-        paymentRecord = { id: `bank_${collectionId}` }
+        paymentRecord = { id: `square_${collectionId}` }
       }
     } else {
       if (!context) fail("Payment gateway context unavailable", 503)

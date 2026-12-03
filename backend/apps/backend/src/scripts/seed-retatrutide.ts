@@ -1,7 +1,8 @@
 import { MedusaContainer } from "@medusajs/framework"
 import { ContainerRegistrationKeys, ProductStatus, Modules } from "@medusajs/framework/utils"
 import { createProductsWorkflow, updateProductsWorkflow } from "@medusajs/medusa/core-flows"
-import CommerceService, { recordId } from "../modules/peptech-commerce/service"
+import { syncProductCatalogApprovals } from "../lib/commerce/catalog-sync"
+import CommerceService from "../modules/peptech-commerce/service"
 
 export default async function seedRetatrutide({
   container,
@@ -246,36 +247,16 @@ export default async function seedRetatrutide({
         }
       }
 
-      // Register / Approve in PEPTECH Commerce Ledger
-      const catalogRecordKey = recordId("catalog", variant.id)
-      let catalogRecord = await ledger.get(catalogRecordKey)
-      if (!catalogRecord) {
-        await ledger.create({
-          id: catalogRecordKey,
-          kind: "catalog",
-          profile: "catalog",
-          owner_id: null,
-          state: "approved",
-          data: {
-            variant_id: variant.id,
-            canonical_name: item.title,
-            canonical_sku: item.sku,
-            format: item.format,
-            evidence_ref: "PEPT-BATCH-VERIFIED",
-            destinations: ["gb", "us"],
-            version: "v1",
-          },
-        })
-        logger.info(`✓ Approved variant ${variant.id} in PEPTECH Commerce Ledger.`)
-      } else {
-        catalogRecord.state = "approved"
-        catalogRecord.data.canonical_name = item.title
-        catalogRecord.data.canonical_sku = item.sku
-        catalogRecord.data.format = item.format
-        catalogRecord.data.destinations = ["gb", "us"]
-        await ledger.save(catalogRecord)
-        logger.info(`✓ Verified catalog approval for variant ${variant.id}.`)
-      }
+      // Register / Approve in PEPTECH Commerce Ledger via shared sync helper
+      await syncProductCatalogApprovals(container, ledger, {
+        productId: product.id,
+        variantId: variant.id,
+        actor: "seed-retatrutide",
+        ensureShippingProfile: true,
+        normalizeLegacyFormats: true,
+        upgradeRestrictedSeedDestinations: true,
+      })
+      logger.info(`✓ Synced catalog approval for variant ${variant.id}.`)
     }
   }
 

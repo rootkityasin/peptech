@@ -15,7 +15,7 @@ export class SquareGatewayAdapter implements PaymentGatewayAdapter {
     if (input.quote.lines.some((l) => l.recurring)) fail(SQUARE_RECURRING_MESSAGE, 400)
 
     const config = squareConfig()
-    if (!config) fail("Card payment is temporarily unavailable. Please retry or use UK Faster Payments (Bank Transfer).", 503)
+    if (!config) fail("Card payment is temporarily unavailable. Please try again shortly.", 503)
     if (!input.orderNumber || !input.returnToken) fail("Checkout reference missing", 500)
 
     const origin = input.origin.replace(/\/$/, "")
@@ -37,7 +37,7 @@ export class SquareGatewayAdapter implements PaymentGatewayAdapter {
     const data = await squareRequest("/v2/online-checkout/payment-links", { method: "POST", body: payload })
     const link = data?.payment_link
     if (!link?.id || !link?.url || !link?.order_id) {
-      fail("Card payment is temporarily unavailable. Please retry or use UK Faster Payments (Bank Transfer).", 503)
+      fail("Card payment is temporarily unavailable. Please try again shortly.", 503)
     }
 
     return {

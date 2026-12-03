@@ -48,7 +48,6 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     const attemptId = String(req.query.attempt_id || "")
     let attempt = owned(await ledger.get(attemptId), actor(req))
     const sessionId = (req.query.session_id as string) || attempt.data?.session_id
-    const isBankTransfer = attempt.data?.payment_method === "bank_transfer" || attempt.state === "awaiting_transfer"
     const isSquare = attempt.data?.payment_method === "square"
     const txnRef = typeof req.query.txn_ref === "string" ? req.query.txn_ref : ""
 
@@ -63,7 +62,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
           console.warn("[PEPTECH Commerce] Square verification on checkout GET warning:", e?.message || e)
         }
       }
-    } else if (!isBankTransfer && attempt && sessionId && !["confirmed", "held", "expired", "failed"].includes(attempt.state)) {
+    } else if (attempt && sessionId && String(sessionId).startsWith("cs_") && !["confirmed", "held", "expired", "failed"].includes(attempt.state)) {
       try {
         await reconcileSession(req.scope, ledger, sessionId)
         const refreshed = await ledger.get(attempt.id)
@@ -73,8 +72,6 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       }
     }
 
-    const settingsRecord = isBankTransfer ? await ledger.get("commerce_settings").catch(() => null) : null
-    const liveBankInstructions = isBankTransfer ? (settingsRecord?.data?.bank_instructions || null) : undefined
-    return publicAttempt(attempt, liveBankInstructions)
+    return publicAttempt(attempt)
   })
 }

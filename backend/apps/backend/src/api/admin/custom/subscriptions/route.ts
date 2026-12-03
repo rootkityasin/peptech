@@ -50,7 +50,7 @@ export async function PUT(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       cadence_days: body.cadence_days,
       pause_duration_months: body.pause_duration_months,
       address: body.address,
-    })
+    }, req.scope)
 
     return { subscription: updated }
   })

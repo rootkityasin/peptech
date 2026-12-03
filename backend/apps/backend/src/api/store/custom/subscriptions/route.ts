@@ -231,7 +231,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
 
 export async function PUT(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   return endpoint(res, async () => {
-    const { stripe_id: _removed, ...cleanSub } = await subscriptionCommand(commerce(req), actor(req), req.body)
+    const { stripe_id: _removed, ...cleanSub } = await subscriptionCommand(commerce(req), actor(req), req.body, req.scope)
     return { subscription: cleanSub }
   })
 }

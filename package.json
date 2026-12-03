@@ -30,7 +30,10 @@
     "express": "^5.2.1"
   },
   "overrides": {
+    "body-parser": "^2.4.0",
     "qs": "^6.17.1",
-    "minimatch": "^11.0.3"
+    "minimatch": "^11.0.8",
+    "cross-spawn": "^7.1.0",
+    "flatted": "^3.5.0"
   }
 }

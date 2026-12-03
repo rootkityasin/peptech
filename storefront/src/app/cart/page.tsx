@@ -410,7 +410,7 @@ function CartContent() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-600 font-bold">✓</span>
-                    <span>UK Faster Payments &amp; encrypted checkout</span>
+                    <span>3-D Secure &amp; encrypted card checkout</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-600 font-bold">✓</span>

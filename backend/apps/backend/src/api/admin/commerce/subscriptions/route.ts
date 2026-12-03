@@ -8,6 +8,6 @@ export async function POST(req:AuthenticatedMedusaRequest,res:MedusaResponse) {
   const subscription=await ledger.get(body.subscription_id)
   if(!subscription?.owner_id||subscription.kind!=="subscription")fail("Subscription not found",404)
   await ledger.audit(subscription.id,admin,"admin-subscription-command",{action:body.action,operation_id:body.operation_id})
-  return {subscription:await subscriptionCommand(ledger,subscription.owner_id,body)}
+  return {subscription:await subscriptionCommand(ledger,subscription.owner_id,body,req.scope)}
  })
 }

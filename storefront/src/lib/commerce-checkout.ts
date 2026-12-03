@@ -6,16 +6,6 @@ if (!publishableKey && typeof window !== "undefined") {
   console.warn("[PEPTECH WARNING] Missing NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY environment variable.")
 }
 
-export type BankInstructions = {
-  account_name?: string
-  bank_name?: string
-  sort_code?: string
-  account_number?: string
-  iban?: string
-  bic?: string
-  instructions?: string
-} | null
-
 export type PaymentGatewayOption = {
   id: string
   name: string
@@ -24,7 +14,6 @@ export type PaymentGatewayOption = {
 export type PaymentGatewaysResponse = {
   gateways: PaymentGatewayOption[]
   card_gateway_active: boolean
-  bank_transfer_configured: boolean
 }
 
 export type CheckoutSession = {
@@ -35,8 +24,6 @@ export type CheckoutSession = {
   state: string
   orderId?: string
   orderNumber?: string
-  transferReference?: string | null
-  bankInstructions?: BankInstructions
   receiptUrl?: string | null
   revision: string
   tax: number
@@ -109,19 +96,15 @@ export async function commerceRequest(path: string, token?: string | null, body?
 export async function fetchPaymentGateways(): Promise<PaymentGatewaysResponse> {
   try {
     const res = await commerceRequest("/store/custom/payment-gateways")
-    const gateways = Array.isArray(res?.gateways) && res.gateways.length > 0
-      ? res.gateways
-      : [{ id: "bank_transfer", name: "UK Faster Payments (Bank Transfer)" }]
+    const gateways = Array.isArray(res?.gateways) ? res.gateways : []
     return {
       gateways,
       card_gateway_active: Boolean(res?.card_gateway_active),
-      bank_transfer_configured: Boolean(res?.bank_transfer_configured),
     }
   } catch {
     return {
-      gateways: [{ id: "bank_transfer", name: "UK Faster Payments (Bank Transfer)" }],
+      gateways: [],
       card_gateway_active: false,
-      bank_transfer_configured: false,
     }
   }
 }
@@ -203,9 +186,9 @@ export async function prepareCheckout(input: {
     country_code: resolvedCountry,
     ruo_accepted: input.ruoAccepted,
     recurring_accepted: input.recurringAccepted === true,
-    payment_method: input.paymentMethod || "bank_transfer",
+    payment_method: input.paymentMethod || "card",
     ...(input.shippingOptionId ? { shipping_option_id: input.shippingOptionId } : {}),
-    ui_mode: input.uiMode || "embedded",
+    ui_mode: input.uiMode || "hosted_page",
     ...(input.promoCode ? { promo_code: input.promoCode } : {}),
   }
 

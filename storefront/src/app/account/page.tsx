@@ -193,7 +193,7 @@ function formatMedusaOrder(mo: any, customer?: any) {
         `GB-RM24-${actualOrderId.replace(/[^a-zA-Z0-9]/g, "").slice(-10).toUpperCase()}-CLD`,
     paymentMethod:
       isAwaitingTransfer || mo.metadata?.payment_gateway === "bank_transfer"
-        ? "UK Faster Payments (Bank Transfer)"
+        ? "Bank Transfer (Legacy)"
         : mo.metadata?.payment_method || "Verified Card Payment",
     receiptUrl: mo.metadata?.receipt_url || null,
     customerName: customer ? `${customer.first_name || ""} ${customer.last_name || ""}`.trim() || undefined : undefined,
@@ -441,79 +441,6 @@ function AccountContent() {
             localStorage.removeItem(`peptech_customer_orders_${custId}`)
           } catch {}
         }
-
-        // Merge pending offline bank transfer orders placed via UK Faster Payments (deduplicated against server orders)
-        try {
-          const rawBank = localStorage.getItem("peptech_bank_orders")
-          if (rawBank) {
-            const parsedBank = JSON.parse(rawBank)
-            if (Array.isArray(parsedBank)) {
-              const knownRefs = new Set(
-                loadedOrders
-                  .flatMap((o: any) => [o.id, o.transferReference, o.custom_display_id])
-                  .filter(Boolean)
-                  .map((v: any) => String(v).toUpperCase())
-              )
-              const formattedBankOrders = parsedBank
-                .filter(
-                  (bo: any) =>
-                    bo.orderReference &&
-                    !knownRefs.has(String(bo.orderReference).toUpperCase()) &&
-                    (!bo.customer?.email ||
-                      !customer?.email ||
-                      bo.customer.email.toLowerCase() === customer.email.toLowerCase())
-                )
-                .map((bo: any) => {
-                  const items = (bo.items || []).map((it: any) => ({
-                    id: it.id,
-                    title: it.title,
-                    subtitle: it.subtitle || "Laboratory RUO Grade",
-                    price: it.price,
-                    quantity: it.quantity || 1,
-                    image: resolveProductImage(it),
-                    options: it.options,
-                  }))
-                  const itemsSum = items.reduce((acc: number, it: any) => acc + (it.price || 0) * (it.quantity || 1), 0)
-                  const total = typeof bo.total === "number" ? bo.total : itemsSum + 4.95
-                  const shippingTotal = total > itemsSum ? total - itemsSum : 4.95
-
-                  return {
-                    id: bo.orderReference,
-                    internalId: bo.orderReference,
-                    displayId: bo.orderReference,
-                    transferReference: bo.orderReference,
-                    date: bo.placedAt || new Date().toISOString(),
-                    displayDate: formatFullReceiptDateTime(bo.placedAt || new Date().toISOString()),
-                    total,
-                    subtotal: itemsSum > 0 ? itemsSum : total - shippingTotal,
-                    shippingTotal,
-                    shippingMethodName: "Royal Mail Tracked 24",
-                    status: "Awaiting Bank Transfer",
-                    isAwaitingTransfer: true,
-                    isRefunded: false,
-                    isPartiallyRefunded: false,
-                    refundStatus: null,
-                    refundedAmount: 0,
-                    refundedDate: null,
-                    metadata: {
-                      payment_method: "UK Faster Payments (Direct Bank Transfer)",
-                      awaiting_transfer: true,
-                      transfer_reference: bo.orderReference,
-                    },
-                    trackingNumber: "Pending Bank Settlement",
-                    paymentMethod: "UK Faster Payments (Direct Bank Transfer)",
-                    receiptUrl: null,
-                    customerName: bo.customer?.name || `${customer.first_name || ""} ${customer.last_name || ""}`.trim() || undefined,
-                    customerEmail: bo.customer?.email || customer.email,
-                    shippingAddress: bo.address,
-                    billingAddress: bo.address,
-                    items,
-                  }
-                })
-              loadedOrders = [...formattedBankOrders, ...loadedOrders]
-            }
-          }
-        } catch {}
 
         setOrders(loadedOrders)
         return loadedOrders
@@ -1599,11 +1526,11 @@ function AccountContent() {
                     <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex flex-col gap-0.5 min-w-0">
                         <span className="font-bold text-amber-900 text-xs sm:text-sm">
-                          Awaiting UK Faster Payments Settlement
+                          Awaiting Payment Settlement
                         </span>
                         <span className="text-amber-800 text-[11px] sm:text-xs">
-                          Please complete your bank transfer of £{orders[0].total?.toFixed(2)} using reference{" "}
-                          <strong className="font-mono">{orders[0].transferReference || orders[0].id}</strong>. Cold-chain dispatch begins immediately upon clearance.
+                          Please contact support@peptech.bio referencing{" "}
+                          <strong className="font-mono">{orders[0].transferReference || orders[0].id}</strong> if this legacy transfer is still pending.
                         </span>
                       </div>
                       <span className="text-xs font-semibold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-md shrink-0 self-start sm:self-auto font-mono">
@@ -1994,7 +1921,7 @@ function AccountContent() {
                 ) : (
                   <div className="flex flex-col gap-1.5">
                     <p className="text-[#64748b] text-xs leading-relaxed">
-                      No saved card on file. Checkout supports UK Faster Payments (Direct Bank Transfer).
+                      No saved card on file. Cards are saved securely during 3-D Secure checkout.
                     </p>
                   </div>
                 )}
@@ -2169,11 +2096,11 @@ function AccountContent() {
                         <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex flex-col gap-0.5 min-w-0">
                             <span className="font-bold text-amber-900 text-xs sm:text-sm">
-                              Awaiting UK Faster Payments Settlement
+                              Awaiting Payment Settlement
                             </span>
                             <span className="text-amber-800 text-[11px] sm:text-xs">
-                              Send £{order.total?.toFixed(2)} via bank transfer using reference{" "}
-                              <strong className="font-mono">{order.transferReference || order.id}</strong> to release order for cold-chain dispatch.
+                              Contact support@peptech.bio referencing{" "}
+                              <strong className="font-mono">{order.transferReference || order.id}</strong> for this legacy transfer order.
                             </span>
                           </div>
                           <span className="text-xs font-semibold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-md shrink-0 self-start sm:self-auto font-mono">

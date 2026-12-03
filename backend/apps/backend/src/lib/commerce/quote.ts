@@ -3,6 +3,7 @@ import {taxMinor,taxPolicy,stripeTaxDefaults} from "./tax"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import CommerceService, { recordId } from "../../modules/peptech-commerce/service"
 import { assertEligibility, assertProduct, discounted, fail, toMinor } from "./policy"
+import { syncProductCatalogApprovals } from "./catalog-sync"
 import { resolveShippingOption, calculateDynamicShipping, listLocationServiceZones, type ShippingOptionQuote } from "./shipping"
 import { isCardGatewayActive } from "./gateways/registry"
 
@@ -53,7 +54,6 @@ export type Quote = {
   tax_inclusive: boolean
   tax_minor: number
   vat_registered: boolean
-  bank_instructions?: any
   free_shipping?: boolean
   promo?: {
     id: string
@@ -115,7 +115,16 @@ export async function buildQuote(
     })
     if (!variant || variant.product?.status !== "published" || !variant.price_set?.id) fail("Product is unavailable", 409)
 
-    const approval = await ledger.get(recordId("catalog", item.variant_id))
+    let approval = await ledger.get(recordId("catalog", item.variant_id))
+    if (!approval && variant.product?.status === "published") {
+      await syncProductCatalogApprovals(scope, ledger, {
+        productId: variant.product.id,
+        variantId: item.variant_id,
+        actor: "checkout-lazy-sync",
+        ensureShippingProfile: false,
+      }).catch(() => null)
+      approval = await ledger.get(recordId("catalog", item.variant_id))
+    }
     if (!approval) {
       fail("Product compliance verification pending operator approval", 422)
     }

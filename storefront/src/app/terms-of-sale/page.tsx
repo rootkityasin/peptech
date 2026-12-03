@@ -176,7 +176,6 @@ export default function TermsOfSalePage() {
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Mandatory 3-D Secure (SCA)</strong>: Strong Customer Authentication (SCA) is enforced for eligible card settlements to prevent unauthorized transactions.</li>
                   <li><strong>Zero Raw Card Storage</strong>: PEPTECH never stores raw credit or debit card PAN numbers or CVV codes on our servers. Payment credentials are handled exclusively by PCI-DSS Level 1 providers.</li>
-                  <li><strong>UK Faster Payments</strong>: Direct bank transfer settlement instructions are supported with manual remittance reconciliation.</li>
                 </ul>
               </section>
 

@@ -21,10 +21,18 @@ export async function POST(req:AuthenticatedMedusaRequest,res:MedusaResponse) {
     const admin=operator(req);const input=review.parse(req.body);const ledger=commerce(req)
     const id=recordId("catalog",input.variant_id)
     return ledger.locked(id,async()=>{
-      const record=await ledger.create({id,kind:"catalog",profile:"catalog",owner_id:null,state:input.state,data:input})
-      record.state=input.state;record.data={...input,reviewer:admin,reviewed_at:new Date().toISOString()}
+      const nextData = {
+        ...input,
+        manual_override: input.state === "held",
+        sync_source: "manual",
+        reviewer: admin,
+        reviewed_at: new Date().toISOString(),
+      }
+      const record = await ledger.create({ id, kind: "catalog", profile: "catalog", owner_id: null, state: input.state, data: nextData })
+      record.state = input.state
+      record.data = nextData
       // Audit intent precedes the change; a failed mutation is safely repeatable.
-      await ledger.audit(id,admin,"catalog-review",record.data)
+      await ledger.audit(id, admin, "catalog-review", record.data)
       return {record:await ledger.save(record)}
     })
   })

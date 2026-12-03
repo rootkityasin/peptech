@@ -165,7 +165,7 @@ export async function commerceTick(scope:any) {
       }
     }
   }
-  const emailProfiles = Array.from(new Set(["bank_transfer:v1", SQUARE_PROFILE, ...(context ? [context.profile] : [])]))
+  const emailProfiles = Array.from(new Set([SQUARE_PROFILE, ...(context ? [context.profile] : [])]))
   const seenOps = new Set<string>()
   for (const prof of emailProfiles) {
     for(const operation of await ledger.list("operation",{profile:prof,state:"pending",data:{type:"email"},limit:50,oldestFirst:true})) {

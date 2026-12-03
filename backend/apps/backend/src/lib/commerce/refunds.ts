@@ -40,7 +40,7 @@ export async function refundOrder(scope: any, ledger: CommerceService, admin: st
     const order = await scope.resolve(Modules.ORDER).retrieveOrder(input.order_id)
     const receipt = await ledger.get(order.metadata?.peptech_receipt_id)
     if (receipt && (receipt.data?.source === "bank_transfer" || receipt.profile === "bank_transfer:v1")) {
-      fail("Bank transfer refunds must be remitted manually via BACS / Faster Payments and recorded in order notes.", 409)
+      fail("Legacy bank transfer refunds cannot be processed through the card gateway and must be remitted manually and recorded in order notes.", 409)
     }
     if (!receipt || receipt.profile !== context.profile || !receipt.data.payment_intent_id || !receipt.data.payment_id) {
       fail("No verified card payment is linked to this order", 409)

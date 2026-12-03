@@ -5,9 +5,9 @@ import { fail } from "./policy"
 import { settleReceipt } from "./settlement"
 
 export const SQUARE_PROFILE = "square:v1"
-export const SQUARE_RECURRING_MESSAGE = "28-day Subscribe & Save items cannot be paid by Debit / Credit Card. Switch items to one-time purchase, or pay via UK Faster Payments (Bank Transfer)."
+export const SQUARE_RECURRING_MESSAGE = "28-day Subscribe & Save items cannot be paid by Debit / Credit Card. Switch items to one-time purchase to continue."
 
-const SQUARE_UNAVAILABLE = "Card payment is temporarily unavailable. Please retry or use UK Faster Payments (Bank Transfer)."
+const SQUARE_UNAVAILABLE = "Card payment is temporarily unavailable. Please try again shortly."
 
 export function squareConfig(env: Record<string, string | undefined> = process.env) {
   const environment = (env.SQUARE_ENVIRONMENT || "").trim()

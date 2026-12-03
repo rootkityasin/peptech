@@ -3,6 +3,7 @@ import { z } from "zod"
 import CommerceService,{recordId,LedgerRecord} from "../../modules/peptech-commerce/service"
 import { stripeContext,objectId,operationKey } from "./stripe"
 import { fail, owned, addressSchema, assertProduct } from "./policy"
+import { syncProductCatalogApprovals } from "./catalog-sync"
 export function periodEnd(subscription:any):number {
   return subscription.items.data.reduce((end:number,item:any)=>Math.max(end,item.current_period_end||0),0)
 }
@@ -60,7 +61,7 @@ export const commandSchema = z.object({
   address: subscriptionAddressSchema.optional(),
 }).strict()
 
-export async function subscriptionCommand(ledger: CommerceService, customer: string, body: unknown) {
+export async function subscriptionCommand(ledger: CommerceService, customer: string, body: unknown, scope?: any) {
   const input = commandSchema.parse(body)
   let context: any = null
   try {
@@ -153,7 +154,15 @@ export async function subscriptionCommand(ledger: CommerceService, customer: str
     }
     if (input.action === "update_concentration" && (input.variant_id || input.strength)) {
       if (input.variant_id) {
-        const catalogRecord = await ledger.get(recordId("catalog", input.variant_id))
+        let catalogRecord = await ledger.get(recordId("catalog", input.variant_id))
+        if (!catalogRecord && scope) {
+          await syncProductCatalogApprovals(scope, ledger, {
+            variantId: input.variant_id,
+            actor: "subscription-lazy-sync",
+            ensureShippingProfile: false,
+          }).catch(() => null)
+          catalogRecord = await ledger.get(recordId("catalog", input.variant_id))
+        }
         if (!catalogRecord) {
           fail("Selected formulation requires catalogue compliance approval before updating subscription", 422)
         }

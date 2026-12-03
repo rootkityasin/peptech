@@ -43,7 +43,6 @@ function CheckoutContent() {
     currency,
     removeItem,
     convertSubscriptionsToOneTime,
-    clearCart,
     shippingOptions,
     shippingOptionId,
     setShippingOptionId,
@@ -88,9 +87,10 @@ function CheckoutContent() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [availableGateways, setAvailableGateways] = useState<PaymentGatewayOption[]>([
-    { id: "bank_transfer", name: "UK Faster Payments (Bank Transfer)" },
+    { id: "card", name: "Debit / Credit Card (3-D Secure)" },
   ]);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("bank_transfer");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("card");
+  const [gatewaysLoaded, setGatewaysLoaded] = useState<boolean>(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [couponCode, setCouponCode] = useState("");
@@ -100,11 +100,16 @@ function CheckoutContent() {
   useEffect(() => {
     let active = true;
     fetchPaymentGateways().then((res) => {
-      if (!active || !res.gateways.length) return;
+      if (!active) return;
+      setGatewaysLoaded(true);
       setAvailableGateways(res.gateways);
-      setSelectedPaymentMethod((current) =>
-        res.gateways.some((g) => g.id === current) ? current : res.gateways[0].id
-      );
+      if (res.gateways.length > 0) {
+        setSelectedPaymentMethod((current) =>
+          res.gateways.some((g) => g.id === current) ? current : res.gateways[0].id
+        );
+      } else {
+        setSelectedPaymentMethod("");
+      }
     });
     return () => {
       active = false;
@@ -460,9 +465,7 @@ function CheckoutContent() {
     }
   }
 
-  const isBankTransferSelected = selectedPaymentMethod === "bank_transfer";
   const isSquareSelected = selectedPaymentMethod === "square";
-  const isOneTimeOnlyRail = isBankTransferSelected || isSquareSelected;
   const totalDue = finalSubtotal + (shippingAvailable ? shippingCost : 0);
 
   // Start Order / Payment Checkout Process
@@ -474,15 +477,15 @@ function CheckoutContent() {
       setError("Your research basket is empty.");
       return;
     }
-    if (isOneTimeOnlyRail && hasSubscription) {
-      setError(
-        isSquareSelected
-          ? "28-day Subscribe & Save items cannot be paid by Debit / Credit Card yet. Convert items to a one-time purchase above to continue."
-          : "28-day recurring subscriptions require an active card payment method. Use the button above to convert items to a one-time purchase to pay via UK Faster Payments (Bank Transfer)."
-      );
+    if (gatewaysLoaded && availableGateways.length === 0) {
+      setError("Card payment processing is temporarily unavailable. Please try again later or contact support@peptech.bio.");
       return;
     }
-    if (hasSubscription && !isOneTimeOnlyRail && !recurring) {
+    if (isSquareSelected && hasSubscription) {
+      setError("28-day Subscribe & Save items cannot be paid by Debit / Credit Card yet. Convert items to a one-time purchase above to continue.");
+      return;
+    }
+    if (hasSubscription && !isSquareSelected && !recurring) {
       setError("Please authorise the 28-day recurring refill consent checkbox before continuing.");
       return;
     }
@@ -572,48 +575,14 @@ function CheckoutContent() {
         countryCode: deliveryCountryCode,
         address: resolvedAddress.address_1 ? resolvedAddress : undefined,
         ruoAccepted: ruo,
-        recurringAccepted: !isOneTimeOnlyRail && recurring,
-        paymentMethod: selectedPaymentMethod,
-        uiMode: isOneTimeOnlyRail ? "hosted_page" : "embedded",
+        recurringAccepted: !isSquareSelected && recurring,
+        paymentMethod: selectedPaymentMethod || "card",
+        uiMode: "hosted_page",
         shippingOptionId,
         promoCode: appliedPromo?.code || undefined,
       });
 
-      if (session.state === "awaiting_transfer") {
-        try {
-          const ref = session.transferReference || session.orderNumber || session.attemptId;
-          const existingRaw = localStorage.getItem("peptech_bank_orders");
-          const existing = existingRaw ? JSON.parse(existingRaw) : [];
-          const list = Array.isArray(existing) ? existing : [];
-          const filtered = list.filter((o: any) => o?.orderReference !== ref);
-          filtered.unshift({
-            orderReference: ref,
-            placedAt: new Date().toISOString(),
-            total: session.total,
-            currency: session.currency || "gbp",
-            customer: {
-              email: customer.email,
-              name: `${resolvedAddress.first_name || ""} ${resolvedAddress.last_name || ""}`.trim() || undefined,
-            },
-            address: resolvedAddress.address_1 ? resolvedAddress : undefined,
-            items: items.map((it) => ({
-              id: it.id,
-              title: it.title,
-              subtitle: it.strength || "Laboratory RUO Grade",
-              price: it.price,
-              quantity: it.quantity,
-              image: it.image,
-              options: it.options,
-            })),
-          });
-          localStorage.setItem("peptech_bank_orders", JSON.stringify(filtered.slice(0, 25)));
-          localStorage.removeItem("peptech_checkout_revision");
-        } catch {}
-
-        window.location.assign(
-          `/checkout/success?attempt_id=${encodeURIComponent(session.attemptId)}`,
-        );
-      } else if (session.checkoutUrl) {
+      if (session.checkoutUrl) {
         window.location.assign(session.checkoutUrl);
       } else if (
         ["processing", "paid", "confirmed", "held"].includes(session.state)
@@ -1316,17 +1285,8 @@ function CheckoutContent() {
                   <div className="mt-2.5 flex items-center gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
                     <span className="text-[#16A6A3] font-bold">ℹ</span>
                     <span>
-                      {isBankTransferSelected ? (
-                        <>
-                          International orders are priced in{" "}
-                          <strong>GBP (£)</strong>. Please ensure international wire transfers settle in full in GBP.
-                        </>
-                      ) : (
-                        <>
-                          International orders are processed securely in{" "}
-                          <strong>GBP (£)</strong>. Your card provider will convert automatically at live exchange rates.
-                        </>
-                      )}
+                      International orders are processed securely in{" "}
+                      <strong>GBP (£)</strong>. Your card provider will convert automatically at live exchange rates.
                     </span>
                   </div>
                 )}
@@ -1646,84 +1606,85 @@ function CheckoutContent() {
                 <legend className="text-xs font-bold text-[#0B1F3A] mb-1.5">
                   Payment Method
                 </legend>
-                <div className="flex flex-col gap-2">
-                  {availableGateways.map((gw) => {
-                    const active = selectedPaymentMethod === gw.id;
-                    const inputId = `payment-gateway-${gw.id}`;
-                    const isBank = gw.id === "bank_transfer";
-                    const isSquare = gw.id === "square";
-                    return (
-                      <div key={gw.id} className="relative">
-                        <input
-                          id={inputId}
-                          name="payment_method"
-                          type="radio"
-                          value={gw.id}
-                          checked={active}
-                          disabled={busy}
-                          onChange={() => {
-                            setSelectedPaymentMethod(gw.id);
-                            setError("");
-                          }}
-                          className="sr-only peer"
-                        />
-                        <label
-                          htmlFor={inputId}
-                          className={`flex items-start justify-between gap-3 rounded-xl border p-3.5 min-h-[48px] text-left transition-colors cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#16A6A3] ${
-                            active
-                              ? "border-[#16A6A3] bg-teal-50/60 ring-1 ring-[#16A6A3]"
-                              : "border-slate-300 bg-white hover:border-slate-400"
-                          }`}
-                        >
-                          <span className="flex items-start gap-3 min-w-0">
-                            <span
-                              aria-hidden="true"
-                              className={`mt-0.5 inline-block h-4 w-4 shrink-0 rounded-full border-2 ${
-                                active
-                                  ? "border-[#16A6A3] bg-[#16A6A3]"
-                                  : "border-slate-300"
-                              }`}
-                            />
-                            <span className="min-w-0">
-                              <span className="block text-sm font-bold text-[#0B1F3A]">
-                                {gw.name}
-                              </span>
-                              <span className="block text-xs font-normal text-slate-500 mt-0.5 leading-snug">
-                                {isBank
-                                  ? "Reserve your PEP-XXXXXX order reference now and settle via UK bank transfer. Dispatched upon clearance."
-                                  : isSquare
+                {gatewaysLoaded && availableGateways.length === 0 ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-900"
+                  >
+                    Card payment processing is temporarily unavailable. Please try again shortly or contact{" "}
+                    <a href="mailto:support@peptech.bio" className="underline font-semibold">
+                      support@peptech.bio
+                    </a>
+                    .
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {availableGateways.map((gw) => {
+                      const active = selectedPaymentMethod === gw.id;
+                      const inputId = `payment-gateway-${gw.id}`;
+                      const isSquare = gw.id === "square";
+                      return (
+                        <div key={gw.id} className="relative">
+                          <input
+                            id={inputId}
+                            name="payment_method"
+                            type="radio"
+                            value={gw.id}
+                            checked={active}
+                            disabled={busy}
+                            onChange={() => {
+                              setSelectedPaymentMethod(gw.id);
+                              setError("");
+                            }}
+                            className="sr-only peer"
+                          />
+                          <label
+                            htmlFor={inputId}
+                            className={`flex items-start justify-between gap-3 rounded-xl border p-3.5 min-h-[48px] text-left transition-colors cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#16A6A3] ${
+                              active
+                                ? "border-[#16A6A3] bg-teal-50/60 ring-1 ring-[#16A6A3]"
+                                : "border-slate-300 bg-white hover:border-slate-400"
+                            }`}
+                          >
+                            <span className="flex items-start gap-3 min-w-0">
+                              <span
+                                aria-hidden="true"
+                                className={`mt-0.5 inline-block h-4 w-4 shrink-0 rounded-full border-2 ${
+                                  active
+                                    ? "border-[#16A6A3] bg-[#16A6A3]"
+                                    : "border-slate-300"
+                                }`}
+                              />
+                              <span className="min-w-0">
+                                <span className="block text-sm font-bold text-[#0B1F3A]">
+                                  {gw.name}
+                                </span>
+                                <span className="block text-xs font-normal text-slate-500 mt-0.5 leading-snug">
+                                  {isSquare
                                     ? "Secure hosted Debit / Credit Card checkout for one-time research orders."
                                     : "Authenticated 3-D Secure checkout supporting one-time purchases and 28-day Subscribe & Save refills."}
+                                </span>
                               </span>
                             </span>
-                          </span>
-                          {isBank && (
-                            <span className="shrink-0 text-[10.5px] font-bold text-[#0B1F3A] bg-white border border-slate-200 px-2 py-0.5 rounded-full">
-                              Direct BACS
-                            </span>
-                          )}
-                        </label>
-                      </div>
-                    );
-                  })}
-                </div>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </fieldset>
 
               {/* Subscription-vs-One-Time-Rail Guard Notice */}
-              {hasSubscription && isOneTimeOnlyRail && (
+              {hasSubscription && isSquareSelected && (
                 <div
                   role="status"
                   className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2.5 text-xs text-amber-950"
                 >
                   <p className="font-bold text-amber-900">
-                    {isSquareSelected
-                      ? "One-Time Purchase Required for Debit / Credit Card"
-                      : "One-Time Purchase Required for UK Faster Payments"}
+                    One-Time Purchase Required for Debit / Credit Card
                   </p>
                   <p className="leading-relaxed text-amber-900/90">
-                    {isSquareSelected
-                      ? "28-day automated Subscribe & Save plans are not yet supported on Debit / Credit Card checkout. Convert the recurring items in your basket to a one-time order to pay by card or UK Faster Payments."
-                      : "28-day automated Subscribe & Save plans require an active tokenised card rail. Convert the recurring items in your basket to a one-time order to complete checkout via UK Faster Payments (Bank Transfer)."}
+                    28-day automated Subscribe &amp; Save plans are not yet supported on Debit / Credit Card checkout. Convert the recurring items in your basket to a one-time order to pay by card.
                   </p>
                   <button
                     type="button"
@@ -1740,7 +1701,7 @@ function CheckoutContent() {
               )}
 
               {/* 28-day Subscription Consent Checkbox (when recurring-capable card gateway active) */}
-              {hasSubscription && !isOneTimeOnlyRail && (
+              {hasSubscription && !isSquareSelected && (
                 <label className="flex gap-3 text-xs text-slate-700 bg-teal-50/60 border border-teal-200/80 p-3.5 rounded-xl cursor-pointer">
                   <input
                     id="checkout-recurring-consent"
@@ -1806,7 +1767,8 @@ function CheckoutContent() {
                   busy ||
                   !items.length ||
                   !shippingReady ||
-                  !shippingAvailable
+                  !shippingAvailable ||
+                  (gatewaysLoaded && availableGateways.length === 0)
                 }
                 type="submit"
                 className="w-full min-h-[52px] rounded-xl bg-[#0B1F3A] hover:bg-[#162A45] p-4 font-bold text-sm text-white disabled:opacity-50 transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
@@ -1814,18 +1776,10 @@ function CheckoutContent() {
                 {busy ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>
-                      {isBankTransferSelected
-                        ? "Reserving Order Reference…"
-                        : "Opening Secure Payment Session…"}
-                    </span>
+                    <span>Opening Secure Payment Session…</span>
                   </>
                 ) : (
-                  <span>
-                    {isBankTransferSelected
-                      ? `Place Order & View Bank Details · ${money(totalDue)}`
-                      : `Continue to Card Payment · ${money(totalDue)}`}
-                  </span>
+                  <span>Continue to Card Payment · {money(totalDue)}</span>
                 )}
               </button>
 
@@ -1840,9 +1794,7 @@ function CheckoutContent() {
               )}
 
               <p className="text-center text-xs text-slate-500">
-                {isBankTransferSelected
-                  ? "Your PEP-XXXXXX transfer reference and bank settlement instructions are displayed immediately after submission."
-                  : "Payment details will automatically pre-populate with your verified researcher account."}
+                Payment details will automatically pre-populate with your verified researcher account.
               </p>
             </form>
           )}
@@ -1862,9 +1814,6 @@ function CheckoutContent() {
               <div className="flex items-center gap-1.5">
                 <VisaBadge />
                 <MastercardBadge />
-                <span className="text-[10px] font-bold text-[#0B1F3A] bg-white border border-[#CBD5E1] rounded-[3px] px-1.5 py-0.5">
-                  UK Faster Payments
-                </span>
               </div>
             </header>
 

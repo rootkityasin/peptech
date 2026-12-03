@@ -1295,7 +1295,7 @@ function StandardOrderDetail({ id }) {
                               _jsx("span", { children: "Payment Gateway" }),
                               _jsx("span", {
                                 className: "font-medium text-[#202223]",
-                                children: meta.payment_method || (meta.payment_gateway === "bank_transfer" ? "UK Faster Payments (Bank Transfer)" : "Card Payment (3-D Secure)"),
+                                children: meta.payment_method || (meta.payment_gateway === "bank_transfer" ? "Legacy Bank Transfer" : "Card Payment (3-D Secure)"),
                               }),
                             ],
                           }),

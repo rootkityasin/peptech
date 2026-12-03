@@ -12,22 +12,16 @@ import { SQUARE_PROFILE, SQUARE_RECURRING_MESSAGE, reconcileSquareAttempt } from
 
 export async function prepareCheckout(scope: any, ledger: CommerceService, customerId: string, body: unknown, req?: any) {
   const input = checkoutSchema.parse(body)
-  const paymentMethod = input.payment_method || "bank_transfer"
-  const isBankTransfer = paymentMethod === "bank_transfer"
+  const paymentMethod = input.payment_method || "card"
   const isSquare = paymentMethod === "square"
   const isStripeMethod = paymentMethod === "stripe" || paymentMethod === "card"
 
   let context: Awaited<ReturnType<typeof assertStripeAccount>> | null = null
-  let profile = "bank_transfer:v1"
+  let profile = `${paymentMethod}:v1`
 
-  if (isBankTransfer) {
-    if (input.items.some((item) => item.recurring)) {
-      fail("28-day recurring subscriptions require an active card payment gateway. Switch items to one-time purchase to pay via UK Faster Payments (Bank Transfer).", 400)
-    }
-    profile = "bank_transfer:v1"
-  } else if (isStripeMethod) {
+  if (isStripeMethod) {
     if (!isCardGatewayActive()) {
-      fail("Card payment processing is temporarily unavailable. Please complete your order via UK Faster Payments (Bank Transfer).", 503)
+      fail("Card payment processing is temporarily unavailable. Please try again shortly or contact support@peptech.bio.", 503)
     }
     context = await assertStripeAccount()
     if (context.mode === "live") {
@@ -57,8 +51,6 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
   const id = recordId("attempt", profile, customerId, input.revision)
   return ledger.locked(`customer-checkout:${customerId}`, async () => {
     const hash = createHash("sha256").update(JSON.stringify(input)).digest("hex")
-    const settingsRecord = await ledger.get("commerce_settings").catch(() => null)
-    const liveBankInstructions = settingsRecord?.data?.bank_instructions || null
 
     let attempt = await ledger.get(id)
     if (attempt && attempt.data.request_hash !== hash) fail("Basket changed. Use a new checkout revision.", 409)
@@ -83,7 +75,7 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
         await releaseQuote(scope, other.id)
         continue
       }
-      if (!other.data.session_id || isBankTransfer || !context) {
+      if (!other.data.session_id || !context) {
         other.state = "failed"
         await ledger.save(other)
         await releaseQuote(scope, other.id)
@@ -124,9 +116,6 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
       const recent = active.filter((a) => Date.now() - new Date(a.created_at).getTime() < 3600000)
       if (recent.length >= 30) fail("Too many checkout attempts. Please try again later.", 429)
       const quote = await buildQuote(scope, ledger, customerId, input, id)
-      if (isBankTransfer && quote.lines.some((l) => l.recurring)) {
-        fail("28-day recurring subscriptions require an active card payment gateway. Switch items to one-time purchase to pay via UK Faster Payments (Bank Transfer).", 400)
-      }
       attempt = await ledger.create({
         id,
         kind: "attempt",
@@ -138,21 +127,16 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
           quote,
           revision: input.revision,
           payment_method: paymentMethod,
-          ...(isBankTransfer ? { bank_instructions: liveBankInstructions } : {}),
           integration_identifier: `peptech_${Array.from(randomBytes(8), (b) => String.fromCharCode(97 + (b % 26))).join("")}`,
           consent: { ruo: true, recurring: input.recurring_accepted, version: "checkout-v1", accepted_at: new Date().toISOString() },
-          expires_at: Math.floor(Date.now() / 1000) + (isBankTransfer ? 7 * 86400 : 900),
+          expires_at: Math.floor(Date.now() / 1000) + 900,
         },
       })
     }
 
     owned(attempt, customerId, profile)
-    if (["paid", "confirmed", "held", "awaiting_transfer"].includes(attempt.state)) {
-      if (attempt.state === "awaiting_transfer") {
-        const quote = attempt.data.quote as Quote
-        await reserveQuote(scope, quote, id)
-      }
-      return publicAttempt(attempt, liveBankInstructions)
+    if (["paid", "confirmed", "held"].includes(attempt.state)) {
+      return publicAttempt(attempt)
     }
     if (["expired", "failed"].includes(attempt.state)) fail("Checkout has expired. Refresh your basket.", 409)
     if (attempt.state === "review") fail("Checkout needs operator reconciliation before another payment", 409)
@@ -178,39 +162,6 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
       }
     } catch {
       customerObj = { id: customerId, email: quote.email }
-    }
-
-    if (isBankTransfer) {
-      const result = await gateway.createCheckoutSession({
-        attemptId: id,
-        customer: {
-          id: customerId,
-          email: quote.email,
-          firstName: customerObj?.first_name,
-          lastName: customerObj?.last_name,
-          phone: customerObj?.phone,
-          companyName: customerObj?.company_name,
-          address: quote.address,
-        },
-        quote,
-        revision: input.revision,
-        origin,
-        uiMode: input.ui_mode || "embedded",
-      })
-
-      attempt.data.session_id = result.sessionId
-      attempt.data.transfer_reference = result.transferReference
-      attempt.data.order_number = result.transferReference
-      attempt.data.display_id = result.transferReference
-      attempt.data.bank_instructions = liveBankInstructions
-      attempt.data.expires_at = result.expiresAt
-      attempt.state = result.state
-      await ledger.save(attempt)
-      await ledger.audit(attempt.id, customerId, "bank-transfer-created", {
-        transfer_reference: result.transferReference,
-        total_minor: quote.total_minor,
-      }).catch(() => {})
-      return publicAttempt(attempt, liveBankInstructions)
     }
 
     if (isSquare) {
@@ -334,20 +285,15 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
   })
 }
 
-export function publicAttempt(attempt: LedgerRecord, liveBankInstructions?: any) {
+export function publicAttempt(attempt: LedgerRecord) {
   const q = attempt.data.quote as Quote
-  const bankInstructions = liveBankInstructions !== undefined
-    ? liveBankInstructions
-    : (attempt.data.bank_instructions || null)
   const rawReceiptUrl = attempt.data.receipt_url || attempt.data.stripe_receipt_url || null
   const receiptUrl = rawReceiptUrl && !/stripe/i.test(String(rawReceiptUrl)) ? rawReceiptUrl : null
   return {
     attemptId: attempt.id,
     state: attempt.state,
     orderId: attempt.data.order_id || null,
-    orderNumber: attempt.data.order_number || attempt.data.display_id || attempt.data.transfer_reference || null,
-    transferReference: attempt.data.transfer_reference || null,
-    bankInstructions,
+    orderNumber: attempt.data.order_number || attempt.data.display_id || null,
     receiptUrl,
     revision: attempt.data.revision,
     ...(q.stripe_tax_status ? { taxStatus: q.stripe_tax_status } : {}),

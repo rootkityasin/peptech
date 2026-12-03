@@ -7,6 +7,7 @@ import { CatalogProduct } from "@/data/catalog"
 import { useLiveProducts } from "@/hooks/useLiveProducts"
 import { ProductAccordions } from "./ProductAccordions"
 import { resolveProductImage } from "@/lib/product-images"
+import { isMatchingProductCompound } from "@/lib/medusa"
 import { trackViewItem, trackAddToCart } from "@/lib/tracking"
 
 interface ProductBuyBoxProps {
@@ -93,6 +94,33 @@ export function ProductBuyBox({
 
     return match || availableCartridges[0] || null
   }, [defaultCartridge, availableCartridges, product?.handle, product?.compound])
+
+  const matchingRefillHref = useMemo(() => {
+    if (!product) return "/refills"
+    if (defaultCartridge?.handle) {
+      return `/products/${defaultCartridge.handle}`
+    }
+    const match = availableCartridges.find((c) => isMatchingProductCompound(c, product))
+    if (match?.handle) {
+      return `/products/${match.handle}`
+    }
+    if (activeCartridge?.handle && isMatchingProductCompound(activeCartridge, product)) {
+      return `/products/${activeCartridge.handle}`
+    }
+    return "/refills"
+  }, [product, defaultCartridge, availableCartridges, activeCartridge])
+
+  const matchingPenSetHref = useMemo(() => {
+    if (!product || isPenSet) return "/pen-sets"
+    const match = liveProducts.find(
+      (p) =>
+        (p.format === "complete-pen-set" ||
+          p.handle.endsWith("-pen-set") ||
+          p.name.toLowerCase().includes("pen set")) &&
+        isMatchingProductCompound(p, product)
+    )
+    return match?.handle ? `/products/${match.handle}` : "/pen-sets"
+  }, [product, isPenSet, liveProducts])
 
   const currentOneTimePrice = product?.price ?? price ?? 0
   const dynamicSubPrice = autoSavings.discountType === "percentage"
@@ -473,15 +501,7 @@ export function ProductBuyBox({
             Need <span className="hidden sm:inline">additional </span>refill cartridges?
           </span>
           <Link
-            href={
-              product?.compound === "klow"
-                ? "/products/klow-stack-refill-cartridge"
-                : product?.compound === "wolverine"
-                ? "/products/wolverine-stack-refill-cartridge"
-                : product?.compound
-                ? `/products/${product.compound}-refill-cartridge`
-                : "/refills"
-            }
+            href={matchingRefillHref}
             className="font-semibold text-[#16a6a3] hover:text-[#0b1f3a] transition-colors hover:underline whitespace-nowrap shrink-0"
           >
             Shop <span className="hidden sm:inline">Compatible </span>Refills →
@@ -496,15 +516,7 @@ export function ProductBuyBox({
             </span>
           </div>
           <Link
-            href={
-              product?.compound === "klow"
-                ? "/products/klow-stack-pen-set"
-                : product?.compound === "wolverine"
-                ? "/products/wolverine-stack-pen-set"
-                : product?.compound
-                ? `/products/${product.compound}-pen-set`
-                : "/pen-sets"
-            }
+            href={matchingPenSetHref}
             className="text-[11px] sm:text-[12px] font-semibold text-[#16a6a3] hover:text-[#0b1f3a] transition-colors hover:underline whitespace-nowrap shrink-0 ml-1.5"
           >
             Need pen? →
@@ -519,15 +531,7 @@ export function ProductBuyBox({
             </span>
           </div>
           <Link
-            href={
-              product?.compound === "klow"
-                ? "/products/klow-stack-pen-set"
-                : product?.compound === "wolverine"
-                ? "/products/wolverine-stack-pen-set"
-                : product?.compound
-                ? `/products/${product.compound}-pen-set`
-                : "/pen-sets"
-            }
+            href={matchingPenSetHref}
             className="text-[11px] sm:text-[12px] font-semibold text-[#16a6a3] hover:text-[#0b1f3a] transition-colors hover:underline whitespace-nowrap shrink-0 ml-1.5"
           >
             Prefer pen? →

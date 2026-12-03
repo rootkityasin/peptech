@@ -554,7 +554,7 @@ export function SubscriptionDashboard({
                 </div>
               ) : (
                 <p className="text-xs text-slate-600 leading-relaxed py-1">
-                  No saved card on file. One-time purchases currently settle via UK Faster Payments (Bank Transfer).
+                  No saved card on file. Cards used during 3-D Secure checkout are saved here automatically.
                 </p>
               )}
               <div className="pt-2 border-t border-slate-100">

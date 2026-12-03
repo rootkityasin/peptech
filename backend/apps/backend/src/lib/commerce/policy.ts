@@ -68,9 +68,9 @@ export const checkoutSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(30),
   ruo_accepted: z.literal(true),
   recurring_accepted: z.boolean(),
-  payment_method: z.enum(["bank_transfer", "card", "stripe", "square", "truevo", "nmi", "authorizenet"]).default("bank_transfer"),
+  payment_method: z.enum(["card", "stripe", "square", "truevo", "nmi", "authorizenet"]).default("card"),
   shipping_option_id: z.string().trim().min(3).max(100).optional(),
-  ui_mode: z.enum(["embedded", "hosted", "embedded_page", "hosted_page"]).default("embedded").optional(),
+  ui_mode: z.enum(["embedded", "hosted", "embedded_page", "hosted_page"]).default("hosted_page").optional(),
   promo_code: z.string().trim().max(50).optional().nullable(),
 }).strict()
 
@@ -118,7 +118,7 @@ export function publicError(error: any) {
   console.error("[PEPTECH Commerce Error]:", error)
   const rawMessage = String(error?.message || "This operation could not finish. Retry the same request or contact support.")
   const message = /\bstripe\b/i.test(rawMessage)
-    ? "Card payment gateway is currently unavailable. Please complete your order via UK Faster Payments (Bank Transfer)."
+    ? "Card payment gateway is currently unavailable. Please try again shortly or contact support@peptech.bio."
     : rawMessage
   return { status: error.status || 503, message }
 }

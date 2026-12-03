@@ -235,7 +235,7 @@ export function AccountBilling({
           <p className="font-normal text-[#64748b] text-[13px] mt-0.5">
             {cardGatewayActive
               ? "Manage saved cards, default billing methods, and payment preferences."
-              : "Review accepted payment rails and UK Faster Payments bank transfer billing details."}
+              : "Review saved payment preferences and card gateway billing availability."}
           </p>
         </div>
         {cardGatewayActive && (
@@ -293,14 +293,11 @@ export function AccountBilling({
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1.5 bg-[#e6fffa] border border-[#16a6a3]/40 text-[#0b1f3a] text-[11px] font-bold px-3 py-1 rounded-full">
-                UK Faster Payments Active
-              </span>
               <h3 className="font-bold text-[#0b1f3a] text-[16px]">
-                Direct Bank Transfer Checkout Enabled
+                Card Billing Portal Unavailable
               </h3>
               <p className="text-[#64748b] text-[13px] max-w-[500px] leading-relaxed">
-                All one-time research orders currently settle via <strong className="text-[#0b1f3a]">UK Faster Payments (Bank Transfer)</strong> using a unique order transfer reference generated at checkout. Saved card management will appear here automatically once card processing is activated.
+                Saved card management is not active right now. Cards used during 3-D Secure checkout are tokenised automatically once enabled.
               </p>
               <Link
                 href="/shop"
