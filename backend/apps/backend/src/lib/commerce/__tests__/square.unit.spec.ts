@@ -1,7 +1,22 @@
 import { createHmac } from "node:crypto"
-import { buildQuickPayPayload, squareOrderLabel, verifySquareSignature } from "../square"
-import { SQUARE_RECURRING_MESSAGE } from "../square"
+import {
+  buildQuickPayPayload,
+  reconcileSquareAttempt,
+  squareConfig,
+  squareNotificationUrl,
+  squareOrderLabel,
+  verifySquareSignature,
+  SQUARE_PROFILE,
+  SQUARE_RECURRING_MESSAGE,
+} from "../square"
 import { SquareGatewayAdapter } from "../gateways/square-adapter"
+import { getPaymentGateway, isCardGatewayActive, listAvailableGateways } from "../gateways/registry"
+
+const settleReceiptMock = jest.fn().mockResolvedValue({ id: "rcpt_1", state: "confirmed" })
+jest.mock("../settlement", () => ({
+  __esModule: true,
+  settleReceipt: (...args: any[]) => settleReceiptMock(...args),
+}))
 
 const quote = {
   currency: "gbp",
@@ -154,5 +169,185 @@ describe("verifySquareSignature", () => {
 
   it("rejects a wrong length signature", () => {
     expect(verifySquareSignature(Buffer.from(body), "short", url, key)).toBe(false)
+  })
+})
+
+describe("squareConfig and squareNotificationUrl", () => {
+  it("normalizes SQUARE_DESCRIPTOR_PREFIX fallback", () => {
+    const cfg = squareConfig({
+      SQUARE_ENVIRONMENT: "sandbox",
+      SQUARE_ACCESS_TOKEN: "tok",
+      SQUARE_LOCATION_ID: "LOC1",
+      SQUARE_DESCRIPTOR_PREFIX: "PTGroup",
+    })
+    expect(cfg?.labelPrefix).toBe("PTGroup - Order #")
+  })
+
+  it("prefers SQUARE_WEBHOOK_NOTIFICATION_URL over SQUARE_STOREFRONT_URL", () => {
+    const env = {
+      SQUARE_WEBHOOK_NOTIFICATION_URL: "https://api.peptech.bio/hooks/peptech-square",
+      SQUARE_STOREFRONT_URL: "https://peptech.bio",
+    }
+    expect(squareNotificationUrl(undefined, env)).toBe("https://api.peptech.bio/hooks/peptech-square")
+    expect(squareNotificationUrl("sandbox", env)).toBe("https://api.peptech.bio/hooks/peptech-square?env=sandbox")
+  })
+
+  it("falls back to SQUARE_STOREFRONT_URL when explicit notification url is blank", () => {
+    const env = {
+      SQUARE_WEBHOOK_NOTIFICATION_URL: "",
+      SQUARE_STOREFRONT_URL: "https://peptech.bio",
+    }
+    expect(squareNotificationUrl(undefined, env)).toBe("https://peptech.bio/api/webhooks/square")
+    expect(squareNotificationUrl("sandbox", env)).toBe("https://peptech.bio/api/webhooks/square?env=sandbox")
+  })
+})
+
+describe("ACTIVE_PAYMENT_GATEWAY registry routing", () => {
+  const savedEnv = { ...process.env }
+
+  afterEach(() => {
+    process.env = { ...savedEnv }
+  })
+
+  it("exposes square and suppresses stripe when ACTIVE_PAYMENT_GATEWAY=square", () => {
+    process.env.ACTIVE_PAYMENT_GATEWAY = "square"
+    process.env.COMMERCE_ENABLE_STRIPE_CHECKOUT = "true"
+    process.env.SQUARE_ENVIRONMENT = "sandbox"
+    process.env.SQUARE_ACCESS_TOKEN = "tok"
+    process.env.SQUARE_LOCATION_ID = "LOC1"
+    process.env.SQUARE_ITEM_LABEL_PREFIX = "PTGroup - Order #"
+
+    expect(isCardGatewayActive()).toBe(false)
+    expect(listAvailableGateways()).toEqual([
+      { id: "bank_transfer", name: "UK Faster Payments (Bank Transfer)" },
+      { id: "square", name: "Debit / Credit Card" },
+    ])
+    expect(getPaymentGateway("square").id).toBe("square")
+    expect(() => getPaymentGateway("card")).toThrow("temporarily unavailable")
+  })
+})
+
+describe("reconcileSquareAttempt", () => {
+  const originalFetch = global.fetch
+
+  beforeEach(() => {
+    settleReceiptMock.mockClear()
+    process.env.SQUARE_ENVIRONMENT = "sandbox"
+    process.env.SQUARE_ACCESS_TOKEN = "test-token"
+    process.env.SQUARE_LOCATION_ID = "LOC1"
+    process.env.SQUARE_ITEM_LABEL_PREFIX = "PTGroup - Order #"
+  })
+
+  afterEach(() => {
+    global.fetch = originalFetch
+  })
+
+  function makeLedger(attempt: any) {
+    const records = new Map<string, any>([[attempt.id, attempt]])
+    return {
+      records,
+      async get(id: string) {
+        return records.get(id) || null
+      },
+      async patch(id: string, data: any, state?: string) {
+        const cur = records.get(id)
+        if (cur) {
+          cur.data = { ...cur.data, ...data }
+          if (state) cur.state = state
+        }
+        return cur
+      },
+    } as any
+  }
+
+  it("transitions an open attempt to processing when payment is APPROVED", async () => {
+    const attempt = {
+      id: "att_1",
+      profile: SQUARE_PROFILE,
+      state: "open",
+      data: { payment_method: "square", square_order_id: "sq_order_1", quote },
+    }
+    const ledger = makeLedger(attempt)
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ order: { id: "sq_order_1", location_id: "LOC1", tenders: [{ payment_id: "pay_1" }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          payment: { id: "pay_1", order_id: "sq_order_1", location_id: "LOC1", status: "APPROVED", amount_money: { amount: 1234, currency: "GBP" } },
+        }),
+      }) as any
+
+    await reconcileSquareAttempt({}, ledger, "att_1")
+    expect(attempt.state).toBe("processing")
+    expect(settleReceiptMock).not.toHaveBeenCalled()
+  })
+
+  it("rejects mismatched payment amount with 409", async () => {
+    const attempt = {
+      id: "att_2",
+      profile: SQUARE_PROFILE,
+      state: "open",
+      data: { payment_method: "square", square_order_id: "sq_order_1", quote },
+    }
+    const ledger = makeLedger(attempt)
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ order: { id: "sq_order_1", location_id: "LOC1", tenders: [{ payment_id: "pay_1" }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          payment: { id: "pay_1", order_id: "sq_order_1", location_id: "LOC1", status: "COMPLETED", amount_money: { amount: 9999, currency: "GBP" } },
+        }),
+      }) as any
+
+    await expect(reconcileSquareAttempt({}, ledger, "att_2")).rejects.toThrow("reconciliation")
+    expect(settleReceiptMock).not.toHaveBeenCalled()
+  })
+
+  it("settles a COMPLETED payment matching quote total and currency", async () => {
+    const attempt = {
+      id: "att_3",
+      profile: SQUARE_PROFILE,
+      state: "open",
+      data: { payment_method: "square", square_order_id: "sq_order_1", quote },
+    }
+    const ledger = makeLedger(attempt)
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ order: { id: "sq_order_1", location_id: "LOC1", tenders: [{ payment_id: "pay_1" }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          payment: { id: "pay_1", order_id: "sq_order_1", location_id: "LOC1", status: "COMPLETED", amount_money: { amount: 1234, currency: "GBP" } },
+        }),
+      }) as any
+
+    await reconcileSquareAttempt({}, ledger, "att_3")
+    expect(settleReceiptMock).toHaveBeenCalledTimes(1)
+    expect(settleReceiptMock.mock.calls[0][3]).toEqual({
+      reference: "pay_1",
+      amount: 1234,
+      currency: "gbp",
+      payment_intent_id: null,
+      source: "square",
+      verified_by: "Square Hosted Checkout",
+      receipt_url: null,
+    })
   })
 })

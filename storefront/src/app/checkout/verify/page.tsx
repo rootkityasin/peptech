@@ -31,8 +31,14 @@ export default function CheckoutVerifyPage() {
         return
       }
       try {
-        await checkoutStatus(oid, token, txnRef)
+        const session = await checkoutStatus(oid, token, txnRef)
         if (!active) return
+        if (session?.state === "expired" || session?.state === "failed") {
+          setMessage("This checkout session has expired or failed. Check your account orders before retrying.")
+          setFailed(true)
+          setIsVerifying(false)
+          return
+        }
         window.location.replace(`/checkout/success?attempt_id=${encodeURIComponent(oid)}`)
       } catch {
         if (!active) return

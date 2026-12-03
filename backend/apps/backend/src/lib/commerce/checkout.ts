@@ -8,7 +8,7 @@ import { buildQuote, reserveQuote, releaseQuote, Quote } from "./quote"
 import { getPaymentGateway, isCardGatewayActive } from "./gateways/registry"
 import { resolveStorefrontOrigin } from "./http"
 import { generateOrderNumber } from "./settlement"
-import { SQUARE_RECURRING_MESSAGE } from "./square"
+import { SQUARE_PROFILE, SQUARE_RECURRING_MESSAGE, reconcileSquareAttempt } from "./square"
 
 export async function prepareCheckout(scope: any, ledger: CommerceService, customerId: string, body: unknown, req?: any) {
   const input = checkoutSchema.parse(body)
@@ -65,6 +65,24 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
 
     const active = await ledger.list("attempt", { owner: customerId, profile, limit: 500 })
     for (const other of active.filter((a) => a.id !== id && ["creating", "open", "processing"].includes(a.state))) {
+      if (other.profile === SQUARE_PROFILE && other.data?.square_order_id) {
+        try {
+          await reconcileSquareAttempt(scope, ledger, other.id)
+          const refreshedOther = await ledger.get(other.id)
+          if (refreshedOther && ["confirmed", "held"].includes(refreshedOther.state)) {
+            continue
+          }
+          if (refreshedOther?.state === "processing") {
+            fail("A previous payment is awaiting confirmation. Check your orders before retrying.", 409)
+          }
+        } catch (e: any) {
+          if (e?.status === 409) throw e
+        }
+        other.state = "failed"
+        await ledger.save(other)
+        await releaseQuote(scope, other.id)
+        continue
+      }
       if (!other.data.session_id || isBankTransfer || !context) {
         other.state = "failed"
         await ledger.save(other)

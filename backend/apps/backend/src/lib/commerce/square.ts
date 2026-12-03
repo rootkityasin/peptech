@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 import type CommerceService from "../../modules/peptech-commerce/service"
 import type { Quote } from "./quote"
 import { fail } from "./policy"
+import { settleReceipt } from "./settlement"
 
 export const SQUARE_PROFILE = "square:v1"
 export const SQUARE_RECURRING_MESSAGE = "28-day Subscribe & Save items cannot be paid by Debit / Credit Card. Switch items to one-time purchase, or pay via UK Faster Payments (Bank Transfer)."
@@ -12,7 +13,11 @@ export function squareConfig(env: Record<string, string | undefined> = process.e
   const environment = (env.SQUARE_ENVIRONMENT || "").trim()
   const accessToken = (env.SQUARE_ACCESS_TOKEN || "").trim()
   const locationId = (env.SQUARE_LOCATION_ID || "").trim()
-  const labelPrefix = (env.SQUARE_ITEM_LABEL_PREFIX || "").trim()
+  const itemLabelPrefix = (env.SQUARE_ITEM_LABEL_PREFIX || "").trim()
+  const descriptorPrefix = (env.SQUARE_DESCRIPTOR_PREFIX || "").trim()
+  const labelPrefix =
+    itemLabelPrefix ||
+    (descriptorPrefix ? (/[#-]$/.test(descriptorPrefix) ? descriptorPrefix : `${descriptorPrefix} - Order #`) : "")
   if (environment !== "sandbox" && environment !== "production") return null
   if (!accessToken || !locationId || !labelPrefix) return null
   return {
@@ -21,6 +26,7 @@ export function squareConfig(env: Record<string, string | undefined> = process.e
     locationId,
     labelPrefix,
     webhookSignatureKey: (env.SQUARE_WEBHOOK_SIGNATURE_KEY || "").trim(),
+    webhookNotificationUrl: (env.SQUARE_WEBHOOK_NOTIFICATION_URL || "").trim(),
     storefrontUrl: (env.SQUARE_STOREFRONT_URL || "").trim(),
     baseUrl: environment === "sandbox" ? "https://connect.squareupsandbox.com" : "https://connect.squareup.com",
   }
@@ -84,7 +90,22 @@ export async function squareRequest(path: string, init: { method?: string; body?
   return data
 }
 
-export function squareNotificationUrl(envParam: unknown, env: Record<string, string | undefined> = process.env) {
+export function squareNotificationUrl(envParam: unknown, env: Record<string, string | undefined> = process.env): string | null {
+  const explicit = (env.SQUARE_WEBHOOK_NOTIFICATION_URL || "").trim()
+  if (explicit) {
+    if (typeof envParam === "string" && envParam) {
+      try {
+        const parsed = new URL(explicit)
+        if (!parsed.searchParams.has("env")) {
+          parsed.searchParams.set("env", envParam)
+        }
+        return parsed.toString()
+      } catch {
+        return explicit
+      }
+    }
+    return explicit
+  }
   const base = (env.SQUARE_STOREFRONT_URL || "").trim().replace(/\/$/, "")
   if (!base) return null
   const url = `${base}/api/webhooks/square`
@@ -157,7 +178,6 @@ export async function reconcileSquareAttempt(scope: any, ledger: CommerceService
     fail("Payment amount or currency requires reconciliation", 409)
   }
 
-  const { settleReceipt } = await import("./settlement.js")
   await settleReceipt(scope, ledger, attempt, {
     reference: completed.id,
     amount: completed.amount_money.amount,
@@ -166,5 +186,30 @@ export async function reconcileSquareAttempt(scope: any, ledger: CommerceService
     source: "square",
     verified_by: "Square Hosted Checkout",
     receipt_url: null,
+  })
+}
+
+export async function processSquareEvent(scope: any, ledger: CommerceService, eventId: string) {
+  return ledger.locked(eventId, async () => {
+    const latest = await ledger.get(eventId)
+    if (!latest || latest.state === "done") return
+    try {
+      const [attempt] = await ledger.list("attempt", {
+        profile: SQUARE_PROFILE,
+        data: { square_order_id: latest.data.order_id },
+        limit: 1,
+      })
+      if (attempt) await reconcileSquareAttempt(scope, ledger, attempt.id, latest.data.object_id)
+      else latest.data.unmatched = true
+      latest.state = "done"
+      latest.data.processed_at = new Date().toISOString()
+      await ledger.save(latest)
+    } catch (error: any) {
+      latest.data.attempts = (latest.data.attempts || 0) + 1
+      latest.data.last_error = error?.status ? error.message : "Processing failed; inspect provider and workflow logs"
+      latest.state = "retry"
+      await ledger.save(latest)
+      throw error
+    }
   })
 }

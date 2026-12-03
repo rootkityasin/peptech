@@ -1,6 +1,13 @@
 import { createHmac } from "node:crypto"
 import { POST } from "../../../api/hooks/peptech-square/route"
 import { recordId } from "../../../modules/peptech-commerce/service"
+import { commerceTick } from "../worker"
+
+const settleReceiptMock = jest.fn().mockResolvedValue({ id: "rcpt_1", state: "confirmed" })
+jest.mock("../settlement", () => ({
+  __esModule: true,
+  settleReceipt: (...args: any[]) => settleReceiptMock(...args),
+}))
 
 const NOTIFICATION_URL = "https://peptech.bio/api/webhooks/square?env=sandbox"
 const SIGNATURE_KEY = "test-key"
@@ -83,11 +90,13 @@ describe("peptech-square webhook", () => {
   let fetchMock: jest.Mock
 
   beforeEach(() => {
+    settleReceiptMock.mockClear()
     process.env.SQUARE_ENVIRONMENT = "sandbox"
     process.env.SQUARE_ACCESS_TOKEN = "test-token"
     process.env.SQUARE_LOCATION_ID = "LOC1"
     process.env.SQUARE_ITEM_LABEL_PREFIX = "PTGroup - Order #"
     process.env.SQUARE_WEBHOOK_SIGNATURE_KEY = SIGNATURE_KEY
+    process.env.SQUARE_WEBHOOK_NOTIFICATION_URL = ""
     process.env.SQUARE_STOREFRONT_URL = "https://peptech.bio"
     fetchMock = jest.fn()
     global.fetch = fetchMock as any
@@ -160,5 +169,85 @@ describe("peptech-square webhook", () => {
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual({ received: true })
     expect(ledger.records.size).toBe(0)
+  })
+
+  it("verifies and settles a matched attempt using SQUARE_WEBHOOK_NOTIFICATION_URL", async () => {
+    const directUrl = "https://api.peptech.bio/hooks/peptech-square"
+    process.env.SQUARE_WEBHOOK_NOTIFICATION_URL = directUrl
+    const ledger = createLedger()
+    const attempt = {
+      id: "att_matched",
+      kind: "attempt",
+      profile: "square:v1",
+      state: "open",
+      created_at: new Date(),
+      data: {
+        payment_method: "square",
+        square_order_id: "sq_order_1",
+        quote: { currency: "gbp", total_minor: 1234, lines: [] },
+      },
+    }
+    ledger.records.set(attempt.id, attempt)
+    ledger.list = async (kind: string, opts: any) => {
+      ledger.listCalls += 1
+      if (kind === "attempt" && opts?.data?.square_order_id === "sq_order_1") return [attempt]
+      return []
+    }
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ order: { id: "sq_order_1", location_id: "LOC1", tenders: [{ payment_id: "pay_1" }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          payment: { id: "pay_1", order_id: "sq_order_1", location_id: "LOC1", status: "COMPLETED", amount_money: { amount: 1234, currency: "GBP" } },
+        }),
+      })
+
+    const body = paymentEvent("evt_7")
+    const req = {
+      rawBody: Buffer.from(body),
+      headers: { "x-square-hmacsha256-signature": sign(body, directUrl) },
+      query: {},
+      scope: { resolve: (key: string) => (key === "peptechCommerce" ? ledger : undefined) },
+    } as any
+    const res = createRes()
+    await POST(req, res)
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body).toEqual({ received: true })
+    expect(settleReceiptMock).toHaveBeenCalledTimes(1)
+    expect(ledger.records.get(recordId("event", "square:v1", "evt_7")).state).toBe("done")
+  })
+
+  it("processes pending square:v1 email operations in commerceTick", async () => {
+    const ledger = createLedger()
+    const emailOp = {
+      id: "op_sq_email",
+      kind: "operation",
+      profile: "square:v1",
+      state: "pending",
+      data: { type: "email", template: "order-confirmed", to: "lab@example.com", order_id: "ord_1" },
+    }
+    ledger.records.set(emailOp.id, emailOp)
+    ledger.list = async (kind: string, opts: any) => {
+      if (kind === "operation" && opts?.profile === "square:v1" && opts?.state === "pending") return [emailOp]
+      return []
+    }
+    delete process.env.STRIPE_EMAIL_HOST
+    const logger = { info: jest.fn(), error: jest.fn() }
+    const scope = {
+      resolve: (key: string) => {
+        if (key === "peptechCommerce") return ledger
+        if (key === "logger") return logger
+        return undefined
+      },
+    }
+
+    await commerceTick(scope)
+    expect(emailOp.state).toBe("done")
   })
 })

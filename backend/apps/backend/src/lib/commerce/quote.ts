@@ -81,7 +81,7 @@ export async function buildQuote(
     input.address.country_code,
     input.shipping_option_id
   )
-  const useStripe = policy.tax_policy === "stripe_default" && input.payment_method !== "bank_transfer" && isCardGatewayActive()
+  const useStripe = policy.tax_policy === "stripe_default" && ["stripe", "card"].includes(input.payment_method) && isCardGatewayActive()
   const context = useStripe ? stripeContext() : null
   const defaults = context ? await stripeTaxDefaults(context.stripe, context.mode) : null
   const tax = defaults ? { rate: 0, inclusive: defaults.inclusive, registered: defaults.enabled } : taxPolicy(policy, input.address.country_code)

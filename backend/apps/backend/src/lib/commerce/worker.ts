@@ -7,6 +7,7 @@ import {processEvent,reconcileSession,reconcileInvoice} from "./events"
 import {assertEligibility,assertProduct,fail} from "./policy"
 import {Quote,reserveQuote,releaseQuote} from "./quote"
 import {syncSubscription} from "./subscriptions"
+import {SQUARE_PROFILE,processSquareEvent,reconcileSquareAttempt,squareConfig} from "./square"
 async function voidSkippedInvoice(scope:any,ledger:CommerceService,cycle:LedgerRecord){
  const context=stripeContext()
  let invoice=await context.stripe.invoices.retrieve(cycle.data.invoice_id)
@@ -129,7 +130,42 @@ export async function commerceTick(scope:any) {
       if(refund.state!=="done" && refund.data.stripe_refund_id) await safe(refund.id,()=>ledger.locked(`refund:${refund.data.order_id}`,()=>finishRefund(scope,ledger,refund,refund.data.admin_id||"worker")))
     }
   }
-  const emailProfiles = Array.from(new Set(["bank_transfer:v1", ...(context ? [context.profile] : [])]))
+  if (squareConfig()) {
+    for (const state of ["pending", "retry"]) {
+      for (const event of await ledger.list("event", { profile: SQUARE_PROFILE, state, limit: 50, oldestFirst: true })) {
+        if ((event.data?.attempts || 0) >= 10) {
+          event.state = "review"
+          await ledger.save(event)
+          continue
+        }
+        await safe(event.id, () => processSquareEvent(scope, ledger, event.id))
+      }
+    }
+    for (const state of ["open", "creating", "processing"]) {
+      for (const attempt of await ledger.list("attempt", { profile: SQUARE_PROFILE, state, limit: 50, oldestFirst: true })) {
+        if (attempt.data?.square_order_id) {
+          await safe(attempt.id, async () => {
+            await reconcileSquareAttempt(scope, ledger, attempt.id)
+            const refreshed = await ledger.get(attempt.id)
+            if (!refreshed) return
+            if (["open", "creating"].includes(refreshed.state) && Number(refreshed.data?.expires_at || 0) < Date.now() / 1000 - 60) {
+              await ledger.patch(refreshed.id, {}, "expired")
+              await releaseQuote(scope, refreshed.id)
+            } else if (refreshed.state === "processing" && Date.now() - new Date(refreshed.created_at).getTime() > 23 * 3600000) {
+              refreshed.state = "review"
+              await ledger.save(refreshed)
+            }
+          })
+        } else if (Number(attempt.data?.expires_at || 0) < Date.now() / 1000 - 60) {
+          await safe(attempt.id, async () => {
+            await ledger.patch(attempt.id, {}, "expired")
+            await releaseQuote(scope, attempt.id)
+          })
+        }
+      }
+    }
+  }
+  const emailProfiles = Array.from(new Set(["bank_transfer:v1", SQUARE_PROFILE, ...(context ? [context.profile] : [])]))
   const seenOps = new Set<string>()
   for (const prof of emailProfiles) {
     for(const operation of await ledger.list("operation",{profile:prof,state:"pending",data:{type:"email"},limit:50,oldestFirst:true})) {

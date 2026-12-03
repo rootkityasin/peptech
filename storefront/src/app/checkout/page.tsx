@@ -461,6 +461,8 @@ function CheckoutContent() {
   }
 
   const isBankTransferSelected = selectedPaymentMethod === "bank_transfer";
+  const isSquareSelected = selectedPaymentMethod === "square";
+  const isOneTimeOnlyRail = isBankTransferSelected || isSquareSelected;
   const totalDue = finalSubtotal + (shippingAvailable ? shippingCost : 0);
 
   // Start Order / Payment Checkout Process
@@ -472,13 +474,15 @@ function CheckoutContent() {
       setError("Your research basket is empty.");
       return;
     }
-    if (isBankTransferSelected && hasSubscription) {
+    if (isOneTimeOnlyRail && hasSubscription) {
       setError(
-        "28-day recurring subscriptions require an active card payment method. Use the button above to convert items to a one-time purchase to pay via UK Faster Payments (Bank Transfer)."
+        isSquareSelected
+          ? "28-day Subscribe & Save items cannot be paid by Debit / Credit Card yet. Convert items to a one-time purchase above to continue."
+          : "28-day recurring subscriptions require an active card payment method. Use the button above to convert items to a one-time purchase to pay via UK Faster Payments (Bank Transfer)."
       );
       return;
     }
-    if (hasSubscription && !isBankTransferSelected && !recurring) {
+    if (hasSubscription && !isOneTimeOnlyRail && !recurring) {
       setError("Please authorise the 28-day recurring refill consent checkbox before continuing.");
       return;
     }
@@ -568,9 +572,9 @@ function CheckoutContent() {
         countryCode: deliveryCountryCode,
         address: resolvedAddress.address_1 ? resolvedAddress : undefined,
         ruoAccepted: ruo,
-        recurringAccepted: !isBankTransferSelected && recurring,
+        recurringAccepted: !isOneTimeOnlyRail && recurring,
         paymentMethod: selectedPaymentMethod,
-        uiMode: isBankTransferSelected ? "hosted_page" : "embedded",
+        uiMode: isOneTimeOnlyRail ? "hosted_page" : "embedded",
         shippingOptionId,
         promoCode: appliedPromo?.code || undefined,
       });
@@ -1647,6 +1651,7 @@ function CheckoutContent() {
                     const active = selectedPaymentMethod === gw.id;
                     const inputId = `payment-gateway-${gw.id}`;
                     const isBank = gw.id === "bank_transfer";
+                    const isSquare = gw.id === "square";
                     return (
                       <div key={gw.id} className="relative">
                         <input
@@ -1686,7 +1691,9 @@ function CheckoutContent() {
                               <span className="block text-xs font-normal text-slate-500 mt-0.5 leading-snug">
                                 {isBank
                                   ? "Reserve your PEP-XXXXXX order reference now and settle via UK bank transfer. Dispatched upon clearance."
-                                  : "Authenticated 3-D Secure checkout supporting one-time purchases and 28-day Subscribe & Save refills."}
+                                  : isSquare
+                                    ? "Secure hosted Debit / Credit Card checkout for one-time research orders."
+                                    : "Authenticated 3-D Secure checkout supporting one-time purchases and 28-day Subscribe & Save refills."}
                               </span>
                             </span>
                           </span>
@@ -1702,17 +1709,21 @@ function CheckoutContent() {
                 </div>
               </fieldset>
 
-              {/* Subscription-vs-Bank-Transfer Guard Notice */}
-              {hasSubscription && isBankTransferSelected && (
+              {/* Subscription-vs-One-Time-Rail Guard Notice */}
+              {hasSubscription && isOneTimeOnlyRail && (
                 <div
                   role="status"
                   className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2.5 text-xs text-amber-950"
                 >
                   <p className="font-bold text-amber-900">
-                    One-Time Purchase Required for UK Faster Payments
+                    {isSquareSelected
+                      ? "One-Time Purchase Required for Debit / Credit Card"
+                      : "One-Time Purchase Required for UK Faster Payments"}
                   </p>
                   <p className="leading-relaxed text-amber-900/90">
-                    28-day automated Subscribe &amp; Save plans require an active tokenised card rail. Convert the recurring items in your basket to a one-time order to complete checkout via UK Faster Payments (Bank Transfer).
+                    {isSquareSelected
+                      ? "28-day automated Subscribe & Save plans are not yet supported on Debit / Credit Card checkout. Convert the recurring items in your basket to a one-time order to pay by card or UK Faster Payments."
+                      : "28-day automated Subscribe & Save plans require an active tokenised card rail. Convert the recurring items in your basket to a one-time order to complete checkout via UK Faster Payments (Bank Transfer)."}
                   </p>
                   <button
                     type="button"
@@ -1728,8 +1739,8 @@ function CheckoutContent() {
                 </div>
               )}
 
-              {/* 28-day Subscription Consent Checkbox (when card gateway + recurring items active) */}
-              {hasSubscription && !isBankTransferSelected && (
+              {/* 28-day Subscription Consent Checkbox (when recurring-capable card gateway active) */}
+              {hasSubscription && !isOneTimeOnlyRail && (
                 <label className="flex gap-3 text-xs text-slate-700 bg-teal-50/60 border border-teal-200/80 p-3.5 rounded-xl cursor-pointer">
                   <input
                     id="checkout-recurring-consent"

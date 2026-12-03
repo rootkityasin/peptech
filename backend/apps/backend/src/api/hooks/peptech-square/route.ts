@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { createHash } from "node:crypto"
 import { commerce } from "../../../lib/commerce/http"
 import { recordId } from "../../../modules/peptech-commerce/service"
-import { SQUARE_PROFILE, reconcileSquareAttempt, squareConfig, squareNotificationUrl, verifySquareSignature } from "../../../lib/commerce/square"
+import { SQUARE_PROFILE, processSquareEvent, squareConfig, squareNotificationUrl, verifySquareSignature } from "../../../lib/commerce/square"
 
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const config = squareConfig()
@@ -50,28 +50,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     })
     if (record.state === "done") return res.status(200).json({ received: true, duplicate: true })
 
-    await ledger.locked(eventId, async () => {
-      const latest = await ledger.get(eventId)
-      if (!latest || latest.state === "done") return
-      try {
-        const [attempt] = await ledger.list("attempt", {
-          profile: SQUARE_PROFILE,
-          data: { square_order_id: payment.order_id },
-          limit: 1,
-        })
-        if (attempt) await reconcileSquareAttempt(req.scope, ledger, attempt.id, payment.id)
-        else latest.data.unmatched = true
-        latest.state = "done"
-        latest.data.processed_at = new Date().toISOString()
-        await ledger.save(latest)
-      } catch (error: any) {
-        latest.data.attempts = (latest.data.attempts || 0) + 1
-        latest.data.last_error = error?.status ? error.message : "Processing failed; inspect provider and workflow logs"
-        latest.state = "retry"
-        await ledger.save(latest)
-        throw error
-      }
-    })
+    await processSquareEvent(req.scope, ledger, eventId)
 
     return res.status(200).json({ received: true })
   } catch {
