@@ -66,7 +66,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                   </span>
                 </div>
                 <p className="text-[12px] text-[#64748b] mt-1.5">
-                  Reusable precision laboratory device &amp; testing hardware
+                  Reusable precision aluminum device &amp; hardware system
                 </p>
 
                 <div className="flex flex-col gap-[18px] sm:gap-[20px] mt-6">
@@ -140,7 +140,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">1.5 mL Precision Volume</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Pre-filled under controlled laboratory laminar airflow</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Pre-filled under controlled sterile laminar airflow</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3.5 sm:gap-4">
@@ -158,7 +158,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">Multi-Pierce Septum</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Laboratory bromobutyl elastomer septum with reseal memory</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Precision bromobutyl elastomer septum with reseal memory</p>
                     </div>
                   </div>
                 </div>
@@ -222,7 +222,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">Analytical Stability</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Formulated for in-vitro solubility and buffer-assay workflows</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Lyophilised under vacuum for uniform stability and solubility</p>
                     </div>
                   </div>
                 </div>
@@ -249,7 +249,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                 </span>
               </div>
               <p className="text-[12px] text-[#64748b] mt-1">
-                Verified laboratory analytical characteristics
+                Verified batch analytical specifications
               </p>
 
               {/* Clean White Specification Table */}
@@ -436,7 +436,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                 </div>
                 <div>
                   <h3 className="font-bold text-[#0b1f3a] text-[18px] leading-tight">
-                    Lab Tested &amp; Certified
+                    Batch Tested &amp; Verified
                   </h3>
                   <p className="text-[12px] text-[#64748b] mt-0.5">
                     Rigorous third-party quality control
@@ -444,11 +444,11 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                 </div>
               </div>
 
-              {/* Research Protocol Table */}
+              {/* Quality & Dispatch Table */}
               <div className="bg-white border border-[#e2e8f0] rounded-[12px] divide-y divide-[#edf2f7] text-[12px] sm:text-[12.5px] overflow-hidden mt-6 shadow-2xs">
                 <div className="py-3 sm:py-4 px-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
-                  <span className="font-bold text-[#0b1f3a] shrink-0">Compliance Standard</span>
-                  <span className="text-[#475569] font-medium text-left sm:text-right">18+ Research Only (In-Vitro)</span>
+                  <span className="font-bold text-[#0b1f3a] shrink-0">Age Requirement</span>
+                  <span className="text-[#475569] font-medium text-left sm:text-right">18+ Adults Only</span>
                 </div>
                 <div className="py-3 sm:py-4 px-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                   <span className="font-bold text-[#0b1f3a] shrink-0">QR Batch Verification</span>
@@ -466,11 +466,11 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                 </div>
               </div>
 
-              {/* Laboratory Compliance & Traceability Summary */}
+              {/* Quality & Traceability Summary */}
               <div className="grid grid-cols-3 gap-2 pt-8 sm:pt-10 mt-2 text-center">
                 <div className="rounded-lg bg-white border border-[#e2e8f0] py-2 px-2">
-                  <span className="block text-[10px] font-extrabold text-[#0b1f3a]">RUO 18+</span>
-                  <span className="block text-[10px] text-[#64748b]">In-Vitro Only</span>
+                  <span className="block text-[10px] font-extrabold text-[#0b1f3a]">18+ ONLY</span>
+                  <span className="block text-[10px] text-[#64748b]">Batch Verified</span>
                 </div>
                 <div className="rounded-lg bg-white border border-[#e2e8f0] py-2 px-2">
                   <span className="block text-[10px] font-extrabold text-[#0b1f3a]">HPLC / MS</span>

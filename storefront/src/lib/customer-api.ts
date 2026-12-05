@@ -190,7 +190,7 @@ export async function loginCustomer(email: string, password: string): Promise<st
       const errorData = await response.json().catch(() => ({}))
       const msg = errorData.message || ""
       if (response.status === 401 || msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("unauthorized")) {
-        throw new Error("Invalid institutional email or password. Please verify your credentials.")
+        throw new Error("Invalid email or password. Please verify your details or use a 6-digit login code.")
       }
       throw new Error(msg || "Authentication failed. Please check your credentials and try again.")
     }
@@ -202,7 +202,7 @@ export async function loginCustomer(email: string, password: string): Promise<st
     return data.token
   } catch (err: any) {
     if (err.name === "AbortError") {
-      throw new Error("Connection timed out while contacting PEPTECH Research Server. Please try again.")
+      throw new Error("Connection timed out while contacting PEPTECH server. Please try again.")
     }
     if (err.message && !err.message.includes("fetch") && !err.message.includes("Failed to fetch")) {
       throw err
@@ -241,7 +241,7 @@ export async function registerCustomer(payload: CustomerRegisterPayload): Promis
         msg.toLowerCase().includes("already exists") ||
         msg.toLowerCase().includes("identity")
       ) {
-        throw new Error("An account is already registered with this institutional email. Please sign in instead.")
+        throw new Error("An account is already registered with this email. Sign in with a 6-digit code or password instead.")
       }
       throw new Error(msg || "Registration failed. Please review your details and try again.")
     }
@@ -273,15 +273,13 @@ export async function registerCustomer(payload: CustomerRegisterPayload): Promis
         company_name: (payload.company_name || "").trim(),
         phone: payload.phone ? payload.phone.trim() : null,
         metadata: {
-          role: "Research account — review pending",
-          title: payload.metadata?.title || "Dr.",
+          role: "Customer Account",
           avatar_url: payload.metadata?.avatar_url || null,
           member_since: memberSince,
           customer_id_code: generatedCustCode,
           compliance_ack: payload.metadata?.compliance_ack === true,
-          compliance_version: "ruo-signup-v1",
+          compliance_version: "signup-v2",
           registered_via: "PEPTECH Storefront Portal",
-          // Eligibility is a self-declaration, not independent certification.
         },
       }),
     })
@@ -587,4 +585,64 @@ export async function getOrderReceipt(orderId: string, token?: string): Promise<
     console.warn(`Failed to fetch order ${orderId} receipt:`, err)
     return null
   }
+}
+
+
+export type AuthCodePurpose = "login" | "reset"
+
+export async function sendAuthEmailCode(
+  email: string,
+  purpose: AuthCodePurpose = "login"
+): Promise<{ ok: boolean; cooldown_seconds: number; expires_in_seconds: number }> {
+  if (!PUBLISHABLE_KEY) {
+    throw new Error("Storefront publishable API key is missing (NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY).")
+  }
+  const response = await fetchWithTimeout(`${getBackendUrl()}/store/custom/auth/email-code/send`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-publishable-api-key": PUBLISHABLE_KEY,
+    },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), purpose }),
+  }, 15000)
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data?.message || "Could not send verification code. Please try again.")
+  }
+  return data
+}
+
+export async function verifyAuthEmailCode(input: {
+  email: string
+  code: string
+  purpose: AuthCodePurpose
+  new_password?: string
+  first_name?: string
+  last_name?: string
+}): Promise<{ token: string; customer: Customer; created?: boolean }> {
+  if (!PUBLISHABLE_KEY) {
+    throw new Error("Storefront publishable API key is missing (NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY).")
+  }
+  const response = await fetchWithTimeout(`${getBackendUrl()}/store/custom/auth/email-code/verify`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-publishable-api-key": PUBLISHABLE_KEY,
+    },
+    body: JSON.stringify({
+      ...input,
+      email: input.email.trim().toLowerCase(),
+      code: input.code.trim(),
+    }),
+  }, 15000)
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data?.message || "Invalid or expired verification code.")
+  }
+  if (!data?.token) {
+    throw new Error("Authentication session token was not returned by server.")
+  }
+  return data
 }

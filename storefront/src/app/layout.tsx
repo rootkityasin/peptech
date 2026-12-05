@@ -27,19 +27,19 @@ export const metadata: Metadata = {
     default: "PEPTECH® | Quality. Safety. Precision.",
     template: "%s | PEPTECH®",
   },
-  description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and laboratory freeze-dried vials. Research Use Only.",
+  description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and batch-tested freeze-dried vials.",
   openGraph: {
     type: "website",
     locale: "en_GB",
     url: "https://peptech.bio",
     siteName: "PEPTECH®",
     title: "PEPTECH® | Quality. Safety. Precision.",
-    description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and analytical laboratory freeze-dried vials.",
+    description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and batch-tested freeze-dried vials.",
   },
   twitter: {
     card: "summary_large_image",
     title: "PEPTECH® | Quality. Safety. Precision.",
-    description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and analytical laboratory freeze-dried vials.",
+    description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and batch-tested freeze-dried vials.",
   },
 }
 

@@ -73,7 +73,7 @@ export function ScheduleConfigurationPanel({
     subscription.shipping_address?.company ||
     (subscription.shipping_address?.address_1
       ? `${subscription.shipping_address.address_1}, ${subscription.shipping_address.postal_code || ""}`
-      : "Designated Laboratory Facility")
+      : "Saved Delivery Address")
 
   return (
     <div className="bg-white rounded-2xl border-2 border-[#16A6A3]/40 shadow-xs overflow-hidden transition-all duration-300">
@@ -133,7 +133,7 @@ export function ScheduleConfigurationPanel({
                 </div>
                 <div>
                   <span className="font-bold text-[#0B1F3A] text-xs sm:text-sm block">Every 28 Days (Standard Cycle)</span>
-                  <span className="text-[11.5px] sm:text-xs text-slate-500">Standard 28-day laboratory cycle</span>
+                  <span className="text-[11.5px] sm:text-xs text-slate-500">Standard 28-day refill cycle</span>
                 </div>
               </div>
               {selectedCadence === 28 && (
@@ -168,7 +168,7 @@ export function ScheduleConfigurationPanel({
                 </div>
                 <div>
                   <span className="font-bold text-[#0B1F3A] text-xs sm:text-sm block">Every 14 Days (Accelerated Protocol)</span>
-                  <span className="text-[11.5px] sm:text-xs text-slate-500">Bi-weekly automated dispatch for dual-subject parallel protocols</span>
+                  <span className="text-[11.5px] sm:text-xs text-slate-500">Bi-weekly automated refill delivery</span>
                 </div>
               </div>
               {selectedCadence === 14 && (
@@ -203,7 +203,7 @@ export function ScheduleConfigurationPanel({
                 </div>
                 <div>
                   <span className="font-bold text-[#0B1F3A] text-xs sm:text-sm block">Every 56 Days (8-Week Maintenance)</span>
-                  <span className="text-[11.5px] sm:text-xs text-slate-500">Extended bimonthly replenishment for ongoing research projects</span>
+                  <span className="text-[11.5px] sm:text-xs text-slate-500">Extended bimonthly refill schedule</span>
                 </div>
               </div>
               {selectedCadence === 56 && (

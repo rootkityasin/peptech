@@ -46,7 +46,7 @@ export function generateReceiptPdfBuffer(data: ReceiptPdfData): Buffer {
         })
       : new Date().toLocaleDateString("en-GB")
   )
-  const safeCustName = escapePdf(data.customerName || "Verified Laboratory Researcher")
+  const safeCustName = escapePdf(data.customerName || "Verified Customer")
   const safeEmail = escapePdf(data.customerEmail || "")
   
   let addrLine1 = ""
@@ -60,7 +60,7 @@ export function generateReceiptPdfBuffer(data: ReceiptPdfData): Buffer {
   } else if (typeof data.shippingAddress === "string" && data.shippingAddress.trim()) {
     addrLine1 = data.shippingAddress.trim()
   } else {
-    addrLine1 = "Laboratory Delivery Address on File"
+    addrLine1 = "Delivery Address on File"
   }
   addrLine1 = escapePdf(addrLine1)
   addrLine2 = escapePdf(addrLine2)
@@ -127,7 +127,7 @@ export function generateReceiptPdfBuffer(data: ReceiptPdfData): Buffer {
   // Table rows
   if (items.length === 0) {
     content += `0.2 0.25 0.3 rg\n`
-    content += `BT\n/F1 9 Tf 50 ${curY + 5} Td (PEPTECH Research Peptide Order) Tj\nET\n`
+    content += `BT\n/F1 9 Tf 50 ${curY + 5} Td (PEPTECH Order) Tj\nET\n`
     content += `BT\n/F1 9 Tf 365 ${curY + 5} Td (1) Tj\nET\n`
     content += `BT\n/F1 9 Tf 420 ${curY + 5} Td (GBP ${subtotalVal.toFixed(2)}) Tj\nET\n`
     content += `BT\n/F2 9 Tf 490 ${curY + 5} Td (GBP ${subtotalVal.toFixed(2)}) Tj\nET\n`
@@ -189,15 +189,15 @@ export function generateReceiptPdfBuffer(data: ReceiptPdfData): Buffer {
   content += `40 85 515 50 re S\n`
 
   content += `0.086 0.651 0.639 rg\n` // Teal accent
-  content += `BT\n/F2 8 Tf 50 120 Td (IN-VITRO LABORATORY RESEARCH USE ONLY) Tj\nET\n`
+  content += `BT\n/F2 8 Tf 50 120 Td (PRODUCT QUALITY & SAFETY NOTICE) Tj\nET\n`
   content += `0.4 0.45 0.5 rg\n`
-  content += `BT\n/F1 7.5 Tf 50 108 Td (All peptides and pen devices supplied by PEPTECH are strictly for scientific, analytical, and in-vitro laboratory research.) Tj\nET\n`
-  content += `BT\n/F1 7.5 Tf 50 96 Td (Not for human consumption, clinical application, or therapeutic use. 18+ verification acknowledged at checkout.) Tj\nET\n`
+  content += `BT\n/F1 7.5 Tf 50 108 Td (All products supplied by PEPTECH LIMITED are batch-tested for analytical purity and quality standards.) Tj\nET\n`
+  content += `BT\n/F1 7.5 Tf 50 96 Td (Supplied strictly for 18+ adults. Not intended for human consumption or medicinal use.) Tj\nET\n`
 
   // Footer bar
   content += `0.5 0.55 0.6 rg\n`
   content += `BT\n/F1 7.5 Tf 40 52 Td (PEPTECH LIMITED | peptech.bio) Tj\nET\n`
-  content += `BT\n/F1 7.5 Tf 40 40 Td (Laboratory & Order Support: support@peptech.bio) Tj\nET\n`
+  content += `BT\n/F1 7.5 Tf 40 40 Td (Customer & Order Support: support@peptech.bio) Tj\nET\n`
 
   const streamLength = Buffer.byteLength(content)
 

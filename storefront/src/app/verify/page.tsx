@@ -250,7 +250,7 @@ function VerifyContent() {
               {/* Subtitle */}
               <div className="font-medium text-[#64748b] text-[13px] sm:text-[13.5px] text-center leading-[20px]">
                 <p className="mb-0">Thank you for verifying your PEPTECH® precision pen hardware.</p>
-                <p>This is a genuine device registered in our laboratory hardware passport ledger.</p>
+                <p>This is a genuine device registered in our serialized hardware passport ledger.</p>
               </div>
             </header>
 
@@ -311,8 +311,8 @@ function VerifyContent() {
                   />
                 </div>
                 <div className="font-bold text-[#0b1f3a] text-[10px] text-center tracking-[0.5px] leading-[13px]">
-                  <p className="mb-0">RESEARCH USE</p>
-                  <p>ONLY (18+)</p>
+                  <p className="mb-0">BATCH QUALITY</p>
+                  <p>ASSURED (18+)</p>
                 </div>
               </div>
             </div>
@@ -498,9 +498,9 @@ function VerifyContent() {
                 </p>
                 <div className="font-normal text-[#475569] text-[11.5px] leading-[16px]">
                   <p className="mb-0">
-                    PEPTECH® uses QR and serial verification to authenticate genuine laboratory hardware and packaging.
+                    PEPTECH® uses QR and serial verification to authenticate genuine precision hardware and packaging.
                   </p>
-                  <p>Supplied strictly for laboratory and scientific Research Use Only (18+).</p>
+                  <p>Supplied strictly to adults 18+ with full batch traceability.</p>
                 </div>
               </div>
             </div>
@@ -528,7 +528,7 @@ function VerifyContent() {
           </article>
         )}
 
-        {/* PENDING LAB REPORT CARD (GEMINI.md Rule 7: Display 'Report Pending' without false certificates) */}
+        {/* PENDING COA REPORT CARD (Display 'Report Pending' without false certificates) */}
         {resultState === "pending" && (
           <article className="w-full max-w-[680px] bg-white rounded-[20px] p-8 sm:p-10 shadow-sm border border-amber-300 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center" aria-hidden="true">
@@ -538,14 +538,14 @@ function VerifyContent() {
             </div>
             <div>
               <span className="inline-block text-[11px] font-bold text-amber-700 tracking-[1.5px] uppercase bg-amber-100 px-3 py-1 rounded-full mb-2">
-                LABORATORY TESTING IN PROGRESS
+                BATCH TESTING IN PROGRESS
               </span>
               <h2 className="text-xl font-bold text-[#0b1f3a]">
-                Laboratory Report Pending ({activeBatch})
+                Batch Report Pending ({activeBatch})
               </h2>
               <p className="text-slate-600 text-sm mt-2 max-w-md mx-auto leading-relaxed">
-                Chemical synthesis and formulation for batch lot <strong className="font-semibold text-slate-800">{activeBatch}</strong> are complete.
-                Independent HPLC purity and Mass Spectrometry analytical reports are currently undergoing laboratory testing.
+                Production and formulation for batch lot <strong className="font-semibold text-slate-800">{activeBatch}</strong> are complete.
+                Independent HPLC purity and Mass Spectrometry verification reports are currently pending upload.
               </p>
             </div>
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 max-w-md text-left space-y-1">
@@ -553,10 +553,10 @@ function VerifyContent() {
                 <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 100-20 10 10 0 000 20z" />
                 </svg>
-                <span>Strict PEPTECH® RUO Compliance Notice</span>
+                <span>PEPTECH® Purity Transparency Standard</span>
               </p>
               <p>
-                In accordance with PEPTECH laboratory standards, analytical certificates are published strictly after third-party HPLC &amp; MS verification is finalized. Uncertified purity percentages are never fabricated.
+                In accordance with PEPTECH quality standards, purity certificates are published strictly after third-party HPLC &amp; MS verification is finalized. Uncertified purity percentages are never fabricated.
               </p>
             </div>
             <footer className="flex flex-col sm:flex-row gap-3 pt-2">

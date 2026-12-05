@@ -25,19 +25,19 @@ export function CartridgeConcentrationModal({
     {
       id: "5mg",
       label: "5mg Borosilicate Cartridge",
-      desc: "5mg / 1.5 mL Analytical Specification · Laboratory Reagent Grade",
+      desc: "5mg / 1.5 mL Precision Cartridge · Sealed Type I Glass",
       active: subscription.strength === "5mg" || subscription.title?.includes("5mg"),
     },
     {
       id: "10mg",
       label: "10mg Borosilicate Cartridge",
-      desc: "10mg / 1.5 mL Analytical Specification · Laboratory Reagent Grade",
+      desc: "10mg / 1.5 mL Precision Cartridge · Sealed Type I Glass",
       active: subscription.strength === "10mg" || subscription.title?.includes("10mg"),
     },
     {
       id: "15mg",
       label: "15mg Borosilicate Cartridge",
-      desc: "15mg / 1.5 mL Analytical Specification · Laboratory Reagent Grade",
+      desc: "15mg / 1.5 mL Precision Cartridge · Sealed Type I Glass",
       active: subscription.strength === "15mg" || subscription.title?.includes("15mg"),
     },
   ]
@@ -56,7 +56,7 @@ export function CartridgeConcentrationModal({
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-[#0B1F3A]">Select Cartridge Concentration</h2>
             <p className="text-xs text-slate-500 mt-1">
-              Switch cartridge concentration and volume specifications for your upcoming automated laboratory replenishment cycles.
+              Switch cartridge concentration and volume specifications for your upcoming automated refill cycles.
             </p>
           </div>
           <button

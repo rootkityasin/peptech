@@ -12,9 +12,9 @@ export function QualityAssuranceSection() {
       icon: "/images/figma/0ee7fe88aee11b9b1b7822b9ae473035446e5d9c.svg",
     },
     {
-      title: "Verified Order Verification",
-      desc: "Client reviews are collected exclusively from authenticated purchasers following confirmed delivery.",
-      badge: "Verified Research",
+      title: "Verified Customer Orders",
+      desc: "Reviews are collected exclusively from authenticated customers following confirmed order delivery.",
+      badge: "Verified Orders",
       icon: "/images/figma/0ee7fe88aee11b9b1b7822b9ae473035446e5d9c.svg",
     },
     {
@@ -31,7 +31,7 @@ export function QualityAssuranceSection() {
         {/* Reviews Summary Column */}
         <div className="flex flex-col gap-[10px] items-start w-full lg:w-[280px] shrink-0">
           <p className="font-bold leading-[26px] text-[#0b1f3a] text-[20px]">
-            Verified Research Standards
+            Verified Quality Standards
           </p>
           <div className="flex gap-[3px] items-center" aria-label="100% Verified Quality Standards">
             {[...Array(5)].map((_, i) => (
@@ -39,14 +39,14 @@ export function QualityAssuranceSection() {
                 <img alt="" className="size-full" src="/images/figma/88eae9699ccc8253cd275735cdc60b0ad6111f88.svg" />
               </div>
             ))}
-            <span className="text-xs font-semibold text-[#16A6A3] ml-1.5">RUO Standard</span>
+            <span className="text-xs font-semibold text-[#16A6A3] ml-1.5">≥99% Batch Purity</span>
           </div>
           <p className="font-normal text-[#475569] text-[13px] leading-relaxed">
-            Authentic batch quality assurance. Customer reviews are accepted exclusively from verified laboratory orders.
+            Authentic batch quality assurance. Customer reviews are accepted exclusively from verified customer orders.
           </p>
           <Link href="/lab-reports" className="flex gap-[6px] items-center pt-[6px] text-[#0b1f3a] hover:text-[#16A6A3] transition-colors">
             <p className="font-bold text-[13px] whitespace-nowrap">
-              Search Lab Reports Library →
+              Search Batch Reports Library →
             </p>
           </Link>
         </div>
@@ -77,7 +77,7 @@ export function QualityAssuranceSection() {
 
               <div className="flex gap-[8px] items-center w-full pt-3 border-t border-slate-200/60 mt-3">
                 <span className="text-[11px] font-medium text-slate-500">PEPTECH® Quality Assurance</span>
-                <span className="ml-auto text-[11px] font-semibold text-[#0B1F3A]">Strict RUO</span>
+                <span className="ml-auto text-[11px] font-semibold text-[#0B1F3A]">Batch Verified</span>
               </div>
             </div>
           ))}

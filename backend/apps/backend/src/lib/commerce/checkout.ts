@@ -128,7 +128,7 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
           revision: input.revision,
           payment_method: paymentMethod,
           integration_identifier: `peptech_${Array.from(randomBytes(8), (b) => String.fromCharCode(97 + (b % 26))).join("")}`,
-          consent: { ruo: true, recurring: input.recurring_accepted, version: "checkout-v1", accepted_at: new Date().toISOString() },
+          consent: { terms: true, recurring: input.recurring_accepted, version: "checkout-v2", accepted_at: new Date().toISOString() },
           expires_at: Math.floor(Date.now() / 1000) + 900,
         },
       })
@@ -151,7 +151,7 @@ export async function prepareCheckout(scope: any, ledger: CommerceService, custo
     try {
       const customerModule = scope.resolve(Modules.CUSTOMER)
       customerObj = await customerModule.retrieveCustomer(customerId)
-      if (input.ruo_accepted && customerObj && !customerObj.metadata?.compliance_ack) {
+      if ((input.terms_accepted || input.ruo_accepted) && customerObj && !customerObj.metadata?.compliance_ack) {
         await customerModule.updateCustomers(customerObj.id, {
           metadata: {
             ...(customerObj.metadata || {}),

@@ -115,7 +115,7 @@ export async function prepareCheckout(input: {
   countryCode?: string
   email: string
   token: string
-  ruoAccepted: boolean
+  termsAccepted: boolean
   recurringAccepted?: boolean
   paymentMethod?: string
   uiMode?: "embedded" | "hosted_page"
@@ -184,7 +184,7 @@ export async function prepareCheckout(input: {
     items,
     ...(cleanedAddress ? { address: cleanedAddress } : {}),
     country_code: resolvedCountry,
-    ruo_accepted: input.ruoAccepted,
+    terms_accepted: input.termsAccepted,
     recurring_accepted: input.recurringAccepted === true,
     payment_method: input.paymentMethod || "card",
     ...(input.shippingOptionId ? { shipping_option_id: input.shippingOptionId } : {}),

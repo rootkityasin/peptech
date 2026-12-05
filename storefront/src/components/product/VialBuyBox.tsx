@@ -102,7 +102,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
           </p>
         ) : (
           <p className="font-semibold text-[#16a6a3] text-[14px]">
-            {product.categoryLabel} • Analytical Research Powder
+            {product.categoryLabel} • Lyophilised Powder
           </p>
         )}
       </div>
@@ -138,9 +138,9 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
           ℹ
         </div>
         <div className="flex-1 text-[12px] text-[#0b1f3a]">
-          <p className="font-semibold">Storage &amp; Handling Protocol</p>
+          <p className="font-semibold">Storage &amp; Handling Guide</p>
           <p className="text-[#475569] mt-0.5">
-            Store sealed lyophilised powder at -20°C protected from direct light. Handle exclusively within controlled in-vitro analytical laboratory settings.
+            Store sealed lyophilised powder refrigerated at 2°C–8°C or frozen at -20°C, protected from direct light.
           </p>
         </div>
       </div>
@@ -308,7 +308,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
         <div className="flex gap-[8px] items-center">
           <div className={`size-[8px] rounded-full ${product.inStock === false ? "bg-[#ef4444]" : "bg-[#10b981]"}`} />
           <span className={`font-medium text-[13px] ${product.inStock === false ? "text-red-600 font-semibold" : "text-[#0b1f3a]"}`}>
-            {product.inStock === false ? "Out of Stock · Laboratory Synthesis Pending" : "In Stock — Ships within 1-2 business days"}
+            {product.inStock === false ? "Out of Stock · Restocking Soon" : "In Stock — Ships within 1-2 business days"}
           </span>
         </div>
         <Link
@@ -334,7 +334,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
         </div>
         <div className="flex flex-col gap-[3px] items-center text-center w-[135px]">
           <img src="/images/figma/5a5cf195bb5ca3a772d64cd94711197cd2748bd6.svg" alt="" className="size-[20px]" />
-          <span className="font-bold text-[#0b1f3a] text-[12px]">Lab Tested</span>
+          <span className="font-bold text-[#0b1f3a] text-[12px]">Batch Tested</span>
           <span className="font-normal text-[#64748b] text-[10px]">HPLC &amp; MS assayed</span>
         </div>
         <div className="flex flex-col gap-[3px] items-center text-center w-[135px]">

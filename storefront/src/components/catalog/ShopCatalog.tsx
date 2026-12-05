@@ -242,10 +242,10 @@ export function ShopCatalog({ initialCategory = "all", initialProducts }: ShopCa
               ? "Complete Precision Pen Sets"
               : activeTab === "refills"
               ? "Compatible Refill Cartridges"
-              : "Lyophilised Research Vials"}
+              : "Freeze-Dried Vials"}
           </h1>
           <p className="text-xs sm:text-[14px] text-[#64748b] leading-[22px] mt-1">
-            Precision-engineered laboratory research systems, cartridges, and pure lyophilised peptides.
+            Precision-engineered pen systems, prefilled refill cartridges, and batch-tested freeze-dried vials.
           </p>
         </div>
       </div>

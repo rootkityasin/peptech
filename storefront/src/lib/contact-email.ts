@@ -7,7 +7,7 @@ export interface ContactInquiryPayload {
   inquiryType: string
   referenceId?: string
   message: string
-  ruoAgreement: boolean
+  ruoAgreement?: boolean
 }
 
 export interface ContactInquiryResult {
@@ -22,10 +22,10 @@ export interface ContactInquiryResult {
 export const INQUIRY_TYPE_LABELS: Record<string, string> = {
   order_support: "Active Order & Delivery Status",
   coa_batch: "Certificate of Analysis (COA) / Batch Verification",
-  institutional_po: "Institutional Purchase Order (Net-30 PO)",
+  institutional_po: "Commercial Purchase Order (Net-30 PO)",
   hardware_specs: "Reusable Pen Hardware & Cartridge Specs",
-  bulk_trial: "Bulk Institutional Laboratory Procurement",
-  other: "General Scientific Support",
+  bulk_trial: "Bulk & Commercial Procurement",
+  other: "General Customer Support",
 }
 
 function escapeHtml(str: string | number | undefined | null): string {
@@ -72,7 +72,7 @@ function getSmtpConfig() {
     process.env.CONTACT_SMTP_FROM ||
     process.env.STRIPE_EMAIL_FROM ||
     process.env.SMTP_FROM ||
-    '"PEPTECH Research" <notifications@peptech.bio>'
+    '"PEPTECH Support" <notifications@peptech.bio>'
   ).trim()
 
   const supportEmail = (
@@ -97,7 +97,7 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>New Laboratory Inquiry: ${escapeHtml(ticketRef)}</title>
+  <title>New Support Inquiry: ${escapeHtml(ticketRef)}</title>
 </head>
 <body style="margin: 0; padding: 24px 12px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0b1f3a;">
   <div style="max-width: 620px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
@@ -108,7 +108,7 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
         <tr>
           <td style="vertical-align: middle;">
             <div style="color: #ffffff; font-size: 20px; font-weight: 800; letter-spacing: 2px;">PEPTECH<span style="font-size: 12px; vertical-align: top;">®</span></div>
-            <div style="color: #94a3b8; font-size: 11px; margin-top: 2px;">Laboratory Support Desk</div>
+            <div style="color: #94a3b8; font-size: 11px; margin-top: 2px;">Customer Support Desk</div>
           </td>
           <td style="text-align: right; vertical-align: middle;">
             <span style="display: inline-block; background-color: #16a6a3; color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">
@@ -135,10 +135,10 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
         </span>
       </div>
 
-      <!-- Researcher Details Table -->
+      <!-- Customer Details Table -->
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #64748b; width: 140px; border-bottom: 1px solid #e2e8f0;">Researcher:</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #64748b; width: 140px; border-bottom: 1px solid #e2e8f0;">Customer:</td>
           <td style="padding: 10px 14px; font-weight: 700; color: #0b1f3a; border-bottom: 1px solid #e2e8f0;">${escapeHtml(payload.name)}</td>
         </tr>
         <tr>
@@ -148,19 +148,13 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
           </td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Institution / Lab:</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Organization:</td>
           <td style="padding: 10px 14px; color: #0b1f3a; border-bottom: 1px solid #e2e8f0;">${escapeHtml(payload.institution || "Not specified")}</td>
         </tr>
         <tr>
           <td style="padding: 10px 14px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Order / Batch ID:</td>
           <td style="padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600; color: #0b1f3a; border-bottom: 1px solid #e2e8f0;">
             ${escapeHtml(payload.referenceId || "None specified")}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #64748b;">RUO Compliance:</td>
-          <td style="padding: 10px 14px; color: #16a6a3; font-weight: 600;">
-            ✓ Confirmed 18+ Laboratory RUO Research Policy
           </td>
         </tr>
       </table>
@@ -178,13 +172,13 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
       <!-- Action Footer -->
       <div style="text-align: center; margin: 24px 0 16px 0;">
         <a href="mailto:${escapeHtml(payload.email)}?subject=Re:%20[PEPTECH%20${escapeHtml(ticketRef)}]%20${encodeURIComponent(categoryLabel)}" style="display: inline-block; background-color: #0b1f3a; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 12px 24px; border-radius: 8px;">
-          Reply to Researcher (${escapeHtml(payload.email)})
+          Reply to Customer (${escapeHtml(payload.email)})
         </a>
       </div>
 
       <!-- Footer Note -->
       <div style="border-top: 1px solid #e2e8f0; padding-top: 14px; text-align: center; font-size: 11px; color: #94a3b8;">
-        PEPTECH® Research Support Gateway · Internal Automated Dispatch
+        PEPTECH® Support Gateway · Internal Automated Dispatch
       </div>
     </div>
   </div>
@@ -193,15 +187,14 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
   `.trim()
 
   const text = [
-    `[PEPTECH] New Laboratory Inquiry - ${ticketRef}`,
+    `[PEPTECH] New Support Inquiry - ${ticketRef}`,
     `Category: ${categoryLabel}`,
     `Timestamp: ${timestamp}`,
     ``,
-    `Researcher: ${payload.name}`,
+    `Customer: ${payload.name}`,
     `Email: ${payload.email}`,
-    `Institution: ${payload.institution || "Not specified"}`,
+    `Organization: ${payload.institution || "Not specified"}`,
     `Order / Batch Reference: ${payload.referenceId || "None"}`,
-    `RUO Policy Acknowledged: Yes`,
     ``,
     `Message:`,
     payload.message,
@@ -218,9 +211,7 @@ export function buildStaffNotificationEmail(payload: ContactInquiryPayload, tick
 export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, ticketRef: string) {
   const categoryLabel = INQUIRY_TYPE_LABELS[payload.inquiryType] || payload.inquiryType
   const trimmed = payload.name.trim()
-  const greetingName = /^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.)/i.test(trimmed)
-    ? trimmed
-    : trimmed.split(" ")[0] || "Researcher"
+  const greetingName = trimmed.split(" ")[0] || "Customer"
 
   const html = `
 <!DOCTYPE html>
@@ -250,7 +241,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
     <!-- Main Body -->
     <div style="padding: 28px;">
       <h1 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #0b1f3a;">
-        Laboratory Inquiry Received
+        Support Inquiry Received
       </h1>
 
       <div style="display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; color: #0b1f3a; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 14px; margin-bottom: 20px;">
@@ -262,7 +253,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
       </p>
 
       <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #334155;">
-        Thank you for contacting PEPTECH Laboratory Support. Your inquiry has been formally logged and assigned to a scientific support coordinator.
+        Thank you for contacting PEPTECH Support. Your inquiry has been formally logged and assigned to a support coordinator.
       </p>
 
       <!-- SLA Box -->
@@ -271,7 +262,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
           ⏱️ Average Response SLA: Under 2 Hours
         </div>
         <div style="font-size: 12px; color: #334155; line-height: 1.5;">
-          Our laboratory support coordinators review inquiries Monday through Friday, 08:00 – 18:00 GMT. We will respond directly to <strong>${escapeHtml(payload.email)}</strong>.
+          Our support coordinators review inquiries Monday through Friday, 08:00 – 18:00 GMT. We will respond directly to <strong>${escapeHtml(payload.email)}</strong>.
         </div>
       </div>
 
@@ -286,7 +277,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
         </tr>
         ${payload.institution ? `
         <tr>
-          <td style="padding: 8px 12px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Institution:</td>
+          <td style="padding: 8px 12px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Organization:</td>
           <td style="padding: 8px 12px; color: #0b1f3a; border-bottom: 1px solid #e2e8f0;">${escapeHtml(payload.institution)}</td>
         </tr>` : ""}
         ${payload.referenceId ? `
@@ -296,7 +287,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
         </tr>` : ""}
         <tr>
           <td style="padding: 8px 12px; color: #64748b;">Status:</td>
-          <td style="padding: 8px 12px; font-weight: 700; color: #00c5a0;">Queued in Laboratory Support</td>
+          <td style="padding: 8px 12px; font-weight: 700; color: #00c5a0;">Queued in Customer Support</td>
         </tr>
       </table>
 
@@ -306,7 +297,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
         <ul style="margin: 6px 0 0 0; padding-left: 20px;">
           <li>Verify batch reports &amp; COA online: <a href="https://peptech.bio/verify" style="color: #16a6a3; text-decoration: none;">peptech.bio/verify</a></li>
           <li>Track ongoing parcels: <a href="https://peptech.bio/account?tab=orders" style="color: #16a6a3; text-decoration: none;">peptech.bio/account</a></li>
-          <li>For institutional Net-30 purchase orders: send formal PO documents directly to <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></li>
+          <li>For commercial Net-30 purchase orders: send formal PO documents directly to <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></li>
         </ul>
       </div>
 
@@ -314,7 +305,7 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
       <div style="border-top: 1px solid #e2e8f0; padding-top: 18px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
         <p style="margin: 0 0 4px 0; font-weight: 600; color: #64748b;">PEPTECH® · Quality. Safety. Precision.</p>
         <p style="margin: 0 0 4px 0;">Operated by PEPTECH LIMITED</p>
-        <p style="margin: 0;">In-Vitro Scientific &amp; Laboratory Research Peptide Logistics · <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></p>
+        <p style="margin: 0;">PEPTECH Customer Care &amp; Order Dispatch · <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></p>
       </div>
     </div>
   </div>
@@ -323,24 +314,24 @@ export function buildCustomerConfirmationEmail(payload: ContactInquiryPayload, t
   `.trim()
 
   const text = [
-    `PEPTECH Laboratory Inquiry Received - ${ticketRef}`,
+    `PEPTECH Support Inquiry Received - ${ticketRef}`,
     ``,
     `Dear ${greetingName},`,
     ``,
-    `Thank you for contacting PEPTECH Laboratory Support. Your inquiry has been formally logged under reference ${ticketRef}.`,
+    `Thank you for contacting PEPTECH Support. Your inquiry has been formally logged under reference ${ticketRef}.`,
     ``,
-    `Our scientific support team reviews inquiries Monday through Friday, 08:00 – 18:00 GMT with an average response time of under 2 hours.`,
+    `Our customer support team reviews inquiries Monday through Friday, 08:00 – 18:00 GMT with an average response time of under 2 hours.`,
     ``,
     `Submission Summary:`,
     `- Reference: ${ticketRef}`,
     `- Category: ${categoryLabel}`,
-    `- Institution: ${payload.institution || "Not specified"}`,
+    `- Organization: ${payload.institution || "Not specified"}`,
     `- Order / Batch Reference: ${payload.referenceId || "None"}`,
     ``,
     `If you need to provide additional details, simply reply directly to this email.`,
     ``,
     `PEPTECH® · Quality. Safety. Precision.`,
-    `Laboratory Support: support@peptech.bio`,
+    `Customer Support: support@peptech.bio`,
   ].join("\n")
 
   return { html, text }
@@ -385,7 +376,7 @@ export async function sendContactInquiryEmails(
 
   const safeName = (payload.name || "Customer").replace(/[\r\n]/g, " ").trim()
   const safeTicket = ticketRef.replace(/[\r\n]/g, "").trim()
-  const categoryLabel = (INQUIRY_TYPE_LABELS[payload.inquiryType] || "General Scientific Support").replace(/[\r\n]/g, " ").trim()
+  const categoryLabel = (INQUIRY_TYPE_LABELS[payload.inquiryType] || "General Customer Support").replace(/[\r\n]/g, " ").trim()
   const staffEmail = buildStaffNotificationEmail(payload, ticketRef)
   const customerEmail = buildCustomerConfirmationEmail(payload, ticketRef)
 
@@ -415,7 +406,7 @@ export async function sendContactInquiryEmails(
       from: config.from,
       to: payload.email,
       replyTo: config.supportEmail,
-      subject: `Inquiry Logged: ${ticketRef} - PEPTECH Laboratory Support`,
+      subject: `Inquiry Logged: ${ticketRef} - PEPTECH Support`,
       text: customerEmail.text,
       html: customerEmail.html,
     })

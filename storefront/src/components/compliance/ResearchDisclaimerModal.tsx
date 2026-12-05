@@ -76,17 +76,17 @@ export function ResearchDisclaimerModal() {
         {/* Title */}
         <div className="space-y-1">
           <h2 id="ruo-modal-title" className="text-white text-[22px] sm:text-[24px] font-extrabold uppercase tracking-tight leading-tight">
-            RESEARCH ACCESS ONLY
+            18+ AGE VERIFICATION
           </h2>
         </div>
 
         {/* Structured Body Notice */}
         <div id="ruo-modal-desc" className="space-y-2 text-slate-300 text-[13px] sm:text-[14px] leading-relaxed max-w-[340px]">
           <p>
-            This site contains research-grade compounds for in-vitro laboratory use.
+            Welcome to PEPTECH®. Please confirm your age before entering the store.
           </p>
           <p className="text-slate-400 text-[12px] sm:text-[13px]">
-            You must be <strong className="text-white font-bold">18 years or older</strong> and a qualified researcher to enter.
+            You must be <strong className="text-white font-bold">18 years or older</strong> to browse and purchase from this website.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function ResearchDisclaimerModal() {
             onClick={handleAccept}
             className="btn-press bg-white hover:bg-slate-100 text-[#0b1523] font-bold text-[12px] sm:text-[13px] py-3.5 px-2 sm:px-3 rounded-full transition-all shadow-md flex items-center justify-center text-center cursor-pointer leading-snug"
           >
-            <span>I am 18+ &amp; a researcher</span>
+            <span>I am 18 or older</span>
           </button>
           <button
             type="button"
@@ -108,10 +108,10 @@ export function ResearchDisclaimerModal() {
           </button>
         </div>
 
-        {/* Structured Bottom Disclaimer */}
+        {/* Structured Bottom Notice */}
         <div className="pt-4 border-t border-white/10 w-full text-slate-400 text-[11px] sm:text-[11.5px] leading-relaxed text-center max-w-[340px]">
           <p>
-            By entering you confirm you are a qualified researcher. All products are for in-vitro use only and not intended for human or veterinary consumption.
+            By entering this site, you confirm that you are at least 18 years of age and agree to our Terms of Sale.
           </p>
         </div>
 

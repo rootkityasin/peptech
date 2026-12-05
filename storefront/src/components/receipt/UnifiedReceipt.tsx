@@ -135,16 +135,17 @@ export function getItemDisplayDetails(item: ReceiptItem): {
     !specification ||
     specification === "Complete Starter Kit" ||
     specification === "Laboratory RUO Grade" ||
-    specification === "Laboratory RUO Grade · ≥99% Purity"
+    specification === "Laboratory RUO Grade · ≥99% Purity" ||
+    specification === "Batch Verified · ≥99% Purity"
   ) {
     if (isPenSystem) {
       specification = "Complete Starter System (Reusable Pen + Pre-filled Cartridge + Device Passport)"
     } else if (isRefill) {
-      specification = "1.5 mL Borosilicate Pre-filled Cartridge · RUO Grade"
+      specification = "1.5 mL Borosilicate Pre-filled Cartridge · ≥99% Purity"
     } else if (isVial) {
-      specification = "Lyophilised Peptide Reagent Vial · RUO Grade"
+      specification = "Freeze-Dried Peptide Vial · ≥99% Purity"
     } else {
-      specification = "Laboratory RUO Grade · HPLC / MS Assayed"
+      specification = "Batch Verified · HPLC / MS Tested"
     }
   }
 
@@ -185,7 +186,7 @@ export function UnifiedReceipt({
       ]
         .filter(Boolean)
         .join("\n")
-    : (typeof receipt.shippingAddress === "string" && receipt.shippingAddress.trim() ? receipt.shippingAddress : "Laboratory Delivery Address on File")
+    : (typeof receipt.shippingAddress === "string" && receipt.shippingAddress.trim() ? receipt.shippingAddress : "Delivery Address on File")
 
   const billingAddr = typeof receipt.billingAddress === "object" ? receipt.billingAddress : null
   const formattedBillingAddress = billingAddr
@@ -328,7 +329,7 @@ export function UnifiedReceipt({
           {/* Customer Delivery Details */}
           <div>
             <p className="font-bold text-slate-500 uppercase tracking-wider mb-2">
-              Deliver To / Laboratory Destination
+              Deliver To
             </p>
             <pre className="font-sans text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">
               {formattedShippingAddress}
@@ -360,7 +361,7 @@ export function UnifiedReceipt({
             </div>
             {receipt.customerEmail && (
               <div>
-                <span className="text-slate-500">Researcher Email: </span>
+                <span className="text-slate-500">Customer Email: </span>
                 <span className="text-slate-800">{receipt.customerEmail}</span>
               </div>
             )}
@@ -454,13 +455,13 @@ export function UnifiedReceipt({
           </div>
         </div>
 
-        {/* Legal & Compliance Notice */}
+        {/* Product & Storage Notice */}
         <div className="pt-6 border-t border-slate-200 text-[11px] text-slate-500 leading-relaxed">
           <p className="font-semibold text-slate-700 uppercase tracking-wider mb-1">
-            Research Use Only (RUO) Notice
+            Product Quality &amp; Storage Notice
           </p>
           <p>
-            All products supplied by PEPTECH LIMITED are strictly designated for in-vitro laboratory research, scientific calibration, and analytical evaluation. Not for human, veterinary, medicinal, or diagnostic administration. Store lyophilised vials at -20°C; store sealed pre-filled cartridges at 2°C–8°C.
+            All products supplied by PEPTECH LIMITED are batch-tested for analytical purity and supplied strictly to adults 18+. Not intended for human consumption or medicinal use. Store freeze-dried vials at 2°C–8°C or -20°C; store sealed pre-filled cartridges at 2°C–8°C.
           </p>
         </div>
 

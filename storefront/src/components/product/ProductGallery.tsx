@@ -41,7 +41,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
       <div className="w-full aspect-square relative rounded-[16px] overflow-hidden border border-[#e2e8f0] bg-white shadow-xs group flex items-center justify-center">
         <Image
           src={displayImages[activeIndex]}
-          alt={title || "PEPTECH® Precision Research"}
+          alt={title || "PEPTECH® Precision System"}
           fill
           sizes="(max-width: 768px) 100vw, 580px"
           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"

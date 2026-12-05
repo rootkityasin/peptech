@@ -18,7 +18,7 @@ export function emailContent(template: string, data: Record<string, any>, origin
   
   if (template === "order-confirmed") {
     const orderId = String(data.order_id || "PEPTECH-ORDER")
-    const customerName = (data.customer_name || "").trim() || "Researcher"
+    const customerName = (data.customer_name || "").trim() || "Customer"
     const items = Array.isArray(data.items) && data.items.length > 0 ? data.items : []
     const subtotal = data.subtotal !== undefined ? Number(data.subtotal).toFixed(2) : (items.length ? items.reduce((s: number, i: any) => s + Number(i.total || 0), 0).toFixed(2) : "195.00")
     const shipping = data.shipping !== undefined ? Number(data.shipping) : 0
@@ -28,7 +28,7 @@ export function emailContent(template: string, data: Record<string, any>, origin
 
     const itemsText = items.length
       ? items.map((it: any) => `- ${it.title} (x${it.quantity}) - ${currency} ${it.total}`).join("\n")
-      : `- PEPTECH Laboratory Order - ${currency} ${total}`
+      : `- PEPTECH Order - ${currency} ${total}`
 
     const plainText = [
       `PEPTECH order received`,
@@ -44,12 +44,12 @@ export function emailContent(template: string, data: Record<string, any>, origin
       `${shippingName}: ${shipping === 0 ? "FREE" : `${currency} ${shipping.toFixed(2)}`}`,
       `Total Paid in Full: ${currency} ${total}`,
       ``,
-      `View your order in your laboratory account: ${account}?tab=orders`,
+      `View your order in your account: ${account}?tab=orders`,
       ``,
       `Your official PDF receipt is attached to this email for your records.`,
       ``,
       `PEPTECH® · Quality. Safety. Precision.`,
-      `Laboratory Support: support@peptech.bio`,
+      `Customer Support: support@peptech.bio`,
     ].join("\n")
 
     const itemsRowsHtml = items.length
@@ -66,7 +66,7 @@ export function emailContent(template: string, data: Record<string, any>, origin
           .join("")
       : `
         <tr style="border-bottom: 1px solid #f1f5f9;">
-          <td style="padding: 12px 10px; color: #0b1f3a; font-weight: 500; font-size: 13px;">PEPTECH Laboratory Order</td>
+          <td style="padding: 12px 10px; color: #0b1f3a; font-weight: 500; font-size: 13px;">PEPTECH Order</td>
           <td style="padding: 12px 10px; text-align: center; color: #334155; font-size: 13px;">1</td>
           <td style="padding: 12px 10px; text-align: right; color: #334155; font-family: monospace; font-size: 13px;">£${escapeHtml(subtotal)}</td>
           <td style="padding: 12px 10px; text-align: right; font-weight: 600; color: #0b1f3a; font-family: monospace; font-size: 13px;">£${escapeHtml(subtotal)}</td>
@@ -165,7 +165,7 @@ export function emailContent(template: string, data: Record<string, any>, origin
       <!-- Action Button -->
       <div style="text-align: center; margin: 30px 0 20px 0;">
         <a href="${account}?tab=orders" style="display: inline-block; background-color: #0b1f3a; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 12px 26px; border-radius: 8px;">
-          View Order in Laboratory Portal
+          View Order in Account
         </a>
       </div>
 
@@ -176,7 +176,7 @@ export function emailContent(template: string, data: Record<string, any>, origin
       <!-- Footer -->
       <div style="border-top: 1px solid #e2e8f0; padding-top: 18px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
         <p style="margin: 0 0 4px 0; font-weight: 600; color: #64748b;">PEPTECH® · Quality. Safety. Precision.</p>
-        <p style="margin: 0;">In-Vitro Scientific &amp; Laboratory Research Peptide Logistics · <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></p>
+        <p style="margin: 0;">PEPTECH Customer Care &amp; Order Dispatch · <a href="mailto:support@peptech.bio" style="color: #16a6a3; text-decoration: none;">support@peptech.bio</a></p>
       </div>
     </div>
   </div>

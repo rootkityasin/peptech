@@ -313,7 +313,7 @@ export function HomeContent({
       name: p.name,
       handle: p.handle,
       tag: "COMPLETE PEN SET",
-      application: p.contents || p.categoryLabel || "Research Peptide",
+      application: p.contents || p.categoryLabel || "Precision System",
       price: p.price,
       image: p.image || resolveProductImage(p),
       accentColor: p.accentColor,
@@ -398,10 +398,10 @@ export function HomeContent({
 
               <p className="text-[10px] xs:text-[10.5px] sm:text-[13.5px] lg:text-[15px] text-slate-200 leading-[1.65] sm:leading-relaxed max-w-xl font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)] tracking-wide mb-1.5 xs:mb-2.5 lg:mb-10">
                 <span className="sm:hidden">
-                  PEPTECH® delivers premium, ready-to-use kits and reagents designed for precision, consistency, and trusted scientific results.
+                  PEPTECH® delivers precision pen systems, prefilled cartridges, and batch-tested peptides for consistent quality.
                 </span>
                 <span className="hidden sm:inline">
-                  PEPTECH® delivers premium, ready-to-use kits and reagents designed for precision, consistency, and trusted scientific results across research disciplines.
+                  PEPTECH® delivers precision pen systems, prefilled cartridges, and batch-tested peptides designed for consistency, purity, and everyday reliability.
                 </span>
               </p>
 
@@ -482,8 +482,8 @@ export function HomeContent({
                   <span className="hidden sm:inline">Trusted Technology</span>
                 </h4>
                 <p className="text-[11px] sm:text-[12px] text-[#64748B] mt-0.5 sm:mt-0 leading-tight">
-                  <span className="sm:hidden">Research-backed</span>
-                  <span className="hidden sm:inline">Backed by research and real-world results</span>
+                  <span className="sm:hidden">Batch verified</span>
+                  <span className="hidden sm:inline">Batch-tested for verified purity and consistency</span>
                 </p>
               </div>
             </div>
@@ -685,7 +685,7 @@ export function HomeContent({
             <div className="relative w-full lg:w-[970px] h-[320px] sm:h-[300px] lg:h-[280px] min-h-[280px] overflow-hidden shrink-0">
               <Image
                 src="/images/figma/lab-banner-photo.png"
-                alt="Laboratory research background"
+                alt="PEPTECH precision manufacturing background"
                 fill
                 loading="lazy"
                 fetchPriority="low"

@@ -10,7 +10,6 @@ function LegalSidebar() {
     { href: "/terms-of-sale", label: "Terms of Sale & Subscriptions", badge: "Commercial" },
     { href: "/privacy-policy", label: "Privacy & Data Policy", badge: "Data Protection" },
     { href: "/shipping-returns", label: "Shipping, Cold-Chain & Returns", badge: "Logistics" },
-    { href: "/research-disclaimer", label: "Research Use Only (RUO)", badge: "18+ Statutory" },
   ]
 
   return (
@@ -125,13 +124,13 @@ export default function PrivacyPolicyPage() {
                   Information We Collect &amp; Process
                 </h3>
                 <p>
-                  To fulfill orders, verify laboratory age requirements, and comply with applicable commercial record-keeping laws, we process the following categories of personal data:
+                  To fulfill orders, verify 18+ age eligibility, and comply with applicable commercial record-keeping laws, we process the following categories of personal data:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
-                  <li><strong>Contact &amp; Identification</strong>: Full name, title, academic/institutional affiliation, email address, and telephone number (used strictly for Royal Mail delivery alerts).</li>
-                  <li><strong>Fulfillment Addresses</strong>: Delivery address, laboratory suite, and billing address.</li>
+                  <li><strong>Contact &amp; Identification</strong>: Full name, optional company name, email address, and telephone number (used strictly for Royal Mail delivery alerts).</li>
+                  <li><strong>Fulfillment Addresses</strong>: Delivery address, apartment/suite details, and billing address.</li>
                   <li><strong>Order History &amp; Batch Audits</strong>: Products purchased, batch lot numbers assigned, and COA downloads linked to your account.</li>
-                  <li><strong>Age &amp; RUO Verification</strong>: Cryptographic record of your 18+ research disclaimer acknowledgement timestamp.</li>
+                  <li><strong>Age &amp; Terms Verification</strong>: Timestamped record of your 18+ age verification and Terms of Sale acceptance.</li>
                 </ul>
               </section>
 
@@ -166,7 +165,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Essential Cookies</strong>: Session management, CSRF protection, and cart persistence across browser tabs.</li>
-                  <li><strong>Compliance Tokens</strong>: Local storage flag (<code>peptech_ruo_ack</code>) recording your 18+ research acknowledgement to prevent redundant modal interruptions.</li>
+                  <li><strong>Age Verification Token</strong>: Local storage flag (<code>peptech_ruo_ack</code>) recording your 18+ age confirmation to prevent redundant modal interruptions.</li>
                   <li><strong>Telemetry &amp; Security</strong>: Anonymous rate-limiting headers to defend against brute-force payment bots.</li>
                 </ul>
               </section>
@@ -203,7 +202,7 @@ export default function PrivacyPolicyPage() {
                   </div>
                   <div className="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
                     <strong className="text-[#0b1f3a] block">Right to Rectification</strong>
-                    <span className="text-[#64748b]">Update your laboratory delivery address or contact details at any time.</span>
+                    <span className="text-[#64748b]">Update your delivery address or contact details at any time.</span>
                   </div>
                   <div className="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
                     <strong className="text-[#0b1f3a] block">Right to Erasure</strong>

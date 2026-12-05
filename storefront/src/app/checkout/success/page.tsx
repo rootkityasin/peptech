@@ -154,7 +154,7 @@ export default function CheckoutSuccessPage() {
               {isConfirmed ? "Order Confirmed" : "Payment Confirmation"}
             </h1>
             <p className="text-xs font-medium text-slate-500">
-              PEPTECH® · RUO Certified Laboratory Order
+              PEPTECH® · Verified Precision Order
             </p>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function CheckoutSuccessPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <p className="leading-relaxed">
-              <strong className="text-[#0B1F3A]">Automated Protocol Renewal:</strong> £{result.renewalTotal.toFixed(2)} every 28 days. You can pause, skip, or modify renewals anytime in your researcher account.
+              <strong className="text-[#0B1F3A]">Automated Refill Renewal:</strong> £{result.renewalTotal.toFixed(2)} every 28 days. You can pause, skip, or modify renewals anytime in your customer account.
             </p>
           </div>
         ) : null}
@@ -311,7 +311,7 @@ export default function CheckoutSuccessPage() {
         {!token && (
           <div className="text-center pt-1">
             <Link href="/account" className="text-xs font-semibold underline text-[#16A6A3] hover:text-[#138e8b]">
-              Sign in to your researcher account
+              Sign in to your account
             </Link>
           </div>
         )}

@@ -82,7 +82,7 @@ export function resolveCanonicalName(product: any, variant: any): string {
     return `${productTitle} - ${variantTitle}`
   }
 
-  return productTitle || variantTitle || String(variant?.sku || variant?.id || "PEPTECH Research Standard")
+  return productTitle || variantTitle || String(variant?.sku || variant?.id || "PEPTECH Product")
 }
 
 function normalizeDestinations(
@@ -229,7 +229,7 @@ export async function syncProductCatalogApprovals(
         evidence_ref:
           existing?.data?.evidence_ref ||
           (product.metadata?.evidence_ref ? String(product.metadata.evidence_ref).trim() : "") ||
-          "ADMIN-PUBLISHED-RUO",
+          "ADMIN-PUBLISHED",
         destinations,
         version: existing?.data?.version || "v1",
         sync_source: existing?.data?.manual_override ? existing?.data?.sync_source || "manual" : "auto-admin-sync",

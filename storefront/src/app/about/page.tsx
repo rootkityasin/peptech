@@ -5,7 +5,7 @@ import { TrustedBySection } from "@/components/common/TrustedBySection"
 
 export const metadata = {
   title: "About Us | PEPTECH® Precision Peptide Systems",
-  description: "Learn about PEPTECH®, our laboratory research operations, reusable precision pen architecture, and transparent batch documentation.",
+  description: "Learn about PEPTECH®, our batch-tested peptide systems, reusable precision pen architecture, and transparent quality documentation.",
 }
 
 export default function AboutPage() {
@@ -35,7 +35,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px] max-w-2xl">
-              PEPTECH® operates internationally with a singular scientific mission: elevating analytical peptide research through durable reusable engineering, monitored cold-chain integrity, and transparent batch documentation.
+              PEPTECH® operates internationally with a singular focus: elevating batch purity and consistency through durable reusable engineering, monitored cold-chain integrity, and transparent batch documentation.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -64,7 +64,7 @@ export default function AboutPage() {
             <div className="space-y-1">
               <div className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">HPLC / MS</div>
               <div className="text-[12px] font-bold text-[#16A6A3] tracking-[1.2px] uppercase">Analytical Assay</div>
-              <p className="text-xs sm:text-[13px] text-[#64748B]">Independent batch reporting via Lab Reports.</p>
+              <p className="text-xs sm:text-[13px] text-[#64748B]">Independent batch reporting via Batch Reports.</p>
             </div>
 
             <div className="space-y-1">
@@ -97,7 +97,7 @@ export default function AboutPage() {
               The Three Pillars of PEPTECH®
             </h2>
             <p className="text-[14px] text-[#64748B]">
-              Engineered to replace fragmented, disposable peptide workflows with a cohesive, sustainable laboratory standard.
+              Engineered to replace fragmented disposables with a cohesive, precision batch standard.
             </p>
           </div>
 
@@ -144,7 +144,7 @@ export default function AboutPage() {
                 <div className="space-y-3">
                   <h4 className="text-xl font-bold text-[#0b1f3a]">2. Reusable Aluminum Architecture</h4>
                   <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                    Traditional laboratory workflows often rely on fragile plastic disposables that generate substantial single-use laboratory plastic waste. The PEPTECH pen system uses a CNC-machined aluminum chassis engineered for repeated multi-year use. Researchers purchase the pen once, then simply snap in compatible prefilled refill cartridges.
+                    Traditional formats often rely on fragile disposables that generate unnecessary waste. The PEPTECH pen system uses a CNC-machined aluminum chassis engineered for repeated multi-year use. Purchase the pen once, then simply snap in compatible prefilled refill cartridges.
                   </p>
                 </div>
 
@@ -170,7 +170,7 @@ export default function AboutPage() {
                 <div className="space-y-3">
                   <h4 className="text-xl font-bold text-[#0b1f3a]">3. Cryptographic Traceability</h4>
                   <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                    Counterfeiting is a critical issue in modern biochemical supply chains. Every PEPTECH unit carries an iridescent holographic security seal and unique QR code. Researchers can authenticate batch lots and view full analytical certificates in seconds via our mobile-first verification tool.
+                    Counterfeiting is a critical issue in modern supply chains. Every PEPTECH unit carries an iridescent holographic security seal and unique QR code so customers can authenticate batch lots and view purity certificates in seconds via our mobile-first verification tool.
                   </p>
                 </div>
 
@@ -183,26 +183,26 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 05 Operational & Laboratory Standards */}
+      {/* 05 Operational & Quality Standards */}
       <section className="py-16 sm:py-24 bg-white border-b border-[#e2e8f0]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 space-y-5">
               <span className="text-[12px] font-bold text-[#16A6A3] tracking-[1.2px] uppercase">
-                LABORATORY &amp; LOGISTICS OPERATIONS
+                QUALITY &amp; LOGISTICS OPERATIONS
               </span>
               <h2 className="text-2xl sm:text-[28px] font-bold text-[#0B1F3A]">
-                Operating with Rigorous Laboratory Standards
+                Operating with Rigorous Quality Standards
               </h2>
               <p className="text-[14px] text-[#64748B] leading-[22px]">
-                Operated by PEPTECH LIMITED, PEPTECH works alongside independent analytical testing partners, synthesis suppliers, and research laboratories internationally.
+                Operated by PEPTECH LIMITED, PEPTECH works alongside independent analytical testing partners, production facilities, and cold-chain carriers internationally.
               </p>
               
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-[#16a6a3]/10 text-[#16a6a3] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">✓</div>
                   <div className="text-xs sm:text-sm text-[#475569]">
-                    <strong className="text-[#0b1f3a]">Controlled Laminar-Flow Filling</strong>: Automated cartridge handling under controlled laboratory laminar flow hoods.
+                    <strong className="text-[#0b1f3a]">Controlled Cleanroom Filling</strong>: Automated cartridge handling under strict laminar-flow sterile controls.
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -224,7 +224,7 @@ export default function AboutPage() {
                   href="/contact"
                   className="text-xs sm:text-sm font-bold text-[#0b1f3a] hover:text-[#16a6a3] inline-flex items-center gap-1 transition-colors"
                 >
-                  Contact Laboratory Support <span>→</span>
+                  Contact Customer Support <span>→</span>
                 </Link>
               </div>
             </div>
@@ -237,7 +237,7 @@ export default function AboutPage() {
                     <h5 className="font-bold text-[#0b1f3a] text-sm">PEPTECH LIMITED</h5>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-                    RUO 18+ Compliant
+                    Batch Tested · ≥99%
                   </span>
                 </div>
 
@@ -255,7 +255,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="p-4 rounded-xl bg-white border border-[#e2e8f0] text-xs text-[#64748b] leading-relaxed">
-                  For all laboratory, order, and regulatory support inquiries, contact our team directly via{" "}
+                  For all order, batch verification, and product support inquiries, contact our team directly via{" "}
                   <a href="mailto:support@peptech.bio" className="font-semibold text-[#0b1f3a] underline hover:text-[#16a6a3]">
                     support@peptech.bio
                   </a>
@@ -270,22 +270,22 @@ export default function AboutPage() {
       {/* 06 Trusted By Certification Marquee */}
       <TrustedBySection />
 
-      {/* 07 Research Compliance Gate Reminder */}
+      {/* 07 Batch Verification & Legal Strip */}
       <section className="py-12 bg-[#0b1f3a] text-white">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <h4 className="text-xl font-bold">Research &amp; Laboratory Use Only (RUO)</h4>
+            <h4 className="text-xl font-bold">Batch Verification &amp; Quality Assurance</h4>
             <p className="text-xs text-slate-300 leading-relaxed">
-              All PEPTECH® products and compounds are supplied exclusively for in-vitro scientific research, laboratory protocols, and educational investigation. None of our compounds are sold or intended for human or veterinary administration.
+              Every PEPTECH® system and refill cartridge includes full batch traceability and independent purity verification. Available to adults 18+; not intended for medicinal or human consumption.
             </p>
           </div>
 
           <div className="shrink-0 flex items-center gap-3">
             <Link
-              href="/research-disclaimer"
+              href="/lab-reports"
               className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors"
             >
-              Read Disclaimer
+              Batch Reports
             </Link>
             <Link
               href="/terms-of-sale"

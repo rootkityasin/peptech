@@ -39,7 +39,7 @@ export function VialsSection({
               Freeze-Dried Vials
             </h2>
             <p className="font-normal text-[#64748b] text-[13px]">
-              Vacuum freeze-dried laboratory vials supplied strictly for in-vitro analytical and research workflows.
+              Vacuum freeze-dried borosilicate glass vials, batch-tested for ≥99% purity.
             </p>
           </div>
           <Link
@@ -59,7 +59,7 @@ export function VialsSection({
             <div className="flex flex-col h-full justify-between">
               <div>
                 <span className="text-[10.5px] font-bold text-[#16a6a3] tracking-[1.2px] uppercase">
-                  LABORATORY REAGENTS
+                  BATCH TESTED · ≥99%
                 </span>
                 <h3 className="font-extrabold text-[#0b1f3a] text-[18px] sm:text-[20px] leading-[24px] mt-1 mb-2">
                   Freeze-Dried<br className="hidden lg:inline" /> Vials
@@ -80,7 +80,7 @@ export function VialsSection({
                 <div className="flex flex-col gap-2.5 text-[12px] text-[#475469] mt-3">
                   <div className="flex items-start gap-2">
                     <span className="text-[#16a6a3] font-bold shrink-0">✓</span>
-                    <span className="leading-snug">High purity research grade</span>
+                    <span className="leading-snug">High-purity freeze-dried vials</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="text-[#16a6a3] font-bold shrink-0">✓</span>
@@ -138,7 +138,7 @@ export function VialsSection({
                       </h4>
                     </Link>
                     <p className="font-medium text-[#16a6a3] text-[11px] truncate">
-                      {item.contents || "Lyophilised Research Powder"}
+                      {item.contents || "Freeze-Dried Peptide Vial"}
                     </p>
                     <div className="pt-1.5 flex flex-col items-center gap-1">
                       <span className="font-extrabold text-[#0b1f3a] text-[16px] tracking-tight">

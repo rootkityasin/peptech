@@ -99,14 +99,13 @@ export async function POST(request: Request) {
     const validInquiryTypes = new Set(Object.keys(INQUIRY_TYPE_LABELS))
     if (!validInquiryTypes.has(rawInquiryType)) {
       return Response.json(
-        { success: false, message: "Invalid scientific inquiry type selected." },
+        { success: false, message: "Invalid inquiry type selected." },
         { status: 400 }
       )
     }
     const inquiryType = rawInquiryType
     const referenceId = String(body.referenceId || "").replace(/[\r\n]/g, " ").trim()
     const message = String(body.message || "").trim()
-    const ruoAgreement = Boolean(body.ruoAgreement)
 
     // Validation
     if (!name || name.length < 2 || name.length > 100) {
@@ -118,7 +117,7 @@ export async function POST(request: Request) {
 
     if (!email || !isValidEmail(email) || email.length > 120) {
       return Response.json(
-        { success: false, message: "Please enter a valid academic or work email address." },
+        { success: false, message: "Please enter a valid email address." },
         { status: 400 }
       )
     }
@@ -140,16 +139,6 @@ export async function POST(request: Request) {
       )
     }
 
-    if (!ruoAgreement) {
-      return Response.json(
-        {
-          success: false,
-          message: "You must confirm the 18+ Research Use Only (RUO) laboratory compliance agreement.",
-        },
-        { status: 400 }
-      )
-    }
-
     // Generate unique inquiry ticket reference
     const ticketRef = `PEP-INQ-${Math.floor(10000 + Math.random() * 90000)}`
 
@@ -160,7 +149,6 @@ export async function POST(request: Request) {
       inquiryType,
       referenceId: referenceId || undefined,
       message,
-      ruoAgreement,
     }
 
     // Dispatch emails via SMTP
@@ -169,7 +157,7 @@ export async function POST(request: Request) {
     return Response.json({
       success: true,
       ticketRef: result.ticketRef,
-      message: "Your inquiry has been logged and dispatched to laboratory support.",
+      message: "Your inquiry has been logged and dispatched to customer support.",
       mocked: result.mocked,
     })
   } catch (error: any) {

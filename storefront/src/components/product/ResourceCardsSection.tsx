@@ -16,7 +16,7 @@ export function ResourceCardsSection() {
             </div>
             <div className="flex flex-col gap-[4px] items-start">
               <p className="font-bold text-[#0b1f3a] text-[14px] leading-tight">
-                Lab Reports &amp; Certificates
+                Batch Reports &amp; Certificates
               </p>
               <div className="font-normal text-[#64748b] text-[12px] leading-[17px]">
                 <p className="mb-0">Access our latest quality certificates,</p>

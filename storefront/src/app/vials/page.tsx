@@ -6,8 +6,8 @@ import { getCatalogProducts } from "@/lib/medusa"
 export const revalidate = false
 
 export const metadata = {
-  title: "Freeze-Dried Vials | PEPTECH® Laboratory Peptides",
-  description: "Lyophilised research peptides in laboratory-grade glass vials. Research Use Only.",
+  title: "Freeze-Dried Vials | PEPTECH® Peptide Vials",
+  description: "Lyophilised freeze-dried peptides in vacuum-sealed borosilicate glass vials.",
 }
 
 export default async function FreezeDriedVialsPage() {

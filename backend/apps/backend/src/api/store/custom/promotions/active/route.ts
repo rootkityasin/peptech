@@ -351,8 +351,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         ? `Save ${mDiscountValue}%`
         : `Save ${mCurrencySymbol}${mDiscountValue}`
 
-      const title = publicManualPromo.metadata?.title || (publicManualPromo.code === "RESEARCH10" ? "Institutional Research Discount (10% Off)" : `Promo Code ${publicManualPromo.code}`)
-      const announcement = `Use code ${publicManualPromo.code} for ${mBadgeText} one-time research orders`
+      const rawTitle = publicManualPromo.metadata?.title
+      const title =
+        rawTitle && !/institutional research/i.test(String(rawTitle))
+          ? rawTitle
+          : publicManualPromo.code === "RESEARCH10" || /institutional research/i.test(String(rawTitle || ""))
+          ? `Customer Discount (${mBadgeText})`
+          : `Promo Code ${publicManualPromo.code}`
+      const announcement = `Use code ${publicManualPromo.code} for ${mBadgeText} one-time orders`
 
       featuredPromo = {
         id: publicManualPromo.id,
@@ -416,14 +422,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       featured_promo: {
         id: "promo_01RESEARCH10PEPT",
         code: "RESEARCH10",
-        title: "Institutional Research Discount (10% Off)",
+        title: "Customer Discount (10% Off)",
         is_automatic: false,
         discount_type: "percentage",
         discount_value: 10,
         currency_code: "gbp",
         badge_text: "10% Off",
         save_text: "Save 10%",
-        announcement: "Use code RESEARCH10 for 10% off one-time research orders",
+        announcement: "Use code RESEARCH10 for 10% off one-time orders",
       },
       free_shipping: {
         enabled: true,

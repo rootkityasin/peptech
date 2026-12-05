@@ -135,7 +135,7 @@ export function AccountBilling({
     if (busy) return
     if (action === "cancel") {
       const confirmed = await showConfirm(
-        "Cancel future refills? Already scheduled or dispatched laboratory orders are handled separately.",
+        "Cancel future refills? Already scheduled or dispatched orders are handled separately.",
         "Cancel Subscription",
         { confirmText: "Cancel Subscription", cancelText: "Keep Active", danger: true }
       )
@@ -177,7 +177,7 @@ export function AccountBilling({
   const removePaymentMethod = async (pmId: string) => {
     if (busy) return
     const confirmed = await showConfirm(
-      "Remove this saved payment method from your laboratory account?",
+      "Remove this saved payment method from your account?",
       "Remove Payment Card",
       { confirmText: "Remove Card", cancelText: "Keep", danger: true }
     )
@@ -303,7 +303,7 @@ export function AccountBilling({
                 href="/shop"
                 className="mt-2 bg-[#0b1f3a] hover:bg-[#162a45] text-white text-[13px] font-semibold px-5 py-2.5 rounded-[8px] transition-colors cursor-pointer inline-flex items-center gap-2"
               >
-                <span>Browse Research Catalog →</span>
+                <span>Browse Catalog →</span>
               </Link>
             </>
           )}

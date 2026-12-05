@@ -276,7 +276,7 @@ function LabReportsContent() {
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#0b1f3a]">Lab Reports &amp; COA</span>
+            <span className="font-semibold text-[#0b1f3a]">Batch Reports &amp; COA</span>
           </nav>
         </div>
       </div>
@@ -285,7 +285,7 @@ function LabReportsContent() {
       <section className="bg-gradient-to-b from-[#f8fafc] to-white border-b border-[#e2e8f0] py-12 sm:py-16">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <span className="inline-block text-[12px] font-bold text-[#16A6A3] tracking-[1.2px] uppercase">
-            THIRD-PARTY ANALYTICAL VERIFICATION
+            THIRD-PARTY PURITY VERIFICATION
           </span>
 
           <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0B1F3A] leading-[1.15] tracking-tight uppercase">
@@ -293,7 +293,7 @@ function LabReportsContent() {
           </h1>
 
           <p className="text-xs sm:text-[14px] text-[#64748B] max-w-3xl leading-[22px]">
-            Search our central analytical repository by product name or production lot. Independent verification is conducted via High-Performance Liquid Chromatography (HPLC) and Mass Spectrometry (MS). Batches awaiting final analytical upload are transparently marked <em>&ldquo;Report Pending&rdquo;</em>.
+            Search our central quality repository by product name or production lot. Independent verification is conducted via High-Performance Liquid Chromatography (HPLC) and Mass Spectrometry (MS). Batches awaiting final analytical upload are transparently marked <em>&ldquo;Report Pending&rdquo;</em>.
           </p>
         </div>
       </section>
@@ -397,7 +397,7 @@ function LabReportsContent() {
 
               <dl className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] space-y-2 text-xs text-[#64748b]">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#94a3b8] shrink-0">Analytical Lab:</dt>
+                  <dt className="text-[#94a3b8] shrink-0">Testing Partner:</dt>
                   <dd className="font-semibold text-[#0b1f3a] text-right">{report.laboratory}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
@@ -435,7 +435,7 @@ function LabReportsContent() {
                 ) : (
                   <>
                     <p className="p-2.5 rounded-xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-center text-[11px] text-[#64748b]">
-                      Analytical COA Pending Upload
+                      Batch COA Pending Upload
                     </p>
                     <Link
                       href={`/verify?batch=${encodeURIComponent(report.batchNumber)}`}

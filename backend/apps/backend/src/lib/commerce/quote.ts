@@ -85,7 +85,18 @@ export async function buildQuote(
   const context = useStripe ? stripeContext() : null
   const defaults = context ? await stripeTaxDefaults(context.stripe, context.mode) : null
   const tax = defaults ? { rate: 0, inclusive: defaults.inclusive, registered: defaults.enabled } : taxPolicy(policy, input.address.country_code)
-  const customer = await scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId)
+  const customerModule = scope.resolve(Modules.CUSTOMER)
+  let customer = await customerModule.retrieveCustomer(customerId)
+  if (customer?.has_account && (input.terms_accepted === true || input.ruo_accepted === true) && customer.metadata?.compliance_ack !== true) {
+    customer = await customerModule.updateCustomers(customer.id, {
+      metadata: {
+        ...(customer.metadata || {}),
+        compliance_ack: true,
+        compliance_ack_at: new Date().toISOString(),
+        terms_version: "terms-v1",
+      },
+    })
+  }
   assertEligibility(customer)
   const query = scope.resolve(ContainerRegistrationKeys.QUERY)
   const items = new Map<string, any>()

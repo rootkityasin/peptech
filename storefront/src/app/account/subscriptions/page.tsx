@@ -20,7 +20,7 @@ export default function SubscriptionsDashboardPage() {
       <div className="flex flex-col items-center gap-3">
         <div className="w-8 h-8 border-3 border-[#16a6a3] border-t-transparent rounded-full animate-spin" />
         <span className="text-xs font-semibold text-[#0b1f3a]">
-          Loading dynamic research subscription dashboard...
+          Loading subscription dashboard...
         </span>
       </div>
     </div>

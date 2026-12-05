@@ -235,7 +235,7 @@ export function SubscriptionDashboard({
         <div className="bg-white rounded-2xl p-8 sm:p-12 border border-slate-100 flex items-center justify-center text-slate-500 text-sm">
           <div className="flex items-center gap-3">
             <div className="w-5 h-5 border-2 border-[#16A6A3] border-t-transparent rounded-full animate-spin" />
-            <span>Loading active research subscriptions...</span>
+            <span>Loading active subscriptions...</span>
           </div>
         </div>
       ) : displayedSubs.length === 0 ? (
@@ -249,7 +249,7 @@ export function SubscriptionDashboard({
             No {filter === "active" ? "Active" : filter === "paused" ? "Paused" : "Past"} Subscriptions
           </h3>
           <p className="text-slate-500 text-xs max-w-md leading-relaxed">
-            Automated 28-day replenishment locks in continuous cold-chain stock allocation with a 10% discount on refill cartridges and laboratory vials.
+            Automated 28-day replenishment provides continuous cold-chain stock allocation with a 10% discount on refill cartridges and freeze-dried vials.
           </p>
           <Link
             href="/refills"
@@ -505,13 +505,13 @@ export function SubscriptionDashboard({
                   {primarySub?.recipient_name ||
                     (defaultAddress?.first_name || defaultAddress?.last_name
                       ? `${defaultAddress?.first_name || ""} ${defaultAddress?.last_name || ""}`.trim()
-                      : customerName || "Authorized Researcher")}
+                      : customerName || "Customer Account")}
                 </p>
                 <p className="text-slate-500">
-                  {primarySub?.recipient_facility || defaultAddress?.company || "Authorized Laboratory Facility"}
+                  {primarySub?.recipient_facility || defaultAddress?.company || ""}
                 </p>
                 <p>
-                  {defaultAddress?.address_1 || primarySub?.shipping_address?.address_1 || "Designated Laboratory Address"}
+                  {defaultAddress?.address_1 || primarySub?.shipping_address?.address_1 || "Saved Delivery Address"}
                 </p>
                 <p>
                   {defaultAddress?.city || primarySub?.shipping_address?.city || ""}{defaultAddress?.city || primarySub?.shipping_address?.city ? ", " : ""}

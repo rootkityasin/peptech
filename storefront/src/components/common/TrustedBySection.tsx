@@ -2,19 +2,19 @@ import React from "react"
 
 export const ANALYTICAL_PILLARS = [
   {
-    code: "RUO 18+",
-    title: "Research Use Only",
-    detail: "Supplied strictly for in-vitro laboratory and scientific analysis.",
+    code: "18+ ONLY",
+    title: "Batch Quality Standard",
+    detail: "Supplied to adults aged 18+ with full batch documentation.",
   },
   {
     code: "HPLC / MS",
-    title: "Chromatographic Verification",
-    detail: "Batch analytical identity and assay reporting published per lot.",
+    title: "Purity Verification",
+    detail: "Independent third-party batch assay reporting published per lot.",
   },
   {
     code: "QR TRACE",
     title: "Packaging & Serial Check",
-    detail: "Verify pen passports and reagent batch records online.",
+    detail: "Verify pen passports and batch lot records online anytime.",
   },
   {
     code: "2°C–8°C",
@@ -44,10 +44,10 @@ export function TrustedBySection({
       <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col gap-[24px] sm:gap-[32px] items-center">
         <div className="flex flex-col gap-2 items-center text-center max-w-[800px]">
           <h2 className="text-2xl sm:text-[28px] font-bold text-[#0B1F3A] tracking-tight uppercase">
-            ANALYTICAL &amp; COMPLIANCE STANDARDS
+            QUALITY &amp; TRACEABILITY STANDARDS
           </h2>
           <p className="text-[14px] sm:text-[15px] text-[#64748B]">
-            Engineered for academic institutions, analytical testing facilities, and qualified laboratories worldwide.
+            Engineered for precision, verified batch purity, and dependable cold-chain delivery worldwide.
           </p>
         </div>
 

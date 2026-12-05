@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useCart, getItemSubtitle } from "@/components/cart/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
+import { CustomerAuthPanel } from "@/components/auth/CustomerAuthPanel";
 import {
   fetchPaymentGateways,
   prepareCheckout,
@@ -57,13 +58,11 @@ function CheckoutContent() {
     token,
     isAuthenticated,
     isLoading: isAuthLoading,
-    login,
-    register,
     logout,
   } = useCustomer();
 
   // Checkout states
-  const [ruo, setRuo] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   // GA4 / CAPI E-Commerce: Begin Checkout tracking
   const hasTrackedBeginCheckoutRef = React.useRef(false);
@@ -91,8 +90,6 @@ function CheckoutContent() {
   ]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("card");
   const [gatewaysLoaded, setGatewaysLoaded] = useState<boolean>(false);
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [showRegPassword, setShowRegPassword] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
@@ -122,27 +119,6 @@ function CheckoutContent() {
       setCouponCode(appliedPromo.code);
     }
   }, [appliedPromo?.code]);
-
-  // Auth Portal States (Inline Sign In / Register)
-  const [authMode, setAuthMode] = useState<"signin" | "register">("signin");
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authSubmitting, setAuthSubmitting] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
-  const [lockCountdown, setLockCountdown] = useState(0);
-
-  // Registration Form States
-  const [regTitle, setRegTitle] = useState("Dr.");
-  const [regFirstName, setRegFirstName] = useState("");
-  const [regLastName, setRegLastName] = useState("");
-  const [regEmail, setRegEmail] = useState("");
-  const [regCompany, setRegCompany] = useState("");
-  const [regPhone, setRegPhone] = useState("");
-  const [regPassword, setRegPassword] = useState("");
-  const [regConfirmPassword, setRegConfirmPassword] = useState("");
-  const [regAgreeCompliance, setRegAgreeCompliance] = useState(false);
 
   // Selected Address State (Auto-filled from customer)
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
@@ -349,121 +325,9 @@ function CheckoutContent() {
     }
   }, [customer, availableAddresses, selectedAddressIndex, countryOptions]);
 
-  // Rate Limiting Security Cooldown
-  useEffect(() => {
-    if (!lockedUntil) return;
-    const interval = setInterval(() => {
-      const diff = Math.ceil((lockedUntil - Date.now()) / 1000);
-      if (diff <= 0) {
-        setLockedUntil(null);
-        setLockCountdown(0);
-        setFailedAttempts(0);
-      } else {
-        setLockCountdown(diff);
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [lockedUntil]);
-
   const hasSubscription = items.some((i) => i.isSubscription);
   const money = (n: number) =>
     new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(n);
-
-  // Inline Sign-In Handler
-  async function handleInlineLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-    if (lockedUntil && Date.now() < lockedUntil) {
-      setAuthError(
-        `Security pause active. Please wait ${lockCountdown}s before attempting again.`,
-      );
-      return;
-    }
-
-    const cleanEmail = loginEmail.trim().toLowerCase();
-    if (!cleanEmail || !loginPassword) {
-      setAuthError("Please enter your email and password.");
-      return;
-    }
-
-    setAuthSubmitting(true);
-    try {
-      await login(cleanEmail, loginPassword);
-      setFailedAttempts(0);
-      setLockedUntil(null);
-    } catch (err: any) {
-      const nextFailed = failedAttempts + 1;
-      setFailedAttempts(nextFailed);
-      if (nextFailed >= 5) {
-        setLockedUntil(Date.now() + 60000);
-        setLockCountdown(60);
-        setAuthError(
-          "Security threshold reached (5 failed attempts). Account access paused for 60s.",
-        );
-      } else {
-        setAuthError(
-          err.message || "Invalid credentials. Please verify and try again.",
-        );
-      }
-    } finally {
-      setAuthSubmitting(false);
-    }
-  }
-
-  // Inline Registration Handler
-  async function handleInlineRegister(e: React.FormEvent) {
-    e.preventDefault();
-    setAuthError(null);
-
-    const cleanEmail = regEmail.trim().toLowerCase();
-    if (
-      !cleanEmail ||
-      !regFirstName.trim() ||
-      !regLastName.trim() ||
-      !regCompany.trim()
-    ) {
-      setAuthError("All required researcher fields (*) must be completed.");
-      return;
-    }
-
-    if (regPassword.length < 8) {
-      setAuthError("Password must be at least 8 characters long.");
-      return;
-    }
-
-    if (regPassword !== regConfirmPassword) {
-      setAuthError("Passwords do not match.");
-      return;
-    }
-
-    if (!regAgreeCompliance) {
-      setAuthError(
-        "You must certify that you are 18+ and orders are for In-Vitro Laboratory Research Use Only (RUO).",
-      );
-      return;
-    }
-
-    setAuthSubmitting(true);
-    try {
-      await register({
-        email: cleanEmail,
-        password: regPassword,
-        first_name: regFirstName.trim(),
-        last_name: regLastName.trim(),
-        company_name: regCompany.trim(),
-        phone: regPhone.trim() || undefined,
-        metadata: {
-          title: regTitle,
-          role: "Research account",
-          compliance_ack: true,
-        },
-      });
-    } catch (err: any) {
-      setAuthError(err.message || "Registration failed.");
-    } finally {
-      setAuthSubmitting(false);
-    }
-  }
 
   const isSquareSelected = selectedPaymentMethod === "square";
   const totalDue = finalSubtotal + (shippingAvailable ? shippingCost : 0);
@@ -474,7 +338,7 @@ function CheckoutContent() {
     if (busy || !token || !customer) return;
 
     if (!items.length) {
-      setError("Your research basket is empty.");
+      setError("Your basket is empty.");
       return;
     }
     if (gatewaysLoaded && availableGateways.length === 0) {
@@ -489,8 +353,8 @@ function CheckoutContent() {
       setError("Please authorise the 28-day recurring refill consent checkbox before continuing.");
       return;
     }
-    if (!ruo) {
-      setError("Please accept the Terms of Sale, Privacy Policy, and 18+ Research Use Only conditions.");
+    if (!termsAccepted) {
+      setError("Please accept the Terms of Sale and Privacy Policy before continuing.");
       return;
     }
 
@@ -574,7 +438,7 @@ function CheckoutContent() {
         email: customer.email,
         countryCode: deliveryCountryCode,
         address: resolvedAddress.address_1 ? resolvedAddress : undefined,
-        ruoAccepted: ruo,
+        termsAccepted,
         recurringAccepted: !isSquareSelected && recurring,
         paymentMethod: selectedPaymentMethod || "card",
         uiMode: "hosted_page",
@@ -643,7 +507,7 @@ function CheckoutContent() {
           {/* Itemized Cart List */}
           {!items.length ? (
             <div className="py-8 text-center text-slate-400">
-              <p>Your research basket is empty.</p>
+              <p>Your basket is empty.</p>
               <Link
                 href="/shop"
                 className="inline-block mt-3 text-sm text-[#00C5A0] underline"
@@ -898,335 +762,15 @@ function CheckoutContent() {
             <div className="py-20 flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-3 border-[#16A6A3] border-t-transparent rounded-full animate-spin" />
               <p className="text-sm font-semibold text-slate-600">
-                Verifying researcher session...
+                Loading your account...
               </p>
             </div>
           ) : !isAuthenticated || !customer ? (
             /* ===================================================================== */
             /* STATE A: UNAUTHENTICATED INLINE AUTH PORTAL                           */
             /* ===================================================================== */
-            <div className="flex flex-col gap-6 animate-in fade-in duration-200">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] tracking-tight">
-                  Researcher Authentication Required
-                </h1>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                  Per UK &amp; international laboratory peptide regulations, all
-                  orders must be associated with an authenticated institutional
-                  researcher or authorized laboratory account. Guest checkout is
-                  disabled.
-                </p>
-              </div>
-
-              {/* Tab Switcher */}
-              <div className="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("signin");
-                    setAuthError(null);
-                  }}
-                  className={`py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                    authMode === "signin"
-                      ? "bg-white text-[#0B1F3A] shadow-xs"
-                      : "text-slate-600 hover:text-[#0B1F3A]"
-                  }`}
-                >
-                  Sign In to Existing Account
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("register");
-                    setAuthError(null);
-                  }}
-                  className={`py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                    authMode === "register"
-                      ? "bg-white text-[#0B1F3A] shadow-xs"
-                      : "text-slate-600 hover:text-[#0B1F3A]"
-                  }`}
-                >
-                  Register Verified Researcher
-                </button>
-              </div>
-
-              {/* Error Alert */}
-              {authError && (
-                <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs sm:text-sm text-rose-700 flex items-start gap-2.5">
-                  <span className="text-rose-500 font-bold">✕</span>
-                  <span>{authError}</span>
-                </div>
-              )}
-
-              {/* Form 1: Inline Sign In */}
-              {authMode === "signin" ? (
-                <form
-                  onSubmit={handleInlineLogin}
-                  className="flex flex-col gap-4"
-                >
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="checkout-login-email" className="text-xs font-bold text-[#0B1F3A]">
-                      Institutional Researcher Email
-                    </label>
-                    <input
-                      id="checkout-login-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      autoCorrect="off"
-                      autoCapitalize="off"
-                      spellCheck={false}
-                      required
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="researcher@biotech-institute.org"
-                      className="w-full min-h-[48px] border border-slate-300 rounded-xl px-4 py-3 text-base sm:text-sm text-[#0B1F3A] focus:border-[#16A6A3] focus:ring-1 focus:ring-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3] outline-none"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="checkout-login-password" className="text-xs font-bold text-[#0B1F3A]">
-                        Account Password
-                      </label>
-                      <button
-                        type="button"
-                        aria-pressed={showLoginPassword}
-                        aria-label={showLoginPassword ? "Hide password" : "Show password"}
-                        onClick={() => setShowLoginPassword((prev) => !prev)}
-                        className="text-xs font-semibold text-[#16A6A3] hover:underline cursor-pointer"
-                      >
-                        {showLoginPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                    <input
-                      id="checkout-login-password"
-                      name="password"
-                      type={showLoginPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      className="w-full min-h-[48px] border border-slate-300 rounded-xl px-4 py-3 text-base sm:text-sm text-[#0B1F3A] focus:border-[#16A6A3] focus:ring-1 focus:ring-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3] outline-none"
-                    />
-                  </div>
-
-                  {lockedUntil && Date.now() < lockedUntil && (
-                    <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-800">
-                      Security cooldown: Access paused for {lockCountdown}s
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={
-                      authSubmitting ||
-                      (!!lockedUntil && Date.now() < lockedUntil)
-                    }
-                    className="mt-2 w-full min-h-[48px] rounded-xl bg-[#0B1F3A] hover:bg-[#162A45] text-white p-4 font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                  >
-                    {authSubmitting ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Signing In...</span>
-                      </>
-                    ) : (
-                      <span>Sign In &amp; Proceed to Checkout</span>
-                    )}
-                  </button>
-                </form>
-              ) : (
-                /* Form 2: Inline Registration */
-                <form
-                  onSubmit={handleInlineRegister}
-                  className="flex flex-col gap-3.5"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="checkout-reg-title" className="text-xs font-bold text-[#0B1F3A]">
-                        Title
-                      </label>
-                      <CustomSelect
-                        value={regTitle}
-                        onChange={(val) => setRegTitle(val)}
-                        options={["Dr.", "Prof.", "Mr.", "Ms.", "Ph.D."]}
-                        variant="compact"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="checkout-reg-first" className="text-xs font-bold text-[#0B1F3A]">
-                        First Name *
-                      </label>
-                      <input
-                        id="checkout-reg-first"
-                        name="first_name"
-                        type="text"
-                        autoComplete="given-name"
-                        required
-                        value={regFirstName}
-                        onChange={(e) => setRegFirstName(e.target.value)}
-                        placeholder="Alexander"
-                        className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="checkout-reg-last" className="text-xs font-bold text-[#0B1F3A]">
-                        Last Name *
-                      </label>
-                      <input
-                        id="checkout-reg-last"
-                        name="last_name"
-                        type="text"
-                        autoComplete="family-name"
-                        required
-                        value={regLastName}
-                        onChange={(e) => setRegLastName(e.target.value)}
-                        placeholder="Wright"
-                        className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="checkout-reg-company" className="text-xs font-bold text-[#0B1F3A]">
-                      Institution / Facility Name *
-                    </label>
-                    <input
-                      id="checkout-reg-company"
-                      name="company"
-                      type="text"
-                      autoComplete="organization"
-                      required
-                      value={regCompany}
-                      onChange={(e) => setRegCompany(e.target.value)}
-                      placeholder="e.g. Cambridge Biomedical Research Centre"
-                      className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="checkout-reg-email" className="text-xs font-bold text-[#0B1F3A]">
-                      Institutional Email *
-                    </label>
-                    <input
-                      id="checkout-reg-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      autoCorrect="off"
-                      autoCapitalize="off"
-                      spellCheck={false}
-                      required
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="alexander.wright@cambridge-biotech.ac.uk"
-                      className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="checkout-reg-phone" className="text-xs font-bold text-[#0B1F3A]">
-                      Direct Phone / Lab Ext.{" "}
-                      <span className="font-normal text-slate-400">
-                        (optional)
-                      </span>
-                    </label>
-                    <input
-                      id="checkout-reg-phone"
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      value={regPhone}
-                      onChange={(e) => setRegPhone(e.target.value)}
-                      placeholder="+44 1223 928 401"
-                      className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <label htmlFor="checkout-reg-password" className="text-xs font-bold text-[#0B1F3A]">
-                          Password *
-                        </label>
-                        <button
-                          type="button"
-                          aria-pressed={showRegPassword}
-                          aria-label={showRegPassword ? "Hide passwords" : "Show passwords"}
-                          onClick={() => setShowRegPassword((prev) => !prev)}
-                          className="text-[11px] font-semibold text-[#16A6A3] hover:underline cursor-pointer"
-                        >
-                          {showRegPassword ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                      <input
-                        id="checkout-reg-password"
-                        name="password"
-                        type={showRegPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        placeholder="Min. 8 chars"
-                        className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor="checkout-reg-confirm-password" className="text-xs font-bold text-[#0B1F3A]">
-                        Confirm *
-                      </label>
-                      <input
-                        id="checkout-reg-confirm-password"
-                        name="confirm_password"
-                        type={showRegPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                        value={regConfirmPassword}
-                        onChange={(e) => setRegConfirmPassword(e.target.value)}
-                        placeholder="Re-enter"
-                        className="min-h-[48px] border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-xs text-[#0B1F3A] outline-none focus:border-[#16A6A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                      />
-                    </div>
-                  </div>
-
-                  <label className="flex items-start gap-2.5 pt-1 text-xs text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={regAgreeCompliance}
-                      onChange={(e) => setRegAgreeCompliance(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-300 text-[#16A6A3] focus:ring-[#16A6A3]"
-                    />
-                    <span>
-                      I certify that I am at least 18 years old and represent an
-                      accredited laboratory or scientific facility. All
-                      purchases are strictly for{" "}
-                      <strong className="text-[#0B1F3A]">
-                        In-Vitro Laboratory Research Use Only (RUO)
-                      </strong>
-                      .
-                    </span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={authSubmitting || !regAgreeCompliance}
-                    className="mt-2 w-full rounded-xl bg-[#0B1F3A] hover:bg-[#162A45] text-white p-4 font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
-                  >
-                    {authSubmitting ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Creating Account...</span>
-                      </>
-                    ) : (
-                      <span>Create Account &amp; Proceed to Checkout</span>
-                    )}
-                  </button>
-                </form>
-              )}
+            <div className="animate-in fade-in duration-200">
+              <CustomerAuthPanel variant="checkout" />
             </div>
           ) : (
             /* ===================================================================== */
@@ -1240,17 +784,14 @@ function CheckoutContent() {
                 Delivery &amp; Payment Checkout
               </h1>
 
-              {/* Authenticated Researcher Badge */}
+              {/* Authenticated Customer Badge */}
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-500 font-medium">
-                    Signed in researcher
+                    Signed in as
                   </p>
                   <p className="text-sm font-bold text-[#0B1F3A]">
-                    {customer.metadata?.title
-                      ? `${customer.metadata.title} `
-                      : ""}
-                    {customer.first_name} {customer.last_name}
+                    {[customer.first_name, customer.last_name].filter(Boolean).join(" ") || customer.email}
                     {customer.company_name ? ` · ${customer.company_name}` : ""}
                   </p>
                   <p className="text-xs text-slate-600">{customer.email}</p>
@@ -1399,7 +940,7 @@ function CheckoutContent() {
               <div className="rounded-xl border border-slate-200 p-4 space-y-3 bg-white">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#0B1F3A]">
-                    Laboratory Delivery Address
+                    Delivery Address
                   </span>
                   {availableAddresses.length > 0 && !useCustomAddress ? (
                     <span className="text-[11px] text-[#00C5A0] font-semibold">
@@ -1411,7 +952,7 @@ function CheckoutContent() {
                     </span>
                   ) : (
                     <span className="text-[11px] text-slate-400 font-medium">
-                      ● Enter Laboratory Destination
+                      ● New Delivery Address
                     </span>
                   )}
                 </div>
@@ -1532,14 +1073,14 @@ function CheckoutContent() {
                     </div>
                     <div className="flex flex-col gap-1">
                       <label htmlFor="checkout-address-2" className="text-[11px] font-semibold text-[#0B1F3A]">
-                        Suite / Lab Wing (Line 2)
+                        Apartment / Suite (Line 2)
                       </label>
                       <input
                         id="checkout-address-2"
                         name="address_2"
                         type="text"
                         autoComplete="address-line2"
-                        placeholder="Optional building or laboratory suite"
+                        placeholder="Apartment, suite, building (optional)"
                         value={customAddress.address_2}
                         onChange={(e) =>
                           setCustomAddress({
@@ -1661,7 +1202,7 @@ function CheckoutContent() {
                                 </span>
                                 <span className="block text-xs font-normal text-slate-500 mt-0.5 leading-snug">
                                   {isSquare
-                                    ? "Secure hosted Debit / Credit Card checkout for one-time research orders."
+                                    ? "Secure hosted Debit / Credit Card checkout for one-time orders."
                                     : "Authenticated 3-D Secure checkout supporting one-time purchases and 28-day Subscribe & Save refills."}
                                 </span>
                               </span>
@@ -1712,21 +1253,21 @@ function CheckoutContent() {
                     className="mt-0.5 rounded border-slate-300 text-[#16A6A3] focus:ring-[#16A6A3]"
                   />
                   <span className="leading-snug">
-                    I authorise payment today and recurring renewal charges every 28 days for subscription items at {autoSavings.badgeText} discounted research pricing plus delivery and applicable tax. I retain the statutory right to pause, skip intervals, adjust delivery dates, or cancel renewals at any time without penalty via the PEPTECH Researcher Portal or by contacting support@peptech.bio at least 3 business days prior to renewal.
+                    I authorise payment today and recurring renewal charges every 28 days for subscription items at {autoSavings.badgeText} discounted subscription pricing plus delivery and applicable tax. I retain the statutory right to pause, skip intervals, adjust delivery dates, or cancel renewals at any time without penalty via the PEPTECH Account Portal or by contacting support@peptech.bio at least 3 business days prior to renewal.
                   </span>
                 </label>
               )}
 
-              {/* RUO Conditions Checkbox */}
+              {/* Terms of Sale & Privacy Consent Checkbox */}
               <label className="flex gap-3 text-xs text-slate-700 cursor-pointer">
                 <input
-                  id="checkout-ruo-consent"
-                  name="ruo_accepted"
+                  id="checkout-terms-consent"
+                  name="terms_accepted"
                   type="checkbox"
-                  checked={ruo}
+                  checked={termsAccepted}
                   onChange={(e) => {
-                    setRuo(e.target.checked);
-                    if (e.target.checked && error.includes("Research Use Only")) {
+                    setTermsAccepted(e.target.checked);
+                    if (e.target.checked && error.includes("Terms of Sale")) {
                       setError("");
                     }
                   }}
@@ -1739,15 +1280,15 @@ function CheckoutContent() {
                     className="underline font-medium text-[#0B1F3A]"
                   >
                     Terms of Sale
-                  </Link>
-                  ,{" "}
+                  </Link>{" "}
+                  and{" "}
                   <Link
                     href="/privacy-policy"
                     className="underline font-medium text-[#0B1F3A]"
                   >
                     Privacy Policy
-                  </Link>{" "}
-                  and strictly In-Vitro Laboratory Research Use Only conditions.
+                  </Link>
+                  .
                 </span>
               </label>
 
@@ -1794,7 +1335,7 @@ function CheckoutContent() {
               )}
 
               <p className="text-center text-xs text-slate-500">
-                Payment details will automatically pre-populate with your verified researcher account.
+                Order confirmation and receipt details will be sent to your account email.
               </p>
             </form>
           )}
@@ -1858,14 +1399,6 @@ function CheckoutContent() {
                     className="underline hover:text-[#0B1F3A] rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
                   >
                     Shipping &amp; Returns
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research-disclaimer"
-                    className="underline hover:text-[#0B1F3A] rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A6A3]"
-                  >
-                    RUO Disclaimer
                   </Link>
                 </li>
               </ul>

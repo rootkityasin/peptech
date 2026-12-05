@@ -8,11 +8,11 @@ import { TrustedBySection } from "@/components/common/TrustedBySection"
 const faqs = [
   {
     q: "What is the difference between Complete Pen Sets, Refill Cartridges, and Freeze-Dried Vials?",
-    a: "The Complete Pen Set is designed for first-time researchers who require the reusable precision CNC-machined aluminum pen hardware, an initial prefilled cartridge, and an authenticated Device Passport. Refill Cartridges are prefilled replacement cartridges manufactured exclusively for that reusable pen body. Freeze-Dried Vials are traditional laboratory lyophilised glass vials for standard in-vitro analytical workflows."
+    a: "The Complete Pen Set is designed for first-time buyers and includes the reusable CNC-machined aluminum pen body, an initial prefilled cartridge, sterile needles, alcohol prep pads, and a serialized Device Passport. Refill Cartridges are prefilled replacement cartridges manufactured exclusively for that reusable pen body. Freeze-Dried Vials are classic vacuum-sealed lyophilised glass vials."
   },
   {
     q: "Are Complete Pen Sets available on recurring subscription?",
-    a: "No. Complete Pen Sets are strictly one-time purchases because the aluminum precision pen chassis is built for multi-year durability across thousands of laboratory cycles. When your cartridge is finished, you simply reorder Refill Cartridges, which ARE available on an automated 28-day Subscribe & Save schedule with a 10% discount."
+    a: "No. Complete Pen Sets are strictly one-time purchases because the aluminum precision pen chassis is built for multi-year durability across thousands of cycles. When your cartridge is finished, you simply reorder Refill Cartridges, which ARE available on an automated 28-day Subscribe & Save schedule with a 10% discount."
   },
   {
     q: "How does the 28-Day Subscribe & Save discount work?",
@@ -23,7 +23,7 @@ const faqs = [
     a: "All orders are dispatched via Royal Mail Tracked. UK orders ship via Royal Mail Tracked 24 (£4.95, or Free on orders over £100) with complete SMS and email milestone notifications. Worldwide and USA shipments are fulfilled via Royal Mail International Tracked (£15.00). Orders placed before 2:00 PM GMT ship the same business day."
   },
   {
-    q: "Is packaging discreet for laboratory privacy?",
+    q: "Is packaging discreet and unbranded on the outside?",
     a: "Yes. All shipments are packed in plain, unmarked protective cardboard outer boxes. There is zero peptide, biochemical, or PEPTECH branding on the exterior shipping carton. Brand packaging, Device Passports, and COAs remain strictly inside the box."
   },
   {
@@ -35,8 +35,8 @@ const faqs = [
     a: "Prefilled cartridges and lyophilised vials should be stored refrigerated at 2°C to 8°C upon arrival, protected from direct UV light. Lyophilised vials can also be frozen at -20°C for long-term multi-year stability."
   },
   {
-    q: "Are these compounds approved for human consumption or medical therapy?",
-    a: "STRICTLY NO. All PEPTECH® compounds, cartridges, and materials are sold exclusively for in-vitro scientific research, laboratory protocols, and educational investigation. Any human, veterinary, therapeutic, or bodybuilding administration is strictly prohibited under our terms of sale."
+    q: "What are the eligibility and usage terms for PEPTECH products?",
+    a: "All PEPTECH® products are available strictly to customers aged 18 and over and are not intended for human consumption or medicinal use, as detailed in our Terms of Sale."
   }
 ]
 
@@ -72,7 +72,7 @@ export default function HowItWorksPage() {
           </h1>
 
           <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px] max-w-2xl mx-auto">
-            Our reusable precision delivery system was created to bridge laboratory durability with repeatable scientific accuracy, eliminating disposable plastic waste while locking in pure research consistency.
+            Our reusable precision system was created to combine CNC hardware durability with batch-verified repeatability, eliminating single-use plastic waste while ensuring consistent purity.
           </p>
         </div>
       </section>
@@ -100,7 +100,7 @@ export default function HowItWorksPage() {
                   Step 1: Order Your Complete Pen Set
                 </h4>
                 <p className="text-xs sm:text-sm text-[#64748b] leading-relaxed">
-                  First-time researchers order a Complete Pen Set. You receive the CNC-machined aluminum pen chassis, your chosen prefilled cartridge, protective storage case, and serialized Device Passport.
+                  Start with a Complete Pen Set. You receive the CNC-machined aluminum pen body, your chosen prefilled cartridge, protective storage case, and serialized Device Passport.
                 </p>
               </div>
               <div className="pt-4 border-t border-[#e2e8f0]">
@@ -123,7 +123,7 @@ export default function HowItWorksPage() {
                   Step 2: Keep The Reusable Pen Body
                 </h4>
                 <p className="text-xs sm:text-sm text-[#64748b] leading-relaxed">
-                  Never discard your metal pen chassis. Built from aviation-grade aluminum alloy with micro-stepping precision, the pen is calibrated for over 10,000 laboratory cycles. Simply unscrew the spent cartridge.
+                  Never discard your metal pen chassis. Built from aviation-grade aluminum alloy with micro-stepping precision, the pen is calibrated for over 10,000 cycles. Simply unscrew the spent cartridge.
                 </p>
               </div>
               <div className="pt-4 border-t border-[#e2e8f0]">
@@ -205,7 +205,7 @@ export default function HowItWorksPage() {
               <div className="p-6 space-y-2 flex-1 flex flex-col justify-start">
                 <h5 className="font-bold text-base text-[#0b1f3a]">Anodized Alloy</h5>
                 <p className="text-xs text-[#475569] leading-relaxed">
-                  6061-T6 aviation aluminum with corrosion-resistant matte anodized finish built for durable laboratory bench use.
+                  6061-T6 aviation aluminum with corrosion-resistant matte anodized finish built for durable everyday handling.
                 </p>
               </div>
             </div>
@@ -323,9 +323,9 @@ export default function HowItWorksPage() {
 
           <div className="text-center pt-4">
             <p className="text-xs text-[#64748b]">
-              Still have questions? Reach out to our scientific liaison team at{" "}
+              Still have questions? Reach out to our support team at{" "}
               <Link href="/contact" className="text-[#16a6a3] font-bold underline">
-                PEPTECH Laboratory Support
+                PEPTECH Customer Support
               </Link>.
             </p>
           </div>

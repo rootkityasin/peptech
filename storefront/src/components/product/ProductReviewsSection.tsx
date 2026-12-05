@@ -21,8 +21,8 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   // --- COLUMN 1 GROUP ---
   {
     id: "rev-1",
-    name: "Dr. Alistair Vance",
-    handle: "@VanceBioLab",
+    name: "Alistair Vance",
+    handle: "@AlistairVance",
     avatar: "AV",
     avatarUrl: "/images/reviews/avatars/avatar-2.webp",
     avatarBg: "bg-[#0B1F3A]",
@@ -30,12 +30,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "2 days ago",
     verified: true,
     comment:
-      "Batch analysis was spot on. Reconstitution with bacteriostatic water yielded a completely clear solution with zero residue. The packaging QR code linked directly to the unedited HPLC report.",
+      "Batch documentation was spot on. Everything arrived sealed with zero defects and the packaging QR code linked directly to the unedited HPLC COA report.",
   },
   {
     id: "rev-2",
     name: "Hannah Bennett",
-    handle: "@CellularRigor",
+    handle: "@HannahBennett",
     avatar: "HB",
     avatarUrl: "/images/reviews/avatars/avatar-1.webp",
     avatarBg: "bg-[#16A6A3]",
@@ -43,12 +43,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "4 days ago",
     verified: true,
     comment:
-      "The reusable pen precision dosing mechanism is unmatched compared to standard lab syringes. Cartridge clicked in securely and delivery volume was exact across all 28 cycles.",
+      "The reusable pen machining and click mechanism feel remarkably solid compared to cheap plastic disposables. Cartridge locked in cleanly.",
   },
   {
     id: "rev-3",
     name: "Marcus Thorne",
-    handle: "@ThorneResearch",
+    handle: "@MarcusThorne",
     avatar: "MT",
     avatarUrl: "/images/reviews/avatars/avatar-4.webp",
     avatarBg: "bg-[#1E3A8A]",
@@ -56,14 +56,14 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "1 week ago",
     verified: true,
     comment:
-      "Cold-chain delivery arrived within 24 hours via Royal Mail Tracked. Thermal insulation kept contents chilled. Impeccable packaging rigor.",
+      "Cold-chain delivery arrived within 24 hours via Royal Mail Tracked. Thermal insulation kept contents chilled. Impeccable packaging quality.",
   },
 
   // --- COLUMN 2 GROUP ---
   {
     id: "rev-4",
-    name: "Dr. Elena Rostova",
-    handle: "@CambridgeBioChem",
+    name: "Elena Rostova",
+    handle: "@ElenaRostova",
     avatar: "ER",
     avatarUrl: "/images/reviews/avatars/avatar-3.webp",
     avatarBg: "bg-[#0D9488]",
@@ -72,12 +72,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     verified: true,
     photo: "/images/cleanroom/vials-poster.webp",
     comment:
-      "Mass spectrometry scan verified target molecular weight without secondary fragmentation. Clean analytical baseline with no residual trifluoroacetic acid. Will definitely be reordering cartridges.",
+      "Third-party HPLC & Mass Spectrometry COA matched the stamped batch number cleanly. Vacuum-sealed borosilicate cartridges are top quality.",
   },
   {
     id: "rev-5",
     name: "Julian Mercer",
-    handle: "@MercerAnalytical",
+    handle: "@JulianMercer",
     avatar: "JM",
     avatarUrl: "/images/reviews/avatars/avatar-6.webp",
     avatarBg: "bg-[#334155]",
@@ -85,12 +85,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "2 weeks ago",
     verified: true,
     comment:
-      "On the 28-day Subscribe & Save schedule. Renewal dispatched automatically 3 days prior to cycle end without lab supply interruptions.",
+      "On the 28-day Subscribe & Save schedule. Renewal dispatched automatically 3 days prior to cycle end without any delivery interruptions.",
   },
   {
     id: "rev-6",
     name: "Sarah Jenkins",
-    handle: "@MolecularCore",
+    handle: "@SarahJenkins",
     avatar: "SJ",
     avatarUrl: "/images/reviews/avatars/avatar-5.webp",
     avatarBg: "bg-[#0284C7]",
@@ -98,14 +98,14 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "2 weeks ago",
     verified: true,
     comment:
-      "Discreet outer box with zero external peptide branding. Inside, each unit was sealed with its batch passport and sterile needle accessories.",
+      "Discreet outer box with zero external branding. Inside, each unit was neatly sealed with its serialized Device Passport and accessories.",
   },
 
   // --- COLUMN 3 GROUP ---
   {
     id: "rev-7",
     name: "David K. Miller",
-    handle: "@InVitroSolutions",
+    handle: "@DavidKMiller",
     avatar: "DM",
     avatarUrl: "/images/reviews/avatars/avatar-8.webp",
     avatarBg: "bg-[#4338CA]",
@@ -113,12 +113,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "3 weeks ago",
     verified: true,
     comment:
-      "Lyophilized cake was compact, snow-white, and dissolved in under 15 seconds. High purity confirmed on our in-house spectrometer.",
+      "Lyophilised vial cake arrived compact and crisp under cold pack insulation. Batch traceability checked out in seconds on mobile.",
   },
   {
     id: "rev-8",
     name: "Claire Davenport",
-    handle: "@DavenportLab",
+    handle: "@ClaireDavenport",
     avatar: "CD",
     avatarUrl: "/images/reviews/avatars/avatar-7.webp",
     avatarBg: "bg-[#0F766E]",
@@ -127,12 +127,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     verified: true,
     photo: "/images/cleanroom/packaging-poster.webp",
     comment:
-      "Tested both the complete pen set and individual refill cartridges. Tolerances on the reusable pen chassis are aerospace grade. A massive step up for research consistency.",
+      "Ordered both the complete pen set and individual refill cartridges. Tolerances on the reusable metal pen body feel truly premium.",
   },
   {
     id: "rev-9",
-    name: "Prof. Arthur Sterling",
-    handle: "@SterlingBiotech",
+    name: "Arthur Sterling",
+    handle: "@ArthurSterling",
     avatar: "AS",
     avatarUrl: "/images/reviews/avatars/avatar-10.webp",
     avatarBg: "bg-[#0B1F3A]",
@@ -140,14 +140,14 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "1 month ago",
     verified: true,
     comment:
-      "HPLC purity verified at 99.4% on our laboratory spectrometer. Excellent compound stability through multiple freeze-thaw reconstitutions.",
+      "HPLC purity report verified at 99.4%. Solid borosilicate cartridge construction and dependable cold-chain packaging from dispatch to door.",
   },
 
   // --- COLUMN 4 GROUP ---
   {
     id: "rev-10",
     name: "Liam Carter",
-    handle: "@CarterPeptides",
+    handle: "@LiamCarter",
     avatar: "LC",
     avatarUrl: "/images/reviews/avatars/avatar-12.webp",
     avatarBg: "bg-[#16A6A3]",
@@ -155,12 +155,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "1 month ago",
     verified: true,
     comment:
-      "The cartridge system saves significant lab budget compared to buying single-use disposable pens each time. Simple click-in replacement workflow.",
+      "The refillable cartridge system saves significantly compared to replacing whole pens every order. Simple screw-in replacement design.",
   },
   {
     id: "rev-11",
     name: "Sophie Adams",
-    handle: "@BioGenesisUK",
+    handle: "@SophieAdams",
     avatar: "SA",
     avatarUrl: "/images/reviews/avatars/avatar-9.webp",
     avatarBg: "bg-[#1D4ED8]",
@@ -168,12 +168,12 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "6 weeks ago",
     verified: true,
     comment:
-      "Prompt dispatch and comprehensive documentation. Packaging QR code scanned cleanly on mobile and brought up the lot Certificate of Analysis immediately.",
+      "Prompt dispatch and clear documentation. Packaging QR code scanned cleanly on my phone and pulled up the batch report immediately.",
   },
   {
     id: "rev-12",
-    name: "Dr. Rajiv Patel",
-    handle: "@ImperialSpectra",
+    name: "Rajiv Patel",
+    handle: "@RajivPatel",
     avatar: "RP",
     avatarUrl: "/images/reviews/avatars/avatar-11.webp",
     avatarBg: "bg-[#047857]",
@@ -182,7 +182,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     verified: true,
     photo: "/images/about/pillar-purity.jpg",
     comment:
-      "Vacuum seal integrity on the borosilicate glass cartridges is flawless. Zero leakage under mechanical vibration testing across our protocols.",
+      "Vacuum seal integrity on the borosilicate glass cartridges is flawless. Zero leakage and cold packs stayed cool throughout shipping.",
   },
 ]
 
@@ -289,10 +289,10 @@ export function ProductReviewsSection({
         {/* ------------------------------------------------------------- */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <h2 className="text-[26px] sm:text-[34px] font-bold text-[#0B1F3A] leading-tight tracking-tight">
-            What Researchers Are Saying
+            What Our Customers Are Saying
           </h2>
           <p className="text-[13.5px] sm:text-[14.5px] text-[#64748B] mt-2 leading-relaxed">
-            Verified laboratory feedback from biochemistry institutes, analytical researchers, and commercial laboratories.
+            Feedback from verified PEPTECH® orders across precision pen sets, refill cartridges, and freeze-dried vials.
           </p>
 
           {/* Action Row: Rating Badge & Write Review CTA */}
@@ -393,7 +393,7 @@ export function ProductReviewsSection({
                             <svg
                               className="w-4 h-4 text-[#16A6A3] shrink-0 fill-current"
                               viewBox="0 0 20 20"
-                              aria-label="Verified Researcher"
+                              aria-label="Verified Customer"
                             >
                               <path
                                 fillRule="evenodd"
@@ -420,13 +420,13 @@ export function ProductReviewsSection({
                     {rev.comment}
                   </p>
 
-                  {/* Attached Laboratory Photo Evidence (creates dynamic ups and downs) */}
+                  {/* Attached Customer Photo */}
                   {rev.photo && (
                     <div className="mt-3 aspect-video w-full rounded-xl overflow-hidden bg-slate-100 border border-[#E2E8F0]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={rev.photo}
-                        alt="Analytical laboratory verification"
+                        alt="Verified customer order photo"
                         className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
                         loading="lazy"
                       />
@@ -562,7 +562,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
     onSubmit({
       name: name.trim(),
       rating,
-      comment: comment.trim() || "Verified high-quality research compound.",
+      comment: comment.trim() || "Verified high-quality PEPTECH product.",
       photo,
     })
 
@@ -705,7 +705,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
                 About you
               </h3>
               <p className="text-[13px] text-slate-500 mb-5 text-center">
-                Your feedback helps other researchers choose the right compounds.
+                Your feedback helps other customers choose the right PEPTECH® system.
               </p>
 
               <div className="w-full space-y-3.5">
@@ -718,7 +718,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Dr. Alex Morgan"
+                    placeholder="e.g. Alex Morgan"
                     className="w-full p-3 text-[13.5px] bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]"
                   />
                 </div>

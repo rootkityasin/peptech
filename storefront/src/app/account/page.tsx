@@ -9,6 +9,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { VisaBadge, MastercardBadge, AmexBadge, JcbBadge } from "@/components/ui/PaymentBadges"
 import { useCustomer } from "@/context/CustomerContext"
+import { CustomerAuthPanel } from "@/components/auth/CustomerAuthPanel"
 import { getCustomerOrders } from "@/lib/customer-api"
 import { formatFullReceiptDateTime, getItemDisplayDetails } from "@/components/receipt/UnifiedReceipt"
 import { fetchCountryOptions, formatCountryCode, type CountryOption } from "@/lib/regions"
@@ -75,7 +76,7 @@ function formatMedusaOrder(mo: any, customer?: any) {
     return {
       id: it.id,
       title: it.title,
-      subtitle: it.variant_title || it.subtitle || it.product_description || "Laboratory RUO Grade",
+      subtitle: it.variant_title || it.subtitle || it.product_description || "Batch Verified · ≥99% Purity",
       price: itPrice,
       quantity: it.quantity || 1,
       image: resolveProductImage(it),
@@ -217,8 +218,6 @@ function AccountContent() {
     token,
     isAuthenticated,
     isLoading,
-    login,
-    register,
     logout,
     updateProfile,
     addAddress,
@@ -306,34 +305,8 @@ function AccountContent() {
     }
   }, [])
 
-  // Auth Portal Input Refs & State
-  const [authMode, setAuthMode] = useState<"signin" | "register">("signin")
-  const loginEmailRef = useRef<HTMLInputElement | null>(null)
-  const loginPasswordRef = useRef<HTMLInputElement | null>(null)
-  const [showLoginPassword, setShowLoginPassword] = useState(false)
-  const [authError, setAuthError] = useState<string | null>(null)
-  const [authSuccessMessage, setAuthSuccessMessage] = useState<string | null>(null)
-  const [authSubmitting, setAuthSubmitting] = useState(false)
-  const [failedAttempts, setFailedAttempts] = useState(0)
-  const [lockedUntil, setLockedUntil] = useState<number | null>(null)
-  const [lockCountdown, setLockCountdown] = useState(0)
-
-  // Registration Form Input Refs & State
-  const regTitleRef = useRef<HTMLSelectElement | null>(null)
-  const regFirstNameRef = useRef<HTMLInputElement | null>(null)
-  const regLastNameRef = useRef<HTMLInputElement | null>(null)
-  const regEmailRef = useRef<HTMLInputElement | null>(null)
-  const regCompanyRef = useRef<HTMLInputElement | null>(null)
-  const regPhoneRef = useRef<HTMLInputElement | null>(null)
-  const regPasswordRef = useRef<HTMLInputElement | null>(null)
-  const regConfirmPasswordRef = useRef<HTMLInputElement | null>(null)
-  const regAgreeComplianceRef = useRef<HTMLInputElement | null>(null)
-  const [showRegPassword, setShowRegPassword] = useState(false)
-  const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false)
-
   // Profile Edit Modal Input Refs & State
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
-  const editTitleRef = useRef<HTMLSelectElement | null>(null)
   const editFirstNameRef = useRef<HTMLInputElement | null>(null)
   const editLastNameRef = useRef<HTMLInputElement | null>(null)
   const editCompanyRef = useRef<HTMLInputElement | null>(null)
@@ -370,22 +343,6 @@ function AccountContent() {
       isMountedRef.current = false
     }
   }, [])
-
-  // Rate Limiting Security Cooldown
-  useEffect(() => {
-    if (!lockedUntil) return
-    const interval = setInterval(() => {
-      const diff = Math.ceil((lockedUntil - Date.now()) / 1000)
-      if (diff <= 0) {
-        setLockedUntil(null)
-        setLockCountdown(0)
-        setFailedAttempts(0)
-      } else {
-        setLockCountdown(diff)
-      }
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [lockedUntil])
 
   // Initials helper
   const getInitials = (first?: string | null, last?: string | null) => {
@@ -507,7 +464,7 @@ function AccountContent() {
           seen.add(key)
           extracted.push({
             id: addr.id || `profile_addr_${extracted.length + 1}`,
-            address_name: addr.address_name || addr.company || `Laboratory Destination ${extracted.length + 1}`,
+            address_name: addr.address_name || addr.company || `Saved Address ${extracted.length + 1}`,
             first_name: addr.first_name || customer?.first_name || "",
             last_name: addr.last_name || customer?.last_name || "",
             company: addr.company || customer?.company_name || "",
@@ -535,7 +492,7 @@ function AccountContent() {
           seen.add(key)
           extracted.push({
             id: addr.id || `order_addr_${extracted.length + 1}`,
-            address_name: addr.company || (orders.length === 1 ? "Primary Laboratory Destination" : `Laboratory Destination ${extracted.length + 1}`),
+            address_name: addr.company || (orders.length === 1 ? "Primary Address" : `Saved Address ${extracted.length + 1}`),
             first_name: addr.first_name || customer?.first_name || "",
             last_name: addr.last_name || customer?.last_name || "",
             company: addr.company || customer?.company_name || "",
@@ -563,7 +520,7 @@ function AccountContent() {
           seen.add(key)
           extracted.push({
             id: addr.id || `sub_addr_${extracted.length + 1}`,
-            address_name: s.recipient_facility || addr.company || "Laboratory Subscription Destination",
+            address_name: s.recipient_facility || addr.company || "Subscription Address",
             first_name: addr.first_name || s.recipient_name?.split(" ")[0] || customer?.first_name || "",
             last_name: addr.last_name || s.recipient_name?.split(" ").slice(1).join(" ") || customer?.last_name || "",
             company: addr.company || s.recipient_facility || customer?.company_name || "",
@@ -699,17 +656,15 @@ function AccountContent() {
       const lastName = editLastNameRef.current?.value?.trim() || customer?.last_name || ""
       const company = editCompanyRef.current?.value?.trim() || customer?.company_name || ""
       const phone = editPhoneRef.current?.value?.trim() || customer?.phone || ""
-      const title = editTitleRef.current?.value || customer?.metadata?.title || "Dr."
+      const nextMetadata: Record<string, unknown> = { ...(customer?.metadata || {}) }
+      delete nextMetadata.title
 
       await updateProfile({
         first_name: firstName,
         last_name: lastName,
         company_name: company,
         phone: phone,
-        metadata: {
-          ...(customer?.metadata || {}),
-          title,
-        },
+        metadata: nextMetadata,
       })
       setEditSuccess(true)
       setTimeout(() => {
@@ -728,7 +683,7 @@ function AccountContent() {
     const line1 = addrLine1Ref.current?.value?.trim() || ""
     const city = addrCityRef.current?.value?.trim() || ""
     const postcode = addrPostcodeRef.current?.value?.trim() || ""
-    const name = addrNameRef.current?.value?.trim() || "Laboratory Facility"
+    const name = addrNameRef.current?.value?.trim() || "Delivery Address"
     const firstName = addrFirstNameRef.current?.value?.trim() || customer?.first_name || ""
     const lastName = addrLastNameRef.current?.value?.trim() || customer?.last_name || ""
     const company = addrCompanyRef.current?.value?.trim() || customer?.company_name || ""
@@ -794,7 +749,7 @@ function AccountContent() {
       URL.revokeObjectURL(url)
 
       showAlert(
-        "Your 2026 Annual Research Statement (CSV) has been compiled and downloaded with itemized order totals, tax and duty details, and logistics references for your laboratory records.",
+        "Your 2026 Annual Account Statement (CSV) has been compiled and downloaded with itemized order totals, tax and duty details, and logistics references for your records.",
         "2026 Annual Statement",
         "statement",
         "Done"
@@ -809,144 +764,13 @@ function AccountContent() {
     }
   }
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setAuthError(null)
-    setAuthSuccessMessage(null)
-
-    if (lockedUntil && Date.now() < lockedUntil) {
-      setAuthError(`Security pause active. Please wait ${lockCountdown}s before attempting to sign in again.`)
-      return
-    }
-
-    const cleanEmail = loginEmailRef.current?.value?.trim().toLowerCase() || ""
-    const loginPassword = loginPasswordRef.current?.value || ""
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
-      setAuthError("Please enter a valid institutional email address.")
-      return
-    }
-
-    if (!loginPassword || loginPassword.length < 8) {
-      setAuthError("Password must be at least 8 characters.")
-      return
-    }
-
-    setAuthSubmitting(true)
-    try {
-      await login(cleanEmail, loginPassword)
-      setFailedAttempts(0)
-      setLockedUntil(null)
-      const redirectParam = searchParams.get("redirect")
-      if (isSafeRelativePath(redirectParam)) {
-        router.push(redirectParam!)
-        return
-      }
-    } catch (err: any) {
-      const nextFailed = failedAttempts + 1
-      setFailedAttempts(nextFailed)
-      if (nextFailed >= 5) {
-        const lockTime = Date.now() + 60000
-        setLockedUntil(lockTime)
-        setLockCountdown(60)
-        setAuthError("Security threshold reached (5 consecutive failed attempts). Account access paused for 60 seconds.")
-      } else {
-        const remaining = 5 - nextFailed
-        setAuthError(`${err.message || "Invalid credentials."} (${remaining} attempt${remaining === 1 ? "" : "s"} remaining)`)
-      }
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setAuthError(null)
-    setAuthSuccessMessage(null)
-
-    const cleanEmail = regEmailRef.current?.value?.trim().toLowerCase() || ""
-    const regFirstName = regFirstNameRef.current?.value?.trim() || ""
-    const regLastName = regLastNameRef.current?.value?.trim() || ""
-    const regCompany = regCompanyRef.current?.value?.trim() || ""
-    const regPhone = regPhoneRef.current?.value?.trim() || ""
-    const regTitle = regTitleRef.current?.value || "Dr."
-    const regPassword = regPasswordRef.current?.value || ""
-    const regConfirmPassword = regConfirmPasswordRef.current?.value || ""
-    const regAgreeCompliance = regAgreeComplianceRef.current?.checked || false
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
-      setAuthError("Please enter a valid institutional email address.")
-      return
-    }
-
-    if (!regFirstName || !regLastName) {
-      setAuthError("Researcher first name and last name are required.")
-      return
-    }
-
-    if (!regCompany) {
-      setAuthError("Institution or facility name is required for laboratory compliance.")
-      return
-    }
-
-    if (regPassword.length < 8) {
-      setAuthError("Password must be at least 8 characters long.")
-      return
-    }
-
-    if (!/(?=.*[a-zA-Z])(?=.*[0-9])/.test(regPassword)) {
-      setAuthError("Password must contain at least one letter and one number for laboratory security.")
-      return
-    }
-
-    if (regPassword !== regConfirmPassword) {
-      setAuthError("Passwords do not match. Please verify both password entries.")
-      return
-    }
-
-    if (!regAgreeCompliance) {
-      setAuthError("You must certify that you are 18+ and that all orders are strictly for Laboratory Research Use Only.")
-      return
-    }
-
-    setAuthSubmitting(true)
-    try {
-      setAuthSuccessMessage("Registering research facility account...")
-      await register({
-        email: cleanEmail,
-        password: regPassword,
-        first_name: regFirstName,
-        last_name: regLastName,
-        company_name: regCompany,
-        phone: regPhone || undefined,
-        metadata: {
-          title: regTitle,
-          role: "Research account",
-          compliance_ack: regAgreeCompliance,
-        },
-      })
-      setAuthSuccessMessage("Account created! Loading research dashboard...")
-      const redirectParam = searchParams.get("redirect")
-      if (isSafeRelativePath(redirectParam)) {
-        router.push(redirectParam!)
-        return
-      }
-    } catch (err: any) {
-      setAuthSuccessMessage(null)
-      setAuthError(err.message || "Failed to create account.")
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
-
   // Loading State
   if (isLoading) {
     return (
       <div className="bg-[#f8fafc] flex flex-col items-center justify-center w-full min-h-[calc(100vh-118px)] min-h-[calc(100dvh-118px)] p-8">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-[#16a6a3] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-semibold text-[#0b1f3a]">Connecting to PEPTECH® Research Server...</p>
+          <p className="text-sm font-semibold text-[#0b1f3a]">Loading your account...</p>
         </div>
       </div>
     )
@@ -956,338 +780,16 @@ function AccountContent() {
   if (!isAuthenticated || !customer) {
     return (
       <div className="bg-[#f8fafc] flex flex-col items-center justify-center w-full min-h-[calc(100vh-118px)] min-h-[calc(100dvh-118px)] px-4 py-12">
-        <div className="max-w-[480px] w-full bg-white rounded-[20px] p-6 sm:p-9 border border-[#e2e8f0] shadow-sm flex flex-col gap-6">
-          {/* Top Header */}
-          <div className="text-center">
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0b1f3a] tracking-tight uppercase">
-              Login
-            </h1>
-          </div>
-
-
-
-          {/* Auth Tabs */}
-          <div className="grid grid-cols-2 bg-[#f1f5f9] p-1 rounded-[10px]">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode("signin")
-                setAuthError(null)
-              }}
-              className={`py-2 text-[13px] font-semibold rounded-[8px] transition-all cursor-pointer ${
-                authMode === "signin"
-                  ? "bg-white text-[#0b1f3a] shadow-xs"
-                  : "text-[#64748b] hover:text-[#0b1f3a]"
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode("register")
-                setAuthError(null)
-              }}
-              className={`py-2 text-[13px] font-semibold rounded-[8px] transition-all cursor-pointer ${
-                authMode === "register"
-                  ? "bg-white text-[#0b1f3a] shadow-xs"
-                  : "text-[#64748b] hover:text-[#0b1f3a]"
-              }`}
-            >
-              Register Facility
-            </button>
-          </div>
-
-          {/* Success Notification */}
-          {authSuccessMessage && (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-[10px] p-3.5 text-[12.5px] text-emerald-800 flex items-start gap-2.5">
-              <svg className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>{authSuccessMessage}</span>
-            </div>
-          )}
-
-          {/* Error Message */}
-          {authError && (
-            <div className="bg-rose-50 border border-rose-200 rounded-[10px] p-3.5 text-[12.5px] text-rose-700 flex items-start gap-2.5">
-              <svg className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <div className="flex-1">
-                <span>{authError}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Sign In Form */}
-          {authMode === "signin" ? (
-            <form onSubmit={handleLogin} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[12.5px] font-semibold text-[#0b1f3a]">
-                  Institutional Email
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    ref={loginEmailRef}
-                    type="email"
-                    required
-                    autoComplete="email"
-                    defaultValue=""
-                    placeholder="researcher@biotech-institute.ac.uk"
-                    disabled={authSubmitting || (!!lockedUntil && Date.now() < lockedUntil)}
-                    className="w-full border border-[#cbd5e1] rounded-[8px] px-3.5 py-2.5 text-sm text-[#0b1f3a] focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3] outline-hidden placeholder:text-slate-400 disabled:bg-slate-50 disabled:text-slate-400"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[12.5px] font-semibold text-[#0b1f3a]">
-                    Password
-                  </label>
-                  <span className="text-[11.5px] text-[#64748b]">Min. 8 characters</span>
-                </div>
-                <div className="relative flex items-center">
-                  <input
-                    ref={loginPasswordRef}
-                    type={showLoginPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    defaultValue=""
-                    placeholder="••••••••••••"
-                    disabled={authSubmitting || (!!lockedUntil && Date.now() < lockedUntil)}
-                    className="w-full border border-[#cbd5e1] rounded-[8px] pl-3.5 pr-10 py-2.5 text-sm text-[#0b1f3a] focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3] outline-hidden placeholder:text-slate-400 disabled:bg-slate-50 disabled:text-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPassword(!showLoginPassword)}
-                    className="absolute right-3 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    tabIndex={-1}
-                    aria-label={showLoginPassword ? "Hide password" : "Show password"}
-                  >
-                    {showLoginPassword ? (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                      </svg>
-                    ) : (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Rate limit banner if locked */}
-              {lockedUntil && Date.now() < lockedUntil && (
-                <div className="bg-amber-50 border border-amber-200 rounded-[8px] p-2.5 text-[12px] text-amber-800 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                  <span>Security cooldown: Access paused for {lockCountdown}s</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={authSubmitting || (!!lockedUntil && Date.now() < lockedUntil)}
-                className="btn-press mt-2 w-full bg-[#0b1f3a] hover:bg-[#162a45] disabled:opacity-50 text-white text-[13.5px] font-semibold py-2.5 rounded-[8px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-              >
-                {authSubmitting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Signing In...</span>
-                  </>
-                ) : (
-                  <span>Sign In</span>
-                )}
-              </button>
-            </form>
-          ) : (
-            /* Register Form */
-            <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[12px] font-semibold text-[#0b1f3a]">Title</label>
-                  <CustomSelect
-                    ref={regTitleRef}
-                    defaultValue="Dr."
-                    variant="compact"
-                    options={["Dr.", "Prof.", "Mr.", "Ms.", "Ph.D."]}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[12px] font-semibold text-[#0b1f3a]">First Name *</label>
-                  <input
-                    ref={regFirstNameRef}
-                    type="text"
-                    required
-                    placeholder="Alexander"
-                    className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[12px] font-semibold text-[#0b1f3a]">Last Name *</label>
-                  <input
-                    ref={regLastNameRef}
-                    type="text"
-                    required
-                    placeholder="Wright"
-                    className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Institution / Facility Name *
-                </label>
-                <input
-                  ref={regCompanyRef}
-                  type="text"
-                  required
-                  placeholder="e.g. Cambridge Biomedical Research Centre"
-                  className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Institutional Email *
-                </label>
-                <input
-                  ref={regEmailRef}
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="alexander.wright@cambridge-biotech.ac.uk"
-                  className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                />
-                <span className="text-[11px] text-[#64748b]">
-                  Orders, cold-chain dispatches, and COAs will be delivered here.
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Direct Phone / Lab Extension <span className="text-slate-400 font-normal">(optional)</span>
-                </label>
-                <input
-                  ref={regPhoneRef}
-                  type="tel"
-                  placeholder="+44 1223 928 401"
-                  className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                />
-              </div>
-
-              {/* Password */}
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[12px] font-semibold text-[#0b1f3a]">Create Password *</label>
-                  <span className="text-[11px] text-[#64748b]">Min. 8 chars (letters &amp; numbers)</span>
-                </div>
-                <div className="relative flex items-center">
-                  <input
-                    ref={regPasswordRef}
-                    type={showRegPassword ? "text" : "password"}
-                    required
-                    autoComplete="new-password"
-                    placeholder="••••••••••••"
-                    className="w-full border border-[#cbd5e1] rounded-[8px] pl-3 pr-10 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegPassword(!showRegPassword)}
-                    className="absolute right-3 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    tabIndex={-1}
-                    aria-label={showRegPassword ? "Hide password" : "Show password"}
-                  >
-                    {showRegPassword ? (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                      </svg>
-                    ) : (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Confirm Password */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[12px] font-semibold text-[#0b1f3a]">Confirm Password *</label>
-                <div className="relative flex items-center">
-                  <input
-                    ref={regConfirmPasswordRef}
-                    type={showRegConfirmPassword ? "text" : "password"}
-                    required
-                    autoComplete="new-password"
-                    placeholder="Re-enter password"
-                    className="w-full border border-[#cbd5e1] rounded-[8px] pl-3 pr-10 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
-                    className="absolute right-3 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    tabIndex={-1}
-                    aria-label={showRegConfirmPassword ? "Hide password" : "Show password"}
-                  >
-                    {showRegConfirmPassword ? (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                      </svg>
-                    ) : (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Research Use Only & 18+ Mandatory Certification */}
-              <label className="flex items-start gap-2.5 pt-1 text-[12px] text-[#475569] cursor-pointer">
-                <input
-                  ref={regAgreeComplianceRef}
-                  type="checkbox"
-                  required
-                  defaultChecked={false}
-                  className="mt-0.5 rounded border-[#cbd5e1] text-[#16a6a3] focus:ring-[#16a6a3] cursor-pointer"
-                />
-                <span className="leading-snug">
-                  I certify that I am at least 18 years old and represent an accredited laboratory or scientific facility. All purchases are strictly for{" "}
-                  <strong className="text-[#0b1f3a]">In-Vitro Laboratory Research Use Only (RUO)</strong>.
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={authSubmitting}
-                className="btn-press mt-2 w-full bg-[#0b1f3a] hover:bg-[#162a45] disabled:opacity-50 text-white text-[13.5px] font-semibold py-2.5 rounded-[8px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-              >
-                {authSubmitting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Registering account...</span>
-                  </>
-                ) : (
-                  <span>Create Verified Research Account</span>
-                )}
-              </button>
-            </form>
-          )}
-
-          {/* Research Compliance Badge */}
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-[#64748b]">
-            <svg className="w-3.5 h-3.5 text-[#16a6a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            <span>256-Bit Encrypted · Research Use Only · GDPR Compliant</span>
-          </div>
+        <div className="max-w-[480px] w-full bg-white rounded-[20px] p-6 sm:p-9 border border-[#e2e8f0] shadow-sm">
+          <CustomerAuthPanel
+            variant="account"
+            onSuccess={() => {
+              const redirectParam = searchParams.get("redirect")
+              if (isSafeRelativePath(redirectParam)) {
+                router.push(redirectParam!)
+              }
+            }}
+          />
         </div>
       </div>
     )
@@ -1338,8 +840,7 @@ function AccountContent() {
               <div className="flex flex-col gap-[4px] items-start min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="font-extrabold text-[#0b1f3a] text-[18px] sm:text-[24px] tracking-tight truncate max-w-full">
-                    {customer.metadata?.title ? `${customer.metadata.title} ` : ""}
-                    {customer.first_name} {customer.last_name}
+                    {[customer.first_name, customer.last_name].filter(Boolean).join(" ") || customer.email}
                   </h1>
                   <button
                     type="button"
@@ -1350,7 +851,7 @@ function AccountContent() {
                   </button>
                 </div>
                 <p className="font-normal text-[#64748b] text-[12px] sm:text-[13px] break-words">
-                  {customer.metadata?.role || "Verified Analytical Researcher"} · Member since {customer.created_at ? new Date(customer.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : (customer.metadata?.member_since || new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric" }))} · Customer ID: {customer.metadata?.customer_id_code || (customer.id ? `#PEP-CUST-${customer.id.replace(/[^0-9]/g, "").slice(-4) || customer.id.slice(-4).toUpperCase()}` : "")}
+                  Member since {customer.created_at ? new Date(customer.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : (customer.metadata?.member_since || new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric" }))} · Customer ID: {customer.metadata?.customer_id_code || (customer.id ? `#PEP-CUST-${customer.id.replace(/[^0-9]/g, "").slice(-4) || customer.id.slice(-4).toUpperCase()}` : "")}
                   {customer.company_name ? ` · ${customer.company_name}` : ""}
                 </p>
               </div>
@@ -1684,7 +1185,7 @@ function AccountContent() {
                   <div className="max-w-[440px]">
                     <p className="font-bold text-[#0b1f3a] text-[18px]">No Orders Placed Yet</p>
                     <p className="font-normal text-[#64748b] text-[13px] mt-1.5 leading-relaxed">
-                      You haven&apos;t placed any research peptide orders yet. Once you complete checkout, your order progress, cold-chain tracking, and dispatch details will appear here.
+                      You haven&apos;t placed any orders yet. Once you complete checkout, your order progress, cold-chain tracking, and dispatch details will appear here.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3 items-center justify-center pt-1">
@@ -1819,7 +1320,7 @@ function AccountContent() {
                             {item.title}
                           </span>
                           <span className="bg-[#e6fffa] text-[#16a6a3] text-[11px] font-bold px-[6px] py-[2px] rounded-[4px]">
-                            {item.purity || "Verified RUO"}
+                            {item.purity || "Batch Verified"}
                           </span>
                         </div>
                         <Link
@@ -1833,7 +1334,7 @@ function AccountContent() {
                   </div>
                 ) : (
                   <div className="bg-[#f8fafc] rounded-[10px] p-5 text-center flex flex-col items-center justify-center gap-2">
-                    <p className="text-[13px] text-[#0b1f3a] font-medium">Batch lab reports will automatically link here upon order completion.</p>
+                    <p className="text-[13px] text-[#0b1f3a] font-medium">Batch COA reports will automatically link here upon order completion.</p>
                     <p className="text-[12px] text-[#64748b]">You can also look up any batch or lot number in our central repository.</p>
                     <Link
                       href="/lab-reports"
@@ -1870,7 +1371,6 @@ function AccountContent() {
                 ) : (
                   <div className="text-[#0f172a] text-xs sm:text-[13px] leading-relaxed font-normal min-w-0 break-words">
                     <p className="font-semibold text-[#0b1f3a]">
-                      {customer.metadata?.title ? `${customer.metadata.title} ` : ""}
                       {customer.first_name} {customer.last_name}
                     </p>
                     {customer.company_name && <p>{customer.company_name}</p>}
@@ -2014,13 +1514,13 @@ function AccountContent() {
                   </div>
                   <p className="font-bold text-[#0b1f3a] text-base sm:text-[17px]">No Order History Found</p>
                   <p className="text-xs sm:text-sm text-[#64748b] max-w-[420px]">
-                    You haven&apos;t placed any research peptide orders yet. Once placed, your cold-chain tracking status and line items will be displayed here in real time.
+                    You haven&apos;t placed any orders yet. Once placed, your cold-chain tracking status and line items will be displayed here in real time.
                   </p>
                   <Link
                     href="/pen-sets"
                     className="mt-2 bg-[#0b1f3a] hover:bg-[#162a45] text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-2xs"
                   >
-                    Explore Research Catalog
+                    Browse Catalog
                   </Link>
                 </div>
               ) : (
@@ -2338,7 +1838,6 @@ function AccountContent() {
                 ) : (
                   <div className="text-[#0f172a] text-xs sm:text-[13px] leading-relaxed font-normal min-w-0 break-words">
                     <p className="font-semibold text-[#0b1f3a]">
-                      {customer.metadata?.title ? `${customer.metadata.title} ` : ""}
                       {customer.first_name} {customer.last_name}
                     </p>
                     {customer.company_name && <p>{customer.company_name}</p>}
@@ -2374,10 +1873,10 @@ function AccountContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="font-bold text-[#0b1f3a] text-base sm:text-lg">
-                  Saved Laboratory Addresses
+                  Saved Addresses
                 </h2>
                 <p className="font-normal text-[#64748b] text-xs sm:text-[13px] mt-0.5">
-                  Manage cold-chain delivery destinations for automated refills and laboratory orders.
+                  Manage delivery addresses for one-time orders and 28-day refills.
                 </p>
               </div>
               <button
@@ -2398,7 +1897,7 @@ function AccountContent() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold text-[#0b1f3a] text-sm sm:text-[15px] truncate">
-                        {addr.address_name || addr.company || `Laboratory Facility ${index + 1}`}
+                        {addr.address_name || addr.company || `Delivery Address ${index + 1}`}
                       </p>
                       {addr.is_default_shipping && (
                         <span className="bg-[#e6fffa] text-[#16a6a3] font-bold text-[10.5px] px-2 py-0.5 rounded-full shrink-0">
@@ -2437,7 +1936,7 @@ function AccountContent() {
                         type="button"
                         onClick={async () => {
                           const confirmed = await showConfirm(
-                            "Are you sure you want to remove this delivery address from your laboratory profile?",
+                            "Are you sure you want to remove this delivery address from your account?",
                             "Remove Address",
                             { confirmText: "Remove", cancelText: "Keep", danger: true }
                           )
@@ -2457,7 +1956,7 @@ function AccountContent() {
               <div className="bg-white rounded-2xl p-8 sm:p-12 border border-slate-100 text-center flex flex-col items-center justify-center gap-3">
                 <p className="font-bold text-[#0b1f3a] text-sm sm:text-base">No Saved Delivery Addresses</p>
                 <p className="text-xs sm:text-sm text-[#64748b] max-w-[420px]">
-                  Add a verified delivery location for your laboratory cold-chain parcel dispatches and automated refills.
+                  Add a delivery address for faster checkout and automated refills.
                 </p>
                 <button
                   type="button"
@@ -2496,10 +1995,10 @@ function AccountContent() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-[17px] font-bold text-[#0b1f3a]">
-                  Edit Research Profile
+                  Edit Profile
                 </h3>
                 <p className="text-[12px] text-[#64748b] mt-0.5">
-                  Update your researcher title, name, and affiliated institution.
+                  Update your name, company, and contact phone number.
                 </p>
               </div>
               <button
@@ -2558,16 +2057,7 @@ function AccountContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[12px] font-semibold text-[#0b1f3a]">Title</label>
-                  <CustomSelect
-                    ref={editTitleRef}
-                    defaultValue={customer?.metadata?.title || "Dr."}
-                    variant="compact"
-                    options={["Dr.", "Prof.", "Mr.", "Ms.", "Ph.D."]}
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-[12px] font-semibold text-[#0b1f3a]">First Name</label>
                   <input
@@ -2592,20 +2082,20 @@ function AccountContent() {
 
               <div className="flex flex-col gap-1">
                 <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Affiliated Institution / Facility
+                  Company / Organization (optional)
                 </label>
                 <input
                   ref={editCompanyRef}
                   type="text"
                   defaultValue={customer?.company_name || ""}
-                  placeholder="e.g. Cambridge Biomedical Research Hub"
+                  placeholder="Optional"
                   className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
                 <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Laboratory Contact Phone
+                  Phone Number
                 </label>
                 <input
                   ref={editPhoneRef}
@@ -2646,10 +2136,10 @@ function AccountContent() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-[17px] font-bold text-[#0b1f3a]">
-                  Add Laboratory Delivery Address
+                  Add Delivery Address
                 </h3>
                 <p className="text-[12px] text-[#64748b] mt-0.5">
-                  Designate a verified destination for cold-chain parcels and refills.
+                  Save a delivery address for orders and automated refills.
                 </p>
               </div>
               <button
@@ -2664,12 +2154,12 @@ function AccountContent() {
             <form onSubmit={handleAddAddress} className="flex flex-col gap-3.5">
               <div className="flex flex-col gap-1">
                 <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Address Label / Facility Name
+                  Address Label (e.g. Home, Work)
                 </label>
                 <input
                   ref={addrNameRef}
                   type="text"
-                  placeholder="e.g. Cambridge Science Park Lab"
+                  placeholder="Optional label"
                   className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
                 />
               </div>
@@ -2699,13 +2189,13 @@ function AccountContent() {
 
               <div className="flex flex-col gap-1">
                 <label className="text-[12px] font-semibold text-[#0b1f3a]">
-                  Department / Company
+                  Company (optional)
                 </label>
                 <input
                   ref={addrCompanyRef}
                   type="text"
                   defaultValue={customer?.company_name || ""}
-                  placeholder="e.g. Molecular Biology Facility"
+                  placeholder="Optional company name"
                   className="border border-[#cbd5e1] rounded-[8px] px-3 py-2 text-sm text-[#0b1f3a] focus:border-[#16a6a3] outline-hidden"
                 />
               </div>

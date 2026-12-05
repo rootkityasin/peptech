@@ -80,7 +80,7 @@ export class StripeGatewayAdapter implements PaymentGatewayAdapter {
         phone: customerPhone,
         address: quote.address.address_1 ? address : undefined,
         shipping: quote.address.address_1
-          ? { name: customerName || "Research Laboratory", address, phone: customerPhone }
+          ? { name: customerName || quote.email || "PEPTECH Customer", address, phone: customerPhone }
           : undefined,
         metadata: { peptech_customer_id: customer.id, peptech_profile: context.profile },
         ...(defaultPm ? { invoice_settings: { default_payment_method: String(defaultPm) } } : {}),
@@ -93,7 +93,7 @@ export class StripeGatewayAdapter implements PaymentGatewayAdapter {
           phone: customerPhone,
           address: quote.address.address_1 ? address : undefined,
           shipping: quote.address.address_1
-            ? { name: customerName || "Research Laboratory", address, phone: customerPhone }
+            ? { name: customerName || quote.email || "PEPTECH Customer", address, phone: customerPhone }
             : undefined,
           metadata: { peptech_customer_id: customer.id, peptech_profile: context.profile },
         },

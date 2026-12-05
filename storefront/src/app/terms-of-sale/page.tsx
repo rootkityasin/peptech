@@ -10,7 +10,6 @@ function LegalSidebar() {
     { href: "/terms-of-sale", label: "Terms of Sale & Subscriptions", badge: "Commercial" },
     { href: "/privacy-policy", label: "Privacy & Data Policy", badge: "Data Protection" },
     { href: "/shipping-returns", label: "Shipping, Cold-Chain & Returns", badge: "Logistics" },
-    { href: "/research-disclaimer", label: "Research Use Only (RUO)", badge: "18+ Statutory" },
   ]
 
   return (
@@ -87,7 +86,7 @@ export default function TermsOfSalePage() {
             Terms of Sale &amp; Service
           </h1>
           <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px] max-w-3xl">
-            Please review these terms carefully before placing an order on <code>peptech.bio</code>. These terms govern all purchases of research peptide systems, prefilled cartridges, and automated subscription replenishment.
+            Please review these terms carefully before placing an order on <code>peptech.bio</code>. These terms govern all purchases of precision pen systems, prefilled cartridges, freeze-dried vials, and automated subscription refills.
           </p>
         </div>
       </section>
@@ -105,16 +104,16 @@ export default function TermsOfSalePage() {
           <div className="lg:col-span-8 space-y-6">
             <div className="bg-white rounded-3xl border border-[#e2e8f0] p-6 sm:p-10 shadow-xs space-y-8 text-xs sm:text-sm text-[#475569] leading-relaxed">
               
-              {/* Mandatory RUO Alert Box */}
+              {/* Mandatory Age & Usage Notice Box */}
               <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-950 space-y-2">
                 <div className="flex items-center gap-2 font-bold text-sm text-amber-900">
                   <svg className="w-4 h-4 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
                   </svg>
-                  <span>18+ Research &amp; Scientific Purposes Only</span>
+                  <span>18+ Only · Not for Human or Medicinal Use</span>
                 </div>
                 <p className="text-xs text-amber-900/90 leading-relaxed">
-                  All products sold on <code>peptech.bio</code> are intended exclusively for in-vitro laboratory research and analytical protocols. By purchasing, you represent that you are at least 18 years of age and will not introduce these compounds into humans or animals.
+                  All products sold on <code>peptech.bio</code> are supplied strictly to buyers aged 18 years or older and are not intended for human consumption or medicinal use. By purchasing, you represent that you meet these eligibility requirements.
                 </p>
               </div>
 
@@ -125,13 +124,13 @@ export default function TermsOfSalePage() {
                   Eligibility &amp; Customer Representations
                 </h3>
                 <p>
-                  By completing an order or subscription, you represent, warrant, and certify that:
+                  By completing an order or subscription, you represent and confirm that:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li>You are at least <strong>eighteen (18) years of age</strong> and have full legal capacity to enter into binding contracts.</li>
-                  <li>All materials purchased are intended solely for <strong>in-vitro scientific investigation, chemical synthesis, or educational laboratory research</strong>.</li>
-                  <li>You possess the requisite scientific competency, protective equipment, and facilities to safely store and handle peptide materials.</li>
-                  <li>Any attempt to purchase products for personal, domestic, medical, veterinary, or human consumption will result in immediate cancellation and forfeiture.</li>
+                  <li>All orders are accepted strictly in accordance with our batch quality standards and shipping terms.</li>
+                  <li>You are responsible for safe, refrigerated storage and handling of all sealed precision kits and cartridges.</li>
+                  <li>Products are not supplied or intended for medicinal, therapeutic, or human consumption purposes.</li>
                 </ul>
               </section>
 
@@ -182,7 +181,7 @@ export default function TermsOfSalePage() {
                   <li><strong>UK Domestic</strong>: Royal Mail Tracked 24 (£4.95, or Free on orders over £100).</li>
                   <li><strong>Worldwide &amp; USA</strong>: Royal Mail International Tracked (£15.00 flat rate).</li>
                   <li><strong>Discreet Outer Packaging</strong>: Heavyweight unbranded cartons with zero chemical or peptide nomenclature on the external carton.</li>
-                  <li><strong>Customs &amp; Tariffs</strong>: International researchers are solely responsible for local customs import clearance and duties in their jurisdiction.</li>
+                  <li><strong>Customs &amp; Tariffs</strong>: International customers are solely responsible for local customs import clearance and duties in their jurisdiction.</li>
                 </ul>
               </section>
 

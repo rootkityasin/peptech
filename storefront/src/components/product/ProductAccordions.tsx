@@ -16,9 +16,9 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
   }
 
   const mechanisms = product?.howItWorks || [
-    "Receptor Specificity: Engineered for high-affinity binding kinetics in targeted cellular assay models.",
-    "Extracellular Scaffolding: Researched for peptide-mediated signaling in tissue regeneration and matrix stabilization.",
-    "Analytical Purity: Standardized molecular weight profile verified through reverse-phase HPLC and mass spectrometry.",
+    "Molecular Sequence Fidelity: Formulated to strict amino acid sequence and molecular weight specifications.",
+    "Sealed Chamber Protection: Stored in hermetically sealed Type I borosilicate glass under inert nitrogen.",
+    "Analytical Purity: Standardized purity profile verified through reverse-phase HPLC and mass spectrometry.",
   ]
 
   const storageInfo = product?.technicalSpecs?.storage || "2°C – 8°C Refrigerated, protect from direct light"
@@ -26,11 +26,11 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
   const sections = [
     {
       id: "how-it-works",
-      title: "Research Profile & Mechanism",
+      title: "Product Profile & Specifications",
       content: (
         <div className="space-y-2.5 text-[12.5px] text-[#475569] leading-relaxed">
           <p className="font-medium text-[#0b1f3a]">
-            Documented In-Vitro Molecular Activity:
+            Verified Product Characteristics:
           </p>
           <ul className="space-y-2 list-none">
             {mechanisms.map((mech, i) => (
@@ -45,14 +45,14 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
     },
     {
       id: "safety-storage",
-      title: "Safety, Handling & Storage",
+      title: "Storage & Handling Guide",
       content: (
         <div className="space-y-2 text-[12.5px] text-[#475569] leading-relaxed">
-          <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/60 text-[#92400e] text-[11.5px] font-medium flex items-start gap-2">
-            <svg className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          <div className="p-2.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-[#0b1f3a] text-[11.5px] font-medium flex items-start gap-2">
+            <svg className="w-4 h-4 shrink-0 text-[#16a6a3] mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" />
             </svg>
-            <span>Strictly for In-Vitro Scientific Research &amp; Laboratory Analysis Only. Not for human or veterinary administration.</span>
+            <span>Batch-tested for ≥99% purity. Store refrigerated upon delivery and inspect seals before opening.</span>
           </div>
           <div className="pt-1 space-y-1.5">
             <p>
@@ -95,7 +95,7 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
           <div>
             <p className="font-bold text-[#0b1f3a]">How is analytical quality documented?</p>
             <p className="text-[12px] text-[#64748b] mt-0.5">
-              Production batches undergo independent High-Performance Liquid Chromatography (HPLC) and Mass Spectrometry (MS) analytical evaluation; lot certificates are published in our Lab Reports repository as each report clears.
+              Production batches undergo independent High-Performance Liquid Chromatography (HPLC) and Mass Spectrometry (MS) verification; lot certificates are published in our Batch Reports repository as each report clears.
             </p>
           </div>
           <div>
@@ -103,7 +103,7 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
             <p className="text-[12px] text-[#64748b] mt-0.5">
               Certificates of Analysis are accessible via our{" "}
               <Link href="/lab-reports" className="text-[#16a6a3] font-bold underline">
-                Lab Reports Library
+                Batch Reports Library
               </Link>{" "}
               and verified on delivery by scanning the packaging QR code.
             </p>

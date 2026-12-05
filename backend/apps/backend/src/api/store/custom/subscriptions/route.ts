@@ -76,8 +76,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
         })
 
         try {
-          let custName = "Research Investigator"
-          let custFacility = "Primary Laboratory Destination"
+          let custName = "Customer"
+          let custFacility = "Primary Delivery Address"
           let custAddress: any = {}
 
           try {
@@ -184,7 +184,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
               product_name: prodName,
               format: "cartridge",
               strength: firstItem?.price?.metadata?.strength || "10mg (1.5 mL)",
-              protocol_info: `${firstItem?.price?.metadata?.strength || "10mg"} Analytical Concentration · Laboratory Refill`,
+              protocol_info: `${firstItem?.price?.metadata?.strength || "10mg"} Specification · Auto-Refill`,
               price: unitPrice,
               currency: sub.currency || "gbp",
               quantity: firstItem?.quantity || 1,
@@ -196,7 +196,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
               autoBillDate,
               nextDispatchDate,
               estimatedDeliveryDate,
-              receiving_window: "Tuesday – Thursday · 08:00 – 14:00 GMT (Lab Reception Handover)",
+              receiving_window: "Standard Carrier Delivery Window",
               cancel_at_period_end: sub.cancel_at_period_end,
               control: sub.status === "paused" ? "paused" : "active",
               pause_until: null,

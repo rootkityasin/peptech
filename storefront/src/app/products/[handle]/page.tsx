@@ -33,13 +33,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) {
     return {
       title: "Product Not Found | PEPTECH® Precision Reusable System",
-      description: "The requested laboratory research product is not active in the current catalog.",
+      description: "The requested product is not currently active in the catalog.",
     }
   }
 
   return {
-    title: `${product.name} | PEPTECH® Precision Research`,
-    description: product.description || "PEPTECH® analytical reference research peptide with verified certificate of analysis.",
+    title: `${product.name} | PEPTECH® Precision System`,
+    description: product.description || "PEPTECH® batch-tested peptide system with verified Certificate of Analysis.",
     openGraph: {
       title: `${product.name} | PEPTECH® Precision System`,
       description: product.description,
@@ -71,7 +71,7 @@ async function ProductDetailAsync({ handle }: { handle: string }) {
             Product Unavailable
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            The requested compound or format ({handle}) is currently inactive or undergoing laboratory batch certification.
+            The requested product or format ({handle}) is currently inactive or undergoing batch verification.
           </p>
           <div className="pt-2">
             <Link

@@ -26,7 +26,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
     const primaryLocation = (locations && locations.length > 0 ? locations[0] : null) || {
       id: "sloc_01M2AQBJBGCFENNWHR7VJDHPCZ",
-      name: "PEPTECH UK Laboratory & Fulfillment Center",
+      name: "PEPTECH UK Fulfillment Center",
     };
 
     // 2. Fetch inventory items and levels

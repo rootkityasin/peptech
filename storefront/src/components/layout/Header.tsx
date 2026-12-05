@@ -160,7 +160,7 @@ export function Header() {
                     Promo
                   </span>
                   <span className="font-normal text-[#e2e8f0] text-[11.5px] whitespace-nowrap">
-                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time research orders
+                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
                   </span>
                   {appliedPromo?.code === featuredPromo.code ? (
                     <span className="text-[10.5px] font-semibold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
@@ -204,7 +204,7 @@ export function Header() {
                     Promo
                   </span>
                   <span className="font-normal text-[#e2e8f0] text-[11.5px] whitespace-nowrap">
-                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time research orders
+                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
                   </span>
                   {appliedPromo?.code === featuredPromo.code ? (
                     <span className="text-[10.5px] font-semibold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
@@ -251,7 +251,7 @@ export function Header() {
                   Promo
                 </span>
                 <span className="font-normal text-[#e2e8f0] truncate text-[11.5px] sm:text-[12px]">
-                  Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time research orders
+                  Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
                 </span>
                 {appliedPromo?.code === featuredPromo.code ? (
                   <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30 shrink-0">
@@ -469,7 +469,7 @@ export function Header() {
                         <span className="text-[11.5px] text-[#94a3b8]">From £50.00</span>
                       </div>
                       <p className="text-[11.5px] text-[#64748b] leading-normal mt-0.5">
-                        Traditional vacuum borosilicate glass vials for laboratory dissolution.
+                        Traditional vacuum borosilicate glass vials sealed for purity.
                       </p>
                     </div>
                   </Link>
@@ -545,7 +545,7 @@ export function Header() {
               <Link
                 href="/account"
                 className="bg-white border border-[#e2e8f0] flex items-center gap-[8px] p-1 sm:pl-[8px] sm:pr-[12px] sm:py-[5px] rounded-[20px] shadow-2xs hover:border-[#16a6a3] transition-colors group"
-                title={`${customer.first_name || ""} ${customer.last_name || ""}`}
+                title={`${customer.first_name || ""} ${customer.last_name || ""}`.trim() || customer.email || "Customer Account"}
               >
                 <div className="w-[22px] h-[22px] rounded-full overflow-hidden relative shrink-0 border border-slate-200">
                   {customer.metadata?.avatar_url ? (
@@ -556,12 +556,14 @@ export function Header() {
                     />
                   ) : (
                     <div className="w-full h-full bg-[#0b1f3a] text-white font-bold text-[10px] flex items-center justify-center">
-                      {((customer.first_name?.[0] || "") + (customer.last_name?.[0] || "")).toUpperCase() || "RU"}
+                      {((customer.first_name?.[0] || "") + (customer.last_name?.[0] || "")).toUpperCase() || (customer.email?.[0] || "A").toUpperCase()}
                     </div>
                   )}
                 </div>
-                <span className="hidden sm:inline font-semibold text-[#0b1f3a] group-hover:text-[#16a6a3] text-[12.5px] whitespace-nowrap transition-colors">
-                  {customer.metadata?.title ? `${customer.metadata.title} ` : ""}{customer.first_name} {customer.last_name ? `${customer.last_name[0]}.` : ""}
+                <span className="hidden sm:inline font-semibold text-[#0b1f3a] group-hover:text-[#16a6a3] text-[12.5px] whitespace-nowrap transition-colors max-w-[140px] truncate">
+                  {customer.first_name || customer.last_name
+                    ? `${customer.first_name || ""} ${customer.last_name ? `${customer.last_name[0]}.` : ""}`.trim()
+                    : (customer.email?.split("@")[0] || "Account")}
                 </span>
               </Link>
             ) : (

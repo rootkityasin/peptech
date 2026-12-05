@@ -71,10 +71,10 @@ function CartContent() {
             ORDER SUMMARY
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B1F3A] leading-[1.15] tracking-tight uppercase">
-            Laboratory Order Review
+            Order Review
           </h1>
           <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px]">
-            Review compounds and quantities before proceeding to cold-chain dispatch checkout.
+            Review items and quantities before proceeding to cold-chain dispatch checkout.
           </p>
         </div>
 
@@ -105,7 +105,7 @@ function CartContent() {
             <div className="space-y-2 animate-empty-cart-text">
               <h2 className="text-xl font-bold text-[#0b1f3a]">Your Cart is Currently Empty</h2>
               <p className="text-xs sm:text-sm text-[#64748b] leading-relaxed">
-                Explore our reusable pen systems, prefilled refill cartridges, or lyophilised research vials to configure your order.
+                Explore our reusable pen systems, prefilled refill cartridges, or freeze-dried vials to build your order.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2 animate-empty-cart-btn">
@@ -414,7 +414,7 @@ function CartContent() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-600 font-bold">✓</span>
-                    <span>In-vitro laboratory research compliance guaranteed</span>
+                    <span>Batch-verified purity &amp; cold-chain dispatch guaranteed</span>
                   </div>
                 </div>
               </div>

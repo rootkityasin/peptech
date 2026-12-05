@@ -1,6 +1,7 @@
 import { guardFulfillment, guardNativeRefund, retiredPaymentCreation } from "../lib/commerce/guards"
 import { authenticate, defineMiddlewares, MedusaRequest, MedusaResponse, MedusaNextFunction } from "@medusajs/framework/http"
 import { validatePromoMiddlewares } from "./store/custom/promotions/validate/middlewares"
+import { authOtpMiddlewares } from "./store/custom/auth/middlewares"
 import fs from "fs"
 import path from "path"
 
@@ -143,6 +144,7 @@ export default defineMiddlewares({
     { matcher: "/store/custom/verify*", middlewares: [ensureVerifyPublishableKey] },
     { matcher: "/store/custom/storefront-settings*", middlewares: [ensureVerifyPublishableKey] },
     ...validatePromoMiddlewares,
+    ...authOtpMiddlewares,
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [retiredPaymentCreation] },
     { matcher: "/admin/orders/:id/fulfillments", methods: ["POST"], middlewares: [authenticate("user", ["session", "bearer"]), guardFulfillment] },
     { matcher: "/admin/payments/:id/refund", methods: ["POST"], middlewares: [authenticate("user", ["session", "bearer"]), guardNativeRefund] },

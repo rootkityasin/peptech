@@ -4,7 +4,7 @@ import { CatalogSkeleton } from "@/components/ui/Skeletons"
 
 export const metadata = {
   title: "Refill Cartridges | PEPTECH® Reusable System",
-  description: "Pre-filled precision refill cartridges for the PEPTECH® reusable pen system. Research Use Only.",
+  description: "Pre-filled precision refill cartridges for the PEPTECH® reusable pen system.",
 }
 
 export default function CartridgesPage() {

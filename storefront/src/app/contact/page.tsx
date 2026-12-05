@@ -12,7 +12,6 @@ export default function ContactPage() {
     inquiryType: "order_support",
     referenceId: "",
     message: "",
-    ruoAgreement: false,
   })
 
   const [honeypot, setHoneypot] = useState("")
@@ -24,10 +23,6 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.name || !formData.email || !formData.message) return
-    if (!formData.ruoAgreement) {
-      setErrorMessage("Please confirm the 18+ Research Use Only compliance policy.")
-      return
-    }
 
     setIsSubmitting(true)
     setErrorMessage(null)
@@ -45,7 +40,7 @@ export default function ContactPage() {
       const data = await res.json().catch(() => null)
 
       if (!res.ok || !data?.success) {
-        throw new Error(data?.message || "Failed to submit laboratory inquiry. Please try again.")
+        throw new Error(data?.message || "Failed to submit inquiry. Please try again.")
       }
 
       setTicketRef(data.ticketRef || "PEP-INQ-" + Math.floor(10000 + Math.random() * 90000))
@@ -74,15 +69,15 @@ export default function ContactPage() {
       <section className="bg-gradient-to-b from-[#f8fafc] to-white border-b border-[#e2e8f0] py-12 sm:py-16">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <span className="inline-block text-[12px] font-bold text-[#16A6A3] tracking-[1.2px] uppercase">
-            LABORATORY SUPPORT
+            CUSTOMER SUPPORT
           </span>
 
           <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0B1F3A] leading-[1.15] tracking-tight uppercase">
-            Contact PEPTECH Laboratory Support
+            Contact PEPTECH Support
           </h1>
 
           <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px] max-w-2xl">
-            Have questions regarding batch lots, cold-chain logistics, institutional Net-30 purchase orders, or hardware compatibility? Our laboratory support team is on hand.
+            Have questions regarding batch lots, cold-chain delivery, commercial Net-30 purchase orders, or hardware compatibility? Our customer support team is on hand.
           </p>
         </div>
       </section>
@@ -105,14 +100,14 @@ export default function ContactPage() {
                     </span>
                     <h3 className="text-2xl font-extrabold text-[#0b1f3a]">Thank You, {formData.name}</h3>
                     <p className="text-xs sm:text-sm text-[#475569] max-w-md mx-auto leading-relaxed">
-                      Your inquiry has been assigned ticket reference <strong className="text-[#0b1f3a]">{ticketRef}</strong>. A scientific support coordinator will review your request and reply to <span className="font-semibold text-[#0b1f3a]">{formData.email}</span> within 2 hours.
+                      Your inquiry has been assigned ticket reference <strong className="text-[#0b1f3a]">{ticketRef}</strong>. A support coordinator will review your request and reply to <span className="font-semibold text-[#0b1f3a]">{formData.email}</span> within 2 hours.
                     </p>
                   </div>
 
                   <div className="p-4 rounded-xl bg-white border border-[#bbf7d0] text-xs text-[#64748b] text-left max-w-md mx-auto space-y-1">
                     <div className="flex justify-between"><span>Reference:</span> <span className="font-bold text-[#0b1f3a]">{ticketRef}</span></div>
                     <div className="flex justify-between"><span>Category:</span> <span className="capitalize">{formData.inquiryType.replace("_", " ")}</span></div>
-                    <div className="flex justify-between"><span>Status:</span> <span className="text-emerald-600 font-bold">In Laboratory Queue</span></div>
+                    <div className="flex justify-between"><span>Status:</span> <span className="text-emerald-600 font-bold">In Support Queue</span></div>
                   </div>
 
                   <button
@@ -127,7 +122,6 @@ export default function ContactPage() {
                         inquiryType: "order_support",
                         referenceId: "",
                         message: "",
-                        ruoAgreement: false,
                       })
                     }}
                     className="px-6 py-2.5 rounded-xl bg-[#0b1f3a] hover:bg-[#16a6a3] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
@@ -150,8 +144,8 @@ export default function ContactPage() {
                   />
 
                   <div className="space-y-1 border-b border-[#e2e8f0] pb-4">
-                    <h3 className="text-xl font-bold text-[#0b1f3a]">Send a Laboratory Inquiry</h3>
-                    <p className="text-xs text-[#64748b]">Fill in your research facility details below for prompt review.</p>
+                    <h3 className="text-xl font-bold text-[#0b1f3a]">Send an Inquiry</h3>
+                    <p className="text-xs text-[#64748b]">Fill in your details below for prompt customer support review.</p>
                   </div>
 
                   {errorMessage && (
@@ -171,7 +165,7 @@ export default function ContactPage() {
                       <input
                         type="text"
                         required
-                        placeholder="Dr. Jane Doe"
+                        placeholder="Jane Doe"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] text-xs focus:outline-hidden focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3]"
@@ -180,12 +174,12 @@ export default function ContactPage() {
 
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-[#0b1f3a] uppercase tracking-wider block">
-                        Work / Academic Email *
+                        Email Address *
                       </label>
                       <input
                         type="email"
                         required
-                        placeholder="researcher@institution.ac.uk"
+                        placeholder="name@company.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] text-xs focus:outline-hidden focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3]"
@@ -196,11 +190,11 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-[#0b1f3a] uppercase tracking-wider block">
-                        Institution / Laboratory
+                        Company / Organization (Optional)
                       </label>
                       <input
                         type="text"
-                        placeholder="Biomedical Science Park Lab"
+                        placeholder="Optional company name"
                         value={formData.institution}
                         onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] text-xs focus:outline-hidden focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3]"
@@ -217,10 +211,10 @@ export default function ContactPage() {
                         options={[
                           { value: "order_support", label: "Active Order & Delivery Status" },
                           { value: "coa_batch", label: "Certificate of Analysis (COA) / Batch Verification" },
-                          { value: "institutional_po", label: "Institutional Purchase Order (Net-30 PO)" },
+                          { value: "institutional_po", label: "Commercial Purchase Order (Net-30 PO)" },
                           { value: "hardware_specs", label: "Reusable Pen Hardware & Cartridge Specs" },
-                          { value: "bulk_trial", label: "Bulk Institutional Laboratory Procurement" },
-                          { value: "other", label: "General Scientific Support" },
+                          { value: "bulk_trial", label: "Bulk & Commercial Procurement" },
+                          { value: "other", label: "General Customer Support" },
                         ]}
                       />
                     </div>
@@ -246,27 +240,11 @@ export default function ContactPage() {
                     <textarea
                       required
                       rows={5}
-                      placeholder="Please specify your question, laboratory protocol requirements, or order inquiry..."
+                      placeholder="Please specify your question, product requirements, or order inquiry..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] text-xs focus:outline-hidden focus:border-[#16a6a3] focus:ring-1 focus:ring-[#16a6a3]"
                     />
-                  </div>
-
-                  {/* RUO Confirmation Checkbox */}
-                  <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
-                    <label className="flex items-start gap-2.5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={formData.ruoAgreement}
-                        onChange={(e) => setFormData({ ...formData, ruoAgreement: e.target.checked })}
-                        className="mt-0.5 rounded text-[#16a6a3] focus:ring-[#16a6a3]"
-                      />
-                      <span className="text-xs text-[#475569] leading-relaxed">
-                        I confirm that this inquiry pertains strictly to <strong>in-vitro scientific, educational, or laboratory research</strong>, and agree to PEPTECH's 18+ research use compliance policy.
-                      </span>
-                    </label>
                   </div>
 
                   <button
@@ -280,7 +258,7 @@ export default function ContactPage() {
                         <span>Sending...</span>
                       </>
                     ) : (
-                      <span>Submit Laboratory Inquiry</span>
+                      <span>Submit Inquiry</span>
                     )}
                   </button>
                 </form>
@@ -330,7 +308,7 @@ export default function ContactPage() {
                       </svg>
                     </div>
                     <div>
-                      <strong className="block text-black font-semibold">Laboratory Support Hours</strong>
+                      <strong className="block text-black font-semibold">Support Hours</strong>
                       <span className="text-slate-600 block mt-0.5">Monday – Friday: 08:00 – 18:00 GMT</span>
                       <p className="text-[11px] text-slate-500 font-medium mt-0.5">Average response SLA: &lt; 2 Hours</p>
                     </div>
@@ -356,11 +334,11 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              {/* Net-30 Purchase Orders Box (No #0B1F3A, No INSTITUTIONAL BILLING, clean black text) */}
+              {/* Net-30 Purchase Orders Box */}
               <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-3xl p-6 sm:p-8 space-y-3">
                 <h5 className="font-bold text-base text-black">Net-30 Purchase Orders</h5>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  We support accredited academic universities, institutional testing departments, and registered biopharma laboratories with Net-30 purchase orders. Submit your formal PO with billing contact to <a href="mailto:support@peptech.bio" className="font-medium text-black underline hover:text-slate-800">support@peptech.bio</a>.
+                  We support verified commercial accounts and institutional partners with Net-30 purchase orders. Submit your formal PO with billing contact to <a href="mailto:support@peptech.bio" className="font-medium text-black underline hover:text-slate-800">support@peptech.bio</a>.
                 </p>
               </div>
 

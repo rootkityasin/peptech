@@ -83,8 +83,8 @@ const INQUIRY_TYPE_LABELS: Record<string, string> = {
   coa_batch: "Certificate of Analysis (COA) / Batch Verification",
   institutional_po: "Institutional Purchase Order (Net-30 PO)",
   hardware_specs: "Reusable Pen Hardware & Cartridge Specs",
-  bulk_trial: "Bulk Research Trial Procurement",
-  other: "General Scientific Support",
+  bulk_trial: "Bulk & Commercial Procurement",
+  other: "General Customer Support",
 }
 
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -123,7 +123,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const inquiryType = INQUIRY_TYPE_LABELS[rawInquiry] ? rawInquiry : "other"
     const referenceId = String(body.referenceId || "").replace(/[\r\n]/g, " ").trim()
     const message = String(body.message || "").trim()
-    const ruoAgreement = Boolean(body.ruoAgreement)
 
     if (!name || name.length < 2 || name.length > 100) {
       return res.status(400).json({ success: false, message: "Valid name required (2–100 chars)." })
@@ -137,10 +136,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       return res.status(400).json({ success: false, message: "Inquiry message must be 10–5000 characters." })
     }
 
-    if (!ruoAgreement) {
-      return res.status(400).json({ success: false, message: "RUO compliance agreement required." })
-    }
-
     const ticketRef = `PEP-INQ-${Math.floor(10000 + Math.random() * 90000)}`
     const categoryLabel = INQUIRY_TYPE_LABELS[inquiryType] || inquiryType
 
@@ -148,7 +143,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const port = Number(process.env.CONTACT_SMTP_PORT || process.env.STRIPE_EMAIL_PORT || process.env.SMTP_PORT || "465")
     const user = (process.env.CONTACT_SMTP_USER || process.env.STRIPE_EMAIL_USER || process.env.SMTP_USER || "").trim()
     const pass = (process.env.CONTACT_SMTP_PASSWORD || process.env.STRIPE_EMAIL_PASSWORD || process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "").trim()
-    const from = (process.env.CONTACT_SMTP_FROM || process.env.STRIPE_EMAIL_FROM || process.env.SMTP_FROM || '"PEPTECH Research" <notifications@peptech.bio>').trim()
+    const from = (process.env.CONTACT_SMTP_FROM || process.env.STRIPE_EMAIL_FROM || process.env.SMTP_FROM || '"PEPTECH Support" <notifications@peptech.bio>').trim()
     const supportEmail = (process.env.CONTACT_SUPPORT_EMAIL || process.env.SUPPORT_EMAIL || "support@peptech.bio").trim()
 
     if (!host) {
@@ -177,7 +172,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       to: supportEmail,
       replyTo: email,
       subject: `[PEPTECH Inquiry] ${categoryLabel} - Ref: ${ticketRef} (${name})`,
-      text: `Inquiry ${ticketRef}\nResearcher: ${name} (${email})\nInstitution: ${institution || "N/A"}\nCategory: ${categoryLabel}\nRef: ${referenceId || "None"}\n\nMessage:\n${message}`,
+      text: `Inquiry ${ticketRef}\nCustomer: ${name} (${email})\nOrganization: ${institution || "N/A"}\nCategory: ${categoryLabel}\nRef: ${referenceId || "None"}\n\nMessage:\n${message}`,
     })
 
     // 2. Customer Email
@@ -185,8 +180,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       from,
       to: email,
       replyTo: supportEmail,
-      subject: `Inquiry Logged: ${ticketRef} - PEPTECH Laboratory Support`,
-      text: `Dear Researcher,\n\nYour inquiry has been logged under reference ${ticketRef}. Average response time: < 2 hours.\n\nPEPTECH Laboratory Support`,
+      subject: `Inquiry Logged: ${ticketRef} - PEPTECH Support`,
+      text: `Dear ${name},\n\nYour inquiry has been logged under reference ${ticketRef}. Average response time: < 2 hours.\n\nPEPTECH Support`,
     })
 
     return res.status(200).json({
@@ -198,7 +193,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     console.error("[PEPTECH MEDUSA CONTACT ROUTE ERROR]:", err)
     return res.status(500).json({
       success: false,
-      message: "Failed to dispatch laboratory inquiry.",
+      message: "Failed to dispatch support inquiry.",
     })
   }
 }

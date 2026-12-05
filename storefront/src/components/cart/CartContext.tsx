@@ -176,7 +176,7 @@ export function getItemSubtitle(item: CartItem): string {
   if (item.format === "pen-set") {
     return cartridgeOpt?.value
       ? `Included: ${cartridgeOpt.value} • Reusable Pen Kit`
-      : "Reusable Precision Pen System • Laboratory Kit"
+      : "Reusable Precision Pen System • Complete Kit"
   }
 
   if (item.format === "refill") {
@@ -186,8 +186,8 @@ export function getItemSubtitle(item: CartItem): string {
   }
 
   return item.strength
-    ? `${item.strength} • Lyophilised Research Vial`
-    : "Vacuum Freeze-Dried • Lyophilised Research Vial"
+    ? `${item.strength} • Freeze-Dried Vial`
+    : "Vacuum Freeze-Dried Vial"
 }
 
 export interface CartConflict {

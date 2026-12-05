@@ -48,7 +48,7 @@ export function Footer() {
               Quality. Safety. Precision.
             </div>
             <p className="text-[13px] text-[#64748B] leading-[22px] max-w-[320px]">
-              One system. Analytical precision. PEPTECH® is committed to advancing laboratory peptide research through transparent batch documentation.
+              One system. Verified precision. PEPTECH® is committed to precision peptide systems and transparent batch quality documentation.
             </p>
             {/* Social Icons */}
             <div className="flex items-center gap-3 pt-1.5">
@@ -112,7 +112,7 @@ export function Footer() {
                 <li><Link href="/pen-sets" className="hover:text-[#16A6A3] transition-colors">Complete Pen Sets</Link></li>
                 <li><Link href="/refills" className="hover:text-[#16A6A3] transition-colors">Refill Cartridges</Link></li>
                 <li><Link href="/vials" className="hover:text-[#16A6A3] transition-colors">Freeze-Dried Vials</Link></li>
-                <li><Link href="/lab-reports" className="hover:text-[#16A6A3] transition-colors">Lab Reports (COA)</Link></li>
+                <li><Link href="/lab-reports" className="hover:text-[#16A6A3] transition-colors">Batch Reports (COA)</Link></li>
                 <li><Link href="/verify" className="hover:text-[#16A6A3] transition-colors">Verify Your Batch</Link></li>
               </ul>
             </div>
@@ -125,7 +125,7 @@ export function Footer() {
                 <li><Link href="/account?tab=orders" className="hover:text-[#16A6A3] transition-colors">Track Order</Link></li>
                 <li><Link href="/shipping-returns" className="hover:text-[#16A6A3] transition-colors">Shipping Policy</Link></li>
                 <li><Link href="/terms-of-sale" className="hover:text-[#16A6A3] transition-colors">Returns &amp; Warranty</Link></li>
-                <li><Link href="/contact" className="hover:text-[#16A6A3] transition-colors">Laboratory Support</Link></li>
+                <li><Link href="/contact" className="hover:text-[#16A6A3] transition-colors">Customer Support</Link></li>
               </ul>
             </div>
           </div>
@@ -179,10 +179,6 @@ export function Footer() {
             <Link href="/shipping-returns" className="hover:text-[#0B1F3A] transition-colors">
               Shipping &amp; Returns
             </Link>
-            <span className="text-[#CBD5E1]">|</span>
-            <Link href="/research-disclaimer" className="hover:text-[#0B1F3A] transition-colors">
-              RUO Disclaimer
-            </Link>
           </div>
           <p className="font-semibold text-[#0B1F3A] tracking-wide text-xs">
             Quality. Safety. Precision.
@@ -205,7 +201,7 @@ export function Footer() {
             </p>
           </div>
           <p className="text-[10px] text-[#A0AEC0] sm:text-right shrink-0">
-            For Laboratory &amp; Scientific Research Use Only (RUO). 18+ Age Restricted.
+            18+ Only · Not for human or medicinal use.
           </p>
         </div>
       </div>

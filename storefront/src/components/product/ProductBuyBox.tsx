@@ -164,7 +164,7 @@ export function ProductBuyBox({
       productHandle: product?.handle || (isVial ? "vial" : isRefill ? "cartridge" : "pen-system"),
       title: displayTitle.replace("\n", " "),
       format: resolvedFormat,
-      strength: product?.categoryLabel || "Precision Research",
+      strength: product?.categoryLabel || "Precision Peptide",
       price: recurring ? currentSubscribePrice : currentOneTimePrice,
       isSubscription: recurring,
       subscriptionIntervalDays: recurring ? 28 : undefined,
@@ -330,7 +330,7 @@ export function ProductBuyBox({
                   {activeCartridge.name}
                 </span>
                 <span className="text-[11px] sm:text-[11.5px] text-[#16a6a3] font-medium truncate">
-                  {activeCartridge.categoryLabel || "Precision Research Cartridge"} • 1.5 mL
+                  {activeCartridge.categoryLabel || "Precision Peptide Cartridge"} • 1.5 mL
                 </span>
               </div>
             </div>
@@ -369,7 +369,7 @@ export function ProductBuyBox({
                   {displayTitle}
                 </span>
                 <span className="text-[11px] sm:text-[11.5px] text-[#16a6a3] font-medium truncate">
-                  {product?.contents || `${product?.categoryLabel || "Precision Research Cartridge"} • 1.5 mL Volume`}
+                  {product?.contents || `${product?.categoryLabel || "Precision Peptide Cartridge"} • 1.5 mL Volume`}
                 </span>
               </div>
             </div>
@@ -390,7 +390,7 @@ export function ProductBuyBox({
               </span>
             </div>
             <span className="text-[10px] sm:text-[11.5px] text-[#64748b] whitespace-nowrap text-right shrink-0">
-              <span className="hidden sm:inline">Vacuum-Sealed </span>Laboratory Grade
+              <span className="hidden sm:inline">Vacuum-Sealed </span>Precision Vial
             </span>
           </div>
 
@@ -408,7 +408,7 @@ export function ProductBuyBox({
                   {displayTitle}
                 </span>
                 <span className="text-[11px] sm:text-[11.5px] text-[#16a6a3] font-medium truncate">
-                  {product?.contents || `${product?.categoryLabel || "Lyophilised Research Standard"} • Store at 2°C–8°C / -20°C`}
+                  {product?.contents || `${product?.categoryLabel || "Freeze-Dried Vial"} • Store at 2°C–8°C / -20°C`}
                 </span>
               </div>
             </div>
@@ -527,7 +527,7 @@ export function ProductBuyBox({
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span className="inline-block size-2 rounded-full bg-[#0284c7] animate-pulse shrink-0" />
             <span className="text-[11px] sm:text-[12.5px] text-[#0b1f3a] font-medium truncate">
-              Standard 3mL <span className="hidden sm:inline">Crimp </span>Laboratory Vial
+              Standard 3mL <span className="hidden sm:inline">Crimp </span>Freeze-Dried Vial
             </span>
           </div>
           <Link
@@ -585,7 +585,7 @@ export function ProductBuyBox({
       <div className="flex gap-[8px] items-center">
         <div className={`size-[8px] rounded-full ${product?.inStock === false ? "bg-[#ef4444]" : "bg-[#10b981]"}`} />
         <span className={`font-medium text-[13px] ${product?.inStock === false ? "text-red-600 font-semibold" : "text-[#0b1f3a]"}`}>
-          {product?.inStock === false ? "Out of Stock · Laboratory Synthesis Pending" : "In Stock — Ships within 1-2 business days"}
+          {product?.inStock === false ? "Out of Stock · Restocking Soon" : "In Stock — Ships within 1-2 business days"}
         </span>
       </div>
 

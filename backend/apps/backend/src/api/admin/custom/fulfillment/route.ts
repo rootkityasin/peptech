@@ -384,10 +384,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
               address: {
                 fullName:
                   `${shipping.first_name || ""} ${shipping.last_name || ""}`.trim() ||
-                  "Researcher",
+                  "Customer",
                 companyName: shipping.company || undefined,
                 addressLine1:
-                  shipping.address_1 || "Laboratory Delivery Address",
+                  shipping.address_1 || "Delivery Address on File",
                 addressLine2: shipping.address_2 || undefined,
                 city: shipping.city || "",
                 county: shipping.province || undefined,
@@ -419,7 +419,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
                     }
                   : undefined,
                 contents: (order.items || []).map((it: any) => ({
-                  name: "Laboratory Chemical Reagents (RUO)",
+                  name: "PEPTECH Precision Peptide Kit",
                   SKU: (
                     it.variant_sku ||
                     it.metadata?.sku ||
@@ -435,7 +435,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
                     ),
                   ),
                   customsDescription:
-                    "Synthetic biochemical reagents for research (RUO)".slice(0, 50),
+                    "Precision peptide kit and sterile cartridge".slice(0, 50),
                   customsCode: "29371900",
                   originCountryCode: "GB",
                 })),

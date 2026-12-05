@@ -10,7 +10,6 @@ function LegalSidebar() {
     { href: "/terms-of-sale", label: "Terms of Sale & Subscriptions", badge: "Commercial" },
     { href: "/privacy-policy", label: "Privacy & Data Policy", badge: "Data Protection" },
     { href: "/shipping-returns", label: "Shipping, Cold-Chain & Returns", badge: "Logistics" },
-    { href: "/research-disclaimer", label: "Research Use Only (RUO)", badge: "18+ Statutory" },
   ]
 
   return (
@@ -91,7 +90,7 @@ export default function ShippingReturnsPage() {
             Shipping, Cold-Chain &amp; Returns
           </h1>
           <p className="text-xs sm:text-[14px] text-[#64748B] leading-[22px] max-w-3xl">
-            Every shipment dispatched by PEPTECH is engineered with discreet external packaging, validated thermal insulation, and full Royal Mail tracking milestones to safeguard laboratory confidentiality and compound stability.
+            Every shipment dispatched by PEPTECH is engineered with discreet external packaging, validated thermal insulation, and full Royal Mail tracking milestones to protect customer confidentiality and product stability.
           </p>
         </div>
       </section>
@@ -163,7 +162,7 @@ export default function ShippingReturnsPage() {
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Freeze-Dried Lyophilised Vials</strong>: While lyophilised peptides demonstrate exceptional stability at ambient temperatures during typical transit periods, vials should be stored at 2°C–8°C or frozen at -20°C upon receipt.</li>
                   <li><strong>Prefilled Liquid Cartridges</strong>: Formulated under inert nitrogen gas and shipped with thermal barrier padding. We recommend refrigeration at 2°C–8°C immediately upon delivery.</li>
-                  <li><strong>Reception Advice</strong>: In institutional laboratories, inform receiving docks that packages require cold storage transfer upon delivery.</li>
+                  <li><strong>Reception Advice</strong>: For shared or managed delivery locations, please ensure parcels are placed in cold storage upon delivery.</li>
                 </ul>
               </section>
 
@@ -185,7 +184,7 @@ export default function ShippingReturnsPage() {
                   Returns &amp; Replacement Criteria
                 </h3>
                 <p>
-                  Due to regulatory compliance and the sterile nature of research chemicals:
+                  Due to quality assurance and the sterile sealed nature of our products:
                 </p>
                 <div className="space-y-3 pt-1">
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
@@ -221,7 +220,7 @@ export default function ShippingReturnsPage() {
                   International Customs &amp; Regulatory Duties
                 </h3>
                 <p>
-                  All shipments are cleared under applicable export and courier regulations. International customers are responsible for ensuring that research peptides may be lawfully imported into their country or territory, and are responsible for any applicable customs clearance fees, VAT, or import tariffs.
+                  All shipments are cleared under applicable export and courier regulations. International customers are responsible for ensuring that ordered products may be lawfully imported into their country or territory, and are responsible for any applicable customs clearance fees, VAT, or import tariffs.
                 </p>
               </section>
 

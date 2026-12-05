@@ -143,7 +143,14 @@ export async function POST(
       discountAmount = Math.min(discountValue, targetSubtotal)
     }
 
-    const title = promo.metadata?.title || (promo.code === "RESEARCH10" ? "Institutional Research Discount (10% Off)" : `Promo Code ${promo.code}`)
+    const rawTitle = promo.metadata?.title
+    const badgeLabel = discountType === "percentage" ? `${discountValue}% Off` : `Promo`
+    const title =
+      rawTitle && !/institutional research/i.test(String(rawTitle))
+        ? rawTitle
+        : promo.code === "RESEARCH10" || /institutional research/i.test(String(rawTitle || ""))
+        ? `Customer Discount (${badgeLabel})`
+        : `Promo Code ${promo.code}`
 
     return res.status(200).json({
       valid: true,

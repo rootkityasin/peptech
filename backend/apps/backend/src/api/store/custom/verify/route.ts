@@ -98,10 +98,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         verified: false,
         pending: true,
         type: "batch_lot",
-        product_name: "PEPTECH® Analytical Research Peptide",
+        product_name: "PEPTECH® Precision Peptide System",
         batch_number: matchedPending,
-        status: "Laboratory Testing Active / Report Pending",
-        message: `Synthesis complete for batch ${matchedPending}; independent HPLC/MS analytical report is currently pending.`,
+        status: "Batch Testing in Progress / Report Pending",
+        message: `Batch production complete for ${matchedPending}; independent HPLC/MS purity report is currently pending.`,
       })
     }
 
@@ -126,7 +126,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       pending: false,
       query: trimmed,
       status: "Unverified Batch",
-      message: `Batch code "${trimmed}" not found or unverified in the authentic PEPTECH® synthesis registry.`,
+      message: `Batch code "${trimmed}" not found or unverified in the PEPTECH® batch registry.`,
     })
   } catch (err: any) {
     console.error("[Verify Route Error]:", err?.message || err)

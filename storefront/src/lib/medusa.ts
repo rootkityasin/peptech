@@ -506,7 +506,7 @@ export function mapMedusaToCatalogProduct(p: StoreProduct): CatalogProduct {
   const technicalSpecs: TechnicalSpecs = {
     compoundName: findCustomSpec(/compound/) || (metadata.compound_name as string) || (metadata.technicalSpecs as any)?.compoundName || fallbackProfile?.compoundName || p.title,
     contentsOrStrength: findCustomSpec(/content|strength/) || (metadata.contents as string) || (p.subtitle as string) || (metadata.technicalSpecs as any)?.contentsOrStrength || fallbackProfile?.contents || "Specification Pending",
-    peptideClass: findCustomSpec(/peptide\s*class|class/) || (metadata.peptide_class as string) || (metadata.technicalSpecs as any)?.peptideClass || fallbackProfile?.peptideClass || "Research Peptide Standard",
+    peptideClass: findCustomSpec(/peptide\s*class|class/) || (metadata.peptide_class as string) || (metadata.technicalSpecs as any)?.peptideClass || fallbackProfile?.peptideClass || "Precision Peptide Standard",
     compositionOrSequence: findCustomSpec(/sequence|formula/) || (metadata.sequence as string) || (metadata.formula as string) || (metadata.technicalSpecs as any)?.compositionOrSequence || fallbackProfile?.sequence || "Sequence Confirmed by HPLC",
     molecularWeight: findCustomSpec(/molecular\s*weight|mw/) || (metadata.molecular_weight as string) || (metadata.mw as string) || (metadata.technicalSpecs as any)?.molecularWeight || fallbackProfile?.molecularWeight || "Verified Analytical Batch",
     casNumber: findCustomSpec(/cas/) || (metadata.cas_number as string) || (metadata.cas as string) || (metadata.technicalSpecs as any)?.casNumber || fallbackProfile?.casNumber || "Reference Standard",
@@ -526,7 +526,7 @@ export function mapMedusaToCatalogProduct(p: StoreProduct): CatalogProduct {
     adminDesc && !adminDesc.toLowerCase().includes("water quality")
       ? adminDesc
       : fallbackProfile?.description ||
-        "PEPTECH® analytical reference research peptide supplied strictly for laboratory and scientific research."
+        "PEPTECH® batch-tested peptide system with independent HPLC & MS purity verification."
 
   const howItWorks = (metadata.how_it_works as string[]) || fallbackProfile?.howItWorks
   const keyFeatures = (metadata.key_features as string[]) || fallbackProfile?.keyFeatures
@@ -575,7 +575,7 @@ export function mapMedusaToCatalogProduct(p: StoreProduct): CatalogProduct {
     format,
     formatLabel,
     category,
-    categoryLabel: metadata.categoryLabel || categoryLabelMap[category] || "Research Peptide",
+    categoryLabel: metadata.categoryLabel || categoryLabelMap[category] || "Precision Peptide",
     contents,
     accentColor,
     technicalSpecs,

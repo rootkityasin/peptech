@@ -13,7 +13,7 @@ interface VideoItem {
 const VIDEOS: VideoItem[] = [
   {
     id: "lab",
-    title: "Inside our laboratory",
+    title: "Inside our cleanroom",
     src: "/videos/cleanroom/cleanroom-corridor.mp4",
     poster: "/images/cleanroom/corridor-poster.webp",
   },
@@ -189,10 +189,10 @@ export function LabQualitySection() {
         {/* Simple Centered Header */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <h2 className="text-[20px] sm:text-[24px] lg:text-[26px] font-bold text-[#0B1F3A] leading-tight">
-            Quality and Safety in Our Laboratory
+            Quality and Safety at Every Step
           </h2>
           <p className="text-[13px] sm:text-[14px] text-[#64748B] mt-2 leading-relaxed">
-            We do everything with uncompromising quality and safety in the lab, checked thoroughly at every step.
+            We produce every batch with uncompromising quality, sterile controls, and thorough purity checks.
           </p>
         </div>
 

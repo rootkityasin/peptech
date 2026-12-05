@@ -66,13 +66,17 @@ export const checkoutSchema = z.object({
   address: addressSchema.optional().nullable(),
   country_code: z.string().trim().transform((c) => c.toLowerCase()).pipe(z.string().regex(/^[a-z]{2}$/)).default("gb"),
   items: z.array(checkoutItemSchema).min(1).max(30),
-  ruo_accepted: z.literal(true),
+  terms_accepted: z.boolean().optional(),
+  ruo_accepted: z.boolean().optional(),
   recurring_accepted: z.boolean(),
   payment_method: z.enum(["card", "stripe", "square", "truevo", "nmi", "authorizenet"]).default("card"),
   shipping_option_id: z.string().trim().min(3).max(100).optional(),
   ui_mode: z.enum(["embedded", "hosted", "embedded_page", "hosted_page"]).default("hosted_page").optional(),
   promo_code: z.string().trim().max(50).optional().nullable(),
-}).strict()
+}).strict().refine((val) => val.terms_accepted === true || val.ruo_accepted === true, {
+  message: "Please agree to the Terms of Sale and Privacy Policy before purchasing.",
+  path: ["terms_accepted"],
+})
 
 export function fail(message: string, status = 400): never {
   const error: any = new Error(message); error.status = status; throw error
@@ -92,7 +96,7 @@ export function toMinor(value: string | number): number {
 export function discounted(amount: number): number { return Math.floor((amount * 90 + 50) / 100) }
 export function assertEligibility(customer: any) {
   if (!customer?.has_account || customer.metadata?.compliance_ack !== true) {
-    fail("Complete the 18+ research-use declaration during signup before purchasing.", 403)
+    fail("Please accept the Terms of Sale and Privacy Policy at checkout before purchasing.", 403)
   }
 }
 export function assertProduct(approval: any, country: string, recurring: boolean) {

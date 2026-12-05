@@ -59,7 +59,7 @@ function mapMedusaOrderToReceipt(mo: any, customerProfile?: any): ReceiptData {
     return {
       id: it.id,
       title: it.title || "PEPTECH Product",
-      subtitle: it.variant_title || it.subtitle || it.product_description || "Laboratory RUO Grade",
+      subtitle: it.variant_title || it.subtitle || it.product_description || "Batch Verified · ≥99% Purity",
       price,
       quantity: it.quantity || 1,
       image: resolveProductImage(it),
@@ -299,7 +299,7 @@ function OrderReceiptContent() {
   if (!token) {
     return (
       <main className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
-        <p className="text-sm font-medium text-slate-600">Redirecting to laboratory account sign in…</p>
+        <p className="text-sm font-medium text-slate-600">Redirecting to account sign in…</p>
       </main>
     )
   }

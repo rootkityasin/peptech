@@ -36,7 +36,7 @@ export function ProductFormatSwitcher({
     {
       format: "freeze-dried-vial" as const,
       label: "Freeze-Dried Vial",
-      subtitle: "Lyophilised Research Vial",
+      subtitle: "Vacuum Lyophilised Vial",
       product: vial,
     },
   ]

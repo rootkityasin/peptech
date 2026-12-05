@@ -8,6 +8,8 @@ import {
   CustomerUpdatePayload,
   loginCustomer,
   registerCustomer,
+  sendAuthEmailCode,
+  verifyAuthEmailCode,
   getCustomerMe,
   updateCustomerMe,
   addCustomerAddress,
@@ -21,6 +23,9 @@ interface CustomerContextType {
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
+  sendEmailCode: (email: string, purpose?: "login" | "reset") => Promise<{ ok: boolean; cooldown_seconds: number; expires_in_seconds: number }>
+  loginWithEmailCode: (input: { email: string; code: string; first_name?: string; last_name?: string }) => Promise<void>
+  resetPasswordWithEmailCode: (input: { email: string; code: string; new_password: string }) => Promise<void>
   register: (payload: CustomerRegisterPayload) => Promise<void>
   logout: () => void
   updateProfile: (payload: CustomerUpdatePayload) => Promise<void>
@@ -119,23 +124,50 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     }
   }, [fetchCustomer])
 
+  const applyAuthSession = useCallback(async (authToken: string, initialCustomer?: Customer | null) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(TOKEN_KEY, authToken)
+    }
+    setToken(authToken)
+    if (initialCustomer) {
+      setSyncedCustomer(initialCustomer)
+      return
+    }
+    const data = await getCustomerMe(authToken)
+    setSyncedCustomer(data)
+  }, [setSyncedCustomer])
+
   const login = async (email: string, password: string) => {
     const receivedToken = await loginCustomer(email, password)
-    if (typeof window !== "undefined") {
-      localStorage.setItem(TOKEN_KEY, receivedToken)
-    }
-    setToken(receivedToken)
-    const data = await getCustomerMe(receivedToken)
-    setSyncedCustomer(data)
+    await applyAuthSession(receivedToken)
+  }
+
+  const sendEmailCode = async (email: string, purpose: "login" | "reset" = "login") => {
+    return sendAuthEmailCode(email, purpose)
+  }
+
+  const loginWithEmailCode = async (input: {
+    email: string
+    code: string
+    first_name?: string
+    last_name?: string
+  }) => {
+    const result = await verifyAuthEmailCode({ ...input, purpose: "login" })
+    await applyAuthSession(result.token, result.customer)
+  }
+
+  const resetPasswordWithEmailCode = async (input: {
+    email: string
+    code: string
+    new_password: string
+  }) => {
+    const result = await verifyAuthEmailCode({ ...input, purpose: "reset" })
+    await applyAuthSession(result.token, result.customer)
   }
 
   const register = async (payload: CustomerRegisterPayload) => {
     const result = await registerCustomer(payload)
-    if (typeof window !== "undefined") {
-      localStorage.setItem(TOKEN_KEY, result.token)
-    }
-    setToken(result.token)
-    setSyncedCustomer(result.customer)
+    await applyAuthSession(result.token, result.customer)
   }
 
   const logout = () => {
@@ -192,6 +224,9 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthenticated: !!customer,
         login,
+        sendEmailCode,
+        loginWithEmailCode,
+        resetPasswordWithEmailCode,
         register,
         logout,
         updateProfile,
