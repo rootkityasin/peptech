@@ -189,6 +189,45 @@ function isOrderPaymentSuccessful(order: any): boolean {
   return false;
 }
 
+const FALLBACK_SERVICES = [
+  { code: "AUTO", name: "AUTO — Default Account Rules (Recommended)", region: "ALL" },
+  { code: "TPN24", name: "TPN24 — Royal Mail Tracked 24 (OBA)", region: "UK" },
+  { code: "TPS48", name: "TPS48 — Royal Mail Tracked 48 (OBA)", region: "UK" },
+  { code: "SD1", name: "SD1 — Special Delivery Guaranteed by 1pm (£750)", region: "UK" },
+  { code: "SD4", name: "SD4 — Special Delivery Guaranteed by 9am (£750)", region: "UK" },
+  { code: "STL1", name: "STL1 — 1st Class Account Mail (OBA)", region: "UK" },
+  { code: "STL2", name: "STL2 — 2nd Class Account Mail (OBA)", region: "UK" },
+  { code: "OTA", name: "OTA — Royal Mail International Tracked (OBA)", region: "INTL" },
+  { code: "OTC", name: "OTC — Royal Mail International Tracked & Signed (OBA)", region: "INTL" },
+  { code: "OSA", name: "OSA — Royal Mail International Signed (OBA)", region: "INTL" },
+  { code: "OLA", name: "OLA — Royal Mail International Standard (OBA)", region: "INTL" },
+];
+
+function inferDefaultProfileId(items: any[] = []): string {
+  if (!Array.isArray(items) || items.length === 0) return "pen-set";
+  const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it?.quantity || 1)), 0);
+  const text = items
+    .map((it) => [it?.title, it?.variant_title, it?.product_title, it?.metadata?.format].filter(Boolean).join(" "))
+    .join(" ")
+    .toLowerCase();
+  if (totalQty > 2) return "multi-parcel";
+  if (text.includes("pen") || text.includes("starter") || text.includes("complete")) return "pen-set";
+  if (text.includes("refill") || text.includes("cartridge")) return "refill-letter";
+  if (text.includes("vial") || text.includes("freeze")) return "vials-letter";
+  return "pen-set";
+}
+
+function inferDefaultServiceCode(countryCode: string, shippingMethodName?: string): string {
+  const isUk = String(countryCode || "GB").toUpperCase() === "GB";
+  const lower = String(shippingMethodName || "").toLowerCase();
+  if (lower.includes("special delivery")) return "SD1";
+  if (lower.includes("tracked 48")) return "TPS48";
+  if (lower.includes("tracked 24")) return "TPN24";
+  if (lower.includes("tracked & signed")) return "OTC";
+  if (lower.includes("international tracked")) return "OTA";
+  return isUk ? "TPN24" : "OTA";
+}
+
 const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
   if (!order) {
     return null;
@@ -205,20 +244,31 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
   // Payment Status check
   const isPaid = isOrderPaymentSuccessful(order);
 
-  // Packaging Profiles State
+  // Packaging Profiles & Live OBA Services State
   const [profiles, setProfiles] = useState<PackagingProfile[]>(DEFAULT_PACKAGING_PROFILES);
-  const [selectedProfileId, setSelectedProfileId] = useState<string>("");
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(() => inferDefaultProfileId(order?.items));
+  const [services, setServices] = useState<Array<{ code: string; name: string; region?: string }>>(FALLBACK_SERVICES);
 
-  // Form State (Default to pen set specifications, but unselected profile)
-  const [serviceCode, setServiceCode] = useState("AUTO");
-  const [weightInGrams, setWeightInGrams] = useState(240);
-  const [packageFormat, setPackageFormat] = useState("smallParcel");
-  const [dimHeight, setDimHeight] = useState(80);
-  const [dimWidth, setDimWidth] = useState(160);
-  const [dimDepth, setDimDepth] = useState(220);
+  // Form State (Smart-defaulted from order items & destination)
+  const initialProfile = useMemo(() => {
+    const id = inferDefaultProfileId(order?.items);
+    return DEFAULT_PACKAGING_PROFILES.find((p) => p.id === id) || DEFAULT_PACKAGING_PROFILES[0];
+  }, [order?.items]);
+
+  const [serviceCode, setServiceCode] = useState(() =>
+    inferDefaultServiceCode(countryCode, order?.shipping_methods?.[0]?.name)
+  );
+  const [weightInGrams, setWeightInGrams] = useState(initialProfile.weightInGrams);
+  const [packageFormat, setPackageFormat] = useState(initialProfile.packageFormatIdentifier);
+  const [dimHeight, setDimHeight] = useState(initialProfile.dimensions.heightInMms);
+  const [dimWidth, setDimWidth] = useState(initialProfile.dimensions.widthInMms);
+  const [dimDepth, setDimDepth] = useState(initialProfile.dimensions.depthInMms);
   const [includeLabel, setIncludeLabel] = useState(true);
+  const [isSyncingId, setIsSyncingId] = useState<string | null>(null);
+  const [isDespatchingId, setIsDespatchingId] = useState<string | null>(null);
+  const [isManifesting, setIsManifesting] = useState(false);
 
-  // Fetch packaging profiles from backend API with localStorage fallback
+  // Fetch packaging profiles and live OBA services from backend API
   const fetchProfiles = async () => {
     try {
       const res = await adminFetch("/admin/custom/packaging-profiles", { credentials: "include" });
@@ -226,6 +276,14 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
         const data = await res.json();
         if (Array.isArray(data.profiles) && data.profiles.length > 0) {
           setProfiles(data.profiles);
+          const matched = data.profiles.find((p: PackagingProfile) => p.id === selectedProfileId);
+          if (matched) {
+            setWeightInGrams(matched.weightInGrams);
+            setPackageFormat(matched.packageFormatIdentifier);
+            setDimHeight(matched.dimensions.heightInMms);
+            setDimWidth(matched.dimensions.widthInMms);
+            setDimDepth(matched.dimensions.depthInMms);
+          }
           try {
             localStorage.setItem("peptech_packaging_profiles", JSON.stringify(data.profiles));
           } catch {}
@@ -244,8 +302,21 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
     } catch {}
   };
 
+  const fetchServices = async () => {
+    try {
+      const res = await adminFetch("/admin/custom/fulfillment", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          setServices(data.services);
+        }
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     fetchProfiles();
+    fetchServices();
   }, []);
 
   // When user selects a profile from the dropdown
@@ -260,6 +331,108 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
       setDimHeight(target.dimensions.heightInMms);
       setDimWidth(target.dimensions.widthInMms);
       setDimDepth(target.dimensions.depthInMms);
+    }
+  };
+
+  const handleSyncFulfillment = async (ful: any) => {
+    if (!order?.id) return;
+    const key = ful.id || ful.tracking_number || String(ful.order_identifier);
+    setIsSyncingId(key);
+    try {
+      const res = await adminFetch("/admin/custom/fulfillment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          action: "sync",
+          orderId: order.id,
+          orderIdentifier: ful.order_identifier,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.message || "Failed to sync Click & Drop status");
+
+      toast.success("Synced with Click & Drop", {
+        description: resData.trackingNumber
+          ? `Tracking: ${resData.trackingNumber} (${resData.status})`
+          : `Status: ${resData.status}`,
+      });
+      setTimeout(() => window.location.reload(), 600);
+    } catch (err: any) {
+      toast.error("Sync Failed", { description: err.message });
+    } finally {
+      setIsSyncingId(null);
+    }
+  };
+
+  const handleDespatchFulfillment = async (ful: any) => {
+    if (!order?.id) return;
+    const key = ful.id || ful.tracking_number || String(ful.order_identifier);
+    setIsDespatchingId(key);
+    try {
+      const res = await adminFetch("/admin/custom/fulfillment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          action: "despatch",
+          orderId: order.id,
+          orderIdentifier: ful.order_identifier,
+          trackingNumber: ful.tracking_number,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.message || "Failed to mark order despatched");
+
+      toast.success("Marked Despatched in Royal Mail", {
+        description: `Click & Drop Order #${resData.orderIdentifier} updated.`,
+      });
+      setTimeout(() => window.location.reload(), 600);
+    } catch (err: any) {
+      toast.error("Despatch Failed", { description: err.message });
+    } finally {
+      setIsDespatchingId(null);
+    }
+  };
+
+  const handleManifestOrders = async () => {
+    setIsManifesting(true);
+    try {
+      const res = await adminFetch("/admin/custom/fulfillment/manifest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({}),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.message || "Failed to manifest orders");
+
+      const firstManifest = resData.manifests?.[0];
+      if (!firstManifest?.manifestGuid) {
+        toast.info("No Eligible Orders to Manifest", {
+          description: "Orders must have postage/labels generated before manifesting.",
+        });
+        return;
+      }
+
+      toast.success("Manifest Submitted", {
+        description: `Manifest ${firstManifest.manifestGuid} created. Fetching PDF...`,
+      });
+
+      const pollRes = await adminFetch(
+        `/admin/custom/fulfillment/manifest?manifestGuid=${encodeURIComponent(firstManifest.manifestGuid)}`,
+        { credentials: "include" }
+      );
+      if (pollRes.ok) {
+        const pollData = await pollRes.json();
+        if (pollData.pdf) {
+          downloadPdf(pollData.pdf, `Royal-Mail-Manifest-${firstManifest.manifestGuid}.pdf`);
+        }
+      }
+    } catch (err: any) {
+      toast.error("Manifest Error", { description: err.message });
+    } finally {
+      setIsManifesting(false);
     }
   };
 
@@ -411,16 +584,29 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
           </Text>
         </div>
 
-        <Button
-          size="small"
-          variant="secondary"
-          onClick={() => {
-            setErrorMessage("");
-            setShowModal(true);
-          }}
-        >
-          Create Shipment
-        </Button>
+        <div className="flex items-center gap-x-2">
+          {fulfillments.length > 0 && (
+            <Button
+              size="small"
+              variant="secondary"
+              disabled={isManifesting}
+              isLoading={isManifesting}
+              onClick={handleManifestOrders}
+            >
+              Manifest Eligible
+            </Button>
+          )}
+          <Button
+            size="small"
+            variant="secondary"
+            onClick={() => {
+              setErrorMessage("");
+              setShowModal(true);
+            }}
+          >
+            Create Shipment
+          </Button>
+        </div>
       </div>
 
       {/* Payment Notice if Unpaid */}
@@ -530,6 +716,24 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
                     </Button>
                     <Button
                       size="small"
+                      variant="secondary"
+                      disabled={isSyncingId === (ful.id || ful.tracking_number || String(ful.order_identifier))}
+                      onClick={() => handleSyncFulfillment(ful)}
+                    >
+                      {isSyncingId === (ful.id || ful.tracking_number || String(ful.order_identifier)) ? "Syncing..." : "Sync Status"}
+                    </Button>
+                    {ful.status !== "despatched" && ful.status !== "manifested" && (
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        disabled={isDespatchingId === (ful.id || ful.tracking_number || String(ful.order_identifier))}
+                        onClick={() => handleDespatchFulfillment(ful)}
+                      >
+                        {isDespatchingId === (ful.id || ful.tracking_number || String(ful.order_identifier)) ? "Despatching..." : "Mark Despatched"}
+                      </Button>
+                    )}
+                    <Button
+                      size="small"
                       variant="danger"
                       disabled={isDeletingId === (ful.id || ful.tracking_number)}
                       onClick={() => handleDeleteFulfillment(ful)}
@@ -591,16 +795,11 @@ const OrderRoyalMailFulfillmentWidget = ({ data: order }: OrderWidgetProps) => {
                   onChange={(e) => setServiceCode(e.target.value)}
                   className="w-full h-8 px-2 text-xs rounded-md border border-ui-border-base bg-ui-bg-field text-ui-fg-base focus:border-ui-border-interactive focus:outline-none"
                 >
-                  <option value="AUTO">AUTO — Default Account Rules (Recommended)</option>
-                  <option value="OLP1">OLP1 — Royal Mail 24 (Online Postage)</option>
-                  <option value="OLP2">OLP2 — Royal Mail 48 (Online Postage)</option>
-                  <option value="TPN">TPN — Royal Mail Tracked 24 (OBA Contract)</option>
-                  <option value="TPS">TPS — Royal Mail Tracked 48 (OBA Contract)</option>
-                  <option value="TRM">TRM — Royal Mail Tracked 24 with Signature (OBA)</option>
-                  <option value="SD1">SD1 — Special Delivery Guaranteed by 1pm</option>
-                  <option value="OTA">OTA — Royal Mail International Tracked (OBA)</option>
-                  <option value="OTC">OTC — Royal Mail International Tracked &amp; Signed (OBA)</option>
-                  <option value="OLS">OLS — Royal Mail International Signed (OBA)</option>
+                  {services.map((svc) => (
+                    <option key={svc.code} value={svc.code}>
+                      {svc.code} — {svc.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
