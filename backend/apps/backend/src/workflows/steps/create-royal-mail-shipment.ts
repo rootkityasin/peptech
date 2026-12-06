@@ -1,34 +1,23 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import {
+  cancelOrderFulfillmentWorkflow,
   createOrderFulfillmentWorkflow,
-  createOrderShipmentWorkflow,
 } from "@medusajs/core-flows"
 import {
-  createClickAndDropOrder,
+  createClickAndDropDraftOrder,
   deleteClickAndDropOrder,
-  fetchClickAndDropLabel,
-  isClickAndDropConfigured,
-  normalizeRoyalMailServiceCode,
-  resolveCarrierName,
 } from "../../lib/commerce/royal-mail"
 import {
   fetchOrderWithPaymentDetails,
   getOrderPaymentStatusDisplay,
   isOrderPaymentSuccessful,
+  resolveConfiguredPackageFormat,
 } from "./royal-mail-order-helpers"
 
 export type CreateRoyalMailShipmentStepInput = {
   orderId: string
-  serviceCode?: string
-  weightInGrams?: number
   packageFormatIdentifier?: string
-  dimensions?: {
-    heightInMms?: number
-    widthInMms?: number
-    depthInMms?: number
-  }
-  includeLabelInResponse?: boolean
   locationId?: string
   shippingOptionId?: string
   items?: Array<{ id: string; quantity: number }>
@@ -36,112 +25,26 @@ export type CreateRoyalMailShipmentStepInput = {
   noNotification?: boolean
 }
 
+/**
+ * STEP 1 Workflow Step:
+ * Creates the order on Royal Mail Click & Drop in 'New' status (without postageDetails),
+ * verifies it via GET /orders/{orderIdentifier}, and creates the Medusa 2.0 Fulfillment.
+ */
 export const createRoyalMailShipmentStep = createStep(
   "create-royal-mail-shipment",
   async (input: CreateRoyalMailShipmentStepInput, { container }) => {
     const orderModule: any = container.resolve(Modules.ORDER)
     const order: any = await fetchOrderWithPaymentDetails(container, input.orderId)
 
-    if (!order) {
-      throw new MedusaError(MedusaError.Types.NOT_FOUND, `Order '${input.orderId}' not found`)
-    }
-
     if (!isOrderPaymentSuccessful(order)) {
       const currentStatus = getOrderPaymentStatusDisplay(order)
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        `Order payment status is '${currentStatus}'. Payment must be captured, authorized, or marked as paid before generating a shipping fulfillment label.`
+        `Order payment status is '${currentStatus}'. Payment must be captured or paid before creating a Royal Mail order.`
       )
     }
 
-    const shipping: any = order.shipping_address || {}
-    const countryCode = String(
-      shipping.country_code || order.metadata?.shipping_country_code || "GB"
-    )
-      .trim()
-      .toUpperCase()
-    const isUk = countryCode === "GB"
-
-    const requestedServiceCode = normalizeRoyalMailServiceCode(input.serviceCode || "AUTO")
-    const weightInGrams = Math.max(1, Number(input.weightInGrams || 240))
-    const packageFormatIdentifier = input.packageFormatIdentifier || "smallParcel"
-    const includeLabelInResponse = input.includeLabelInResponse !== false
-
-    const baseOrderRef = order.display_id ? `PEP-${order.display_id}` : String(order.id)
-    const existingFulfillments = Array.isArray(order.metadata?.fulfillments)
-      ? [...order.metadata.fulfillments]
-      : []
-    const orderRef =
-      existingFulfillments.length === 0
-        ? baseOrderRef
-        : `${baseOrderRef}-${existingFulfillments.length + 1}`
-
-    let trackingNumber = ""
-    let orderIdentifier: number | string = ""
-    let labelBase64 = ""
-    let labelErrors: any[] = []
-    let officialCarrierLabelReceived = false
-    let effectiveServiceCode = requestedServiceCode
-
-    if (isClickAndDropConfigured()) {
-      const cndResult = await createClickAndDropOrder({
-        order,
-        orderReference: orderRef,
-        serviceCode: requestedServiceCode,
-        weightInGrams,
-        packageFormatIdentifier,
-        dimensions: input.dimensions,
-        includeLabelInResponse,
-      })
-
-      effectiveServiceCode = cndResult.effectiveServiceCode
-      const createdOrder = cndResult.createdOrder
-      orderIdentifier = createdOrder?.orderIdentifier || `RM-ORD-${Date.now()}`
-      trackingNumber =
-        createdOrder?.trackingNumber ||
-        createdOrder?.packages?.[0]?.trackingNumber ||
-        ""
-      labelBase64 = createdOrder?.label || ""
-      labelErrors = Array.isArray(createdOrder?.labelErrors) ? [...createdOrder.labelErrors] : []
-      officialCarrierLabelReceived = Boolean(createdOrder?.label)
-
-      if (includeLabelInResponse && !labelBase64 && orderIdentifier) {
-        const fetchedLabel = await fetchClickAndDropLabel(orderIdentifier, {
-          documentType: "postageLabel",
-          includeReturnsLabel: false,
-          includeCN: !isUk,
-        })
-        if (fetchedLabel.labelBase64) {
-          labelBase64 = fetchedLabel.labelBase64
-          officialCarrierLabelReceived = true
-        }
-        if (fetchedLabel.errors.length > 0) {
-          labelErrors.push(...fetchedLabel.errors)
-        }
-      }
-
-      if (!officialCarrierLabelReceived && labelErrors.length === 0 && includeLabelInResponse) {
-        labelErrors.push({
-          code: "OBA_REQUIRED",
-          message:
-            "Royal Mail API label printing requires an active OBA account. Order was saved to Click & Drop.",
-        })
-      }
-    }
-
-    if (!orderIdentifier) {
-      orderIdentifier = Math.floor(10000000 + Math.random() * 90000000)
-    }
-
-    const carrierName = resolveCarrierName(effectiveServiceCode, isUk)
-    const trackingUrl = trackingNumber
-      ? `https://www.royalmail.com/track-your-item#/tracking-results/${trackingNumber}`
-      : undefined
-
-    const isOfficialLabel = officialCarrierLabelReceived
-    if (!isOfficialLabel) {
-      labelBase64 = ""
-    }
+    const pkg = await resolveConfiguredPackageFormat(container, input.packageFormatIdentifier)
 
     let itemsToFulfill: Array<{ id: string; quantity: number }> = []
     if (Array.isArray(input.items) && input.items.length > 0) {
@@ -166,130 +69,112 @@ export const createRoyalMailShipmentStep = createStep(
         .filter((it: any) => it.quantity > 0)
     }
 
-    let locationId = input.locationId
-    if (!locationId) {
-      try {
-        const stockLocationModule: any = container.resolve(Modules.STOCK_LOCATION)
-        const [locations] = await stockLocationModule.listStockLocations({}, { take: 1 })
-        if (locations?.id) {
-          locationId = locations.id
-        }
-      } catch {
-        locationId = undefined
-      }
-    }
-    if (!locationId) {
-      locationId = "sloc_01M2AQBJBGCFENNWHR7VJDHPCZ"
-    }
-
-    let shippingOptionId =
-      input.shippingOptionId || order.shipping_methods?.[0]?.shipping_option_id
-    if (!shippingOptionId) {
-      try {
-        const settings = await (container.resolve("peptechCommerce") as any).get("commerce_settings")
-        shippingOptionId = settings?.data?.shipping_option_id || null
-      } catch {
-        shippingOptionId = null
-      }
-    }
-    if (!shippingOptionId) {
+    if (itemsToFulfill.length === 0) {
       throw new MedusaError(
         MedusaError.Types.CONFLICT,
-        "No shipping option is recorded on this order. Set a default shipping option in Commerce settings before fulfilling."
+        "All items on this order are already fulfilled. Delete the existing fulfillment first if you need to recreate it."
       )
     }
 
-    let createdFulfillment: any = null
-    if (itemsToFulfill.length > 0) {
-      try {
-        const { result: fResult } = await createOrderFulfillmentWorkflow(container).run({
-          input: {
-            order_id: order.id,
-            items: itemsToFulfill,
-            location_id: locationId,
-            shipping_option_id: shippingOptionId,
-            no_notification: input.noNotification === true,
-            metadata: {
-              carrier: carrierName,
-              service_code: effectiveServiceCode,
-              tracking_number: trackingNumber,
-              tracking_url: trackingUrl,
-              royal_mail_order_identifier: orderIdentifier,
-              shipping_label_pdf: labelBase64,
-              is_official_carrier_label: isOfficialLabel,
-            },
-          },
-        })
-        createdFulfillment = fResult
+    const ledger: any = container.resolve("peptechCommerce")
+    const commerceSettings = await ledger.get("commerce_settings")
 
-        if (createdFulfillment?.id) {
-          try {
-            await createOrderShipmentWorkflow(container).run({
-              input: {
-                order_id: order.id,
-                fulfillment_id: createdFulfillment.id,
-                items: itemsToFulfill,
-                labels: trackingNumber
-                  ? [
-                      {
-                        tracking_number: trackingNumber,
-                        tracking_url: trackingUrl || "",
-                        label_url: labelBase64
-                          ? `/admin/custom/fulfillment?orderIdentifier=${orderIdentifier}&format=pdf`
-                          : trackingUrl || "",
-                      },
-                    ]
-                  : [],
-                no_notification: input.noNotification === true,
-                metadata: {
-                  carrier: carrierName,
-                  service_code: effectiveServiceCode,
-                  royal_mail_order_identifier: orderIdentifier,
-                  shipping_label_pdf: labelBase64,
-                },
-              },
-            })
-          } catch (shipErr: any) {
-            console.warn("[FULFILLMENT SHIPMENT STEP WARN]:", shipErr.message)
-          }
-        }
-      } catch (flowErr: any) {
-        console.warn("[MEDUSA FULFILLMENT WORKFLOW WARN]:", flowErr.message)
-      }
+    let locationId = input.locationId || commerceSettings?.data?.location_id
+    if (!locationId) {
+      const stockLocationModule: any = container.resolve(Modules.STOCK_LOCATION)
+      const [firstLoc] = await stockLocationModule.listStockLocations({}, { take: 1 })
+      locationId = firstLoc?.id
+    }
+    if (!locationId) {
+      throw new MedusaError(
+        MedusaError.Types.CONFLICT,
+        "No stock location configured in Medusa. Create a Stock Location under Settings → Locations before fulfilling."
+      )
     }
 
-    const shippedAt = new Date().toISOString()
+    const shippingOptionId =
+      input.shippingOptionId ||
+      order.shipping_methods?.[0]?.shipping_option_id ||
+      commerceSettings?.data?.shipping_option_id
+    if (!shippingOptionId) {
+      throw new MedusaError(
+        MedusaError.Types.CONFLICT,
+        "No shipping option is associated with this order."
+      )
+    }
+
+    const existingFulfillments = Array.isArray(order.metadata?.fulfillments)
+      ? [...order.metadata.fulfillments]
+      : []
+    const baseOrderRef = order.display_id ? `PEP-${order.display_id}` : String(order.id)
+    const orderReference =
+      existingFulfillments.length === 0
+        ? baseOrderRef
+        : `${baseOrderRef}-${existingFulfillments.length + 1}`
+
+    const draft = await createClickAndDropDraftOrder({
+      order,
+      orderReference,
+      packageFormatIdentifier: pkg.packageFormatIdentifier,
+      weightInGrams: pkg.weightInGrams,
+      dimensions: pkg.dimensions,
+    })
+
+    let createdFulfillment: any
+    try {
+      const { result: fResult } = await createOrderFulfillmentWorkflow(container).run({
+        input: {
+          order_id: order.id,
+          items: itemsToFulfill,
+          location_id: locationId,
+          shipping_option_id: shippingOptionId,
+          no_notification: input.noNotification !== false,
+          metadata: {
+            royal_mail_order_identifier: draft.orderIdentifier,
+            order_reference: draft.orderReference,
+            package_format: pkg.packageFormatIdentifier,
+            package_format_label: pkg.label,
+            weight_in_grams: pkg.weightInGrams,
+            dimensions: pkg.dimensions,
+            status: "order_created",
+            step1_verified_at: draft.verifiedAt,
+          },
+        },
+      })
+      createdFulfillment = fResult
+    } catch (err: any) {
+      await deleteClickAndDropOrder(draft.orderIdentifier).catch(() => {})
+      throw new MedusaError(
+        MedusaError.Types.CONFLICT,
+        err?.message || "Failed to create Medusa order fulfillment."
+      )
+    }
+
     const newFulfillmentObj = {
-      id:
-        createdFulfillment?.id ||
-        `${order.display_id || order.id}-RM${existingFulfillments.length + 1}`,
-      order_reference: orderRef,
-      carrier: carrierName,
-      service_code: effectiveServiceCode,
-      tracking_number: trackingNumber,
-      tracking_url: trackingUrl,
-      order_identifier: orderIdentifier,
-      weight_in_grams: weightInGrams,
-      package_format: packageFormatIdentifier,
-      shipping_label_pdf: labelBase64,
-      shipped_at: shippedAt,
-      status: "fulfilled",
-      is_official_carrier_label: isOfficialLabel,
-      label_errors: labelErrors.length > 0 ? labelErrors : undefined,
+      id: createdFulfillment.id,
+      order_reference: draft.orderReference,
+      carrier: "Royal Mail Click & Drop (Awaiting Postage)",
+      service_code: "",
+      tracking_number: "",
+      tracking_url: null,
+      order_identifier: draft.orderIdentifier,
+      package_format: pkg.packageFormatIdentifier,
+      package_format_label: pkg.label,
+      weight_in_grams: pkg.weightInGrams,
+      dimensions: pkg.dimensions,
+      shipping_label_pdf: "",
+      created_at: draft.createdOn,
+      step1_verified_at: draft.verifiedAt,
+      status: "order_created",
+      is_official_carrier_label: false,
     }
 
     await orderModule.updateOrders(order.id, {
       metadata: {
         ...(order.metadata || {}),
-        fulfillment_status: "fulfilled",
-        tracking_number: trackingNumber,
-        tracking_url: trackingUrl,
-        shipping_carrier: carrierName,
-        shipping_service_code: effectiveServiceCode,
-        shipping_label_pdf: labelBase64,
-        royal_mail_order_identifier: orderIdentifier,
-        is_official_carrier_label: isOfficialLabel,
-        label_errors: labelErrors.length > 0 ? labelErrors : undefined,
+        fulfillment_status: "order_created",
+        royal_mail_order_identifier: draft.orderIdentifier,
+        label_errors: null,
         fulfillments: [...existingFulfillments, newFulfillmentObj],
       },
     })
@@ -298,28 +183,38 @@ export const createRoyalMailShipmentStep = createStep(
       {
         success: true,
         orderId: order.id,
-        fulfillmentId: createdFulfillment?.id,
-        orderReference: orderRef,
-        carrier: carrierName,
-        serviceCode: effectiveServiceCode,
-        trackingNumber,
-        trackingUrl,
-        labelBase64,
-        orderIdentifier,
-        shippedAt,
-        isOfficialCarrierLabel: isOfficialLabel,
-        labelErrors: labelErrors.length > 0 ? labelErrors : undefined,
-        portalUrl: "https://business.parcel.royalmail.com/orders",
+        fulfillmentId: createdFulfillment.id,
+        orderReference: draft.orderReference,
+        orderIdentifier: draft.orderIdentifier,
+        packageFormatIdentifier: pkg.packageFormatIdentifier,
+        packageFormatLabel: pkg.label,
+        weightInGrams: pkg.weightInGrams,
+        dimensions: pkg.dimensions,
+        createdOn: draft.createdOn,
+        verifiedAt: draft.verifiedAt,
+        status: "order_created",
       },
       {
         orderId: order.id,
-        orderIdentifier: isClickAndDropConfigured() ? orderIdentifier : undefined,
+        fulfillmentId: createdFulfillment.id,
+        orderIdentifier: draft.orderIdentifier,
       }
     )
   },
-  async (compensation) => {
-    if (compensation?.orderIdentifier) {
+  async (compensation, { container }) => {
+    if (!compensation) return
+    if (compensation.orderIdentifier) {
       await deleteClickAndDropOrder(compensation.orderIdentifier).catch(() => {})
+    }
+    if (compensation.fulfillmentId && compensation.orderId) {
+      await cancelOrderFulfillmentWorkflow(container)
+        .run({
+          input: {
+            order_id: compensation.orderId,
+            fulfillment_id: compensation.fulfillmentId,
+          },
+        })
+        .catch(() => {})
     }
   }
 )

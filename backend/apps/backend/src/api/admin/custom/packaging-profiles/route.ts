@@ -1,205 +1,135 @@
-import type { AuthenticatedMedusaRequest, MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { operator } from "../../../../lib/commerce/http";
-import * as fs from "fs";
-import * as path from "path";
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaError } from "@medusajs/framework/utils"
+import { z } from "@medusajs/framework/zod"
+import { commerce, endpoint, operator } from "../../../../lib/commerce/http"
+import {
+  buildPackageFormatProfiles,
+  getPackageFormatDefinition,
+  validatePackageSpec,
+} from "../../../../lib/commerce/royal-mail"
 
-export interface PackagingProfile {
-  id: string;
-  name: string;
-  packageFormatIdentifier: string;
-  packageFormatLabel?: string;
-  weightInGrams: number;
-  dimensions: {
-    heightInMms: number;
-    widthInMms: number;
-    depthInMms: number;
-  };
-  isSystem?: boolean;
-  createdAt?: string;
+export const PACKAGE_FORMATS_RECORD_ID = "royal_mail_package_formats"
+
+const saveFormatSchema = z.object({
+  packageFormatIdentifier: z.string().trim().min(1),
+  weightInGrams: z.coerce.number().int().positive(),
+  dimensions: z.object({
+    heightInMms: z.coerce.number().int().positive(),
+    widthInMms: z.coerce.number().int().positive(),
+    depthInMms: z.coerce.number().int().positive(),
+  }),
+  isDefault: z.boolean().optional(),
+})
+
+export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
+  return endpoint(res, async () => {
+    operator(req)
+    const record = await commerce(req).get(PACKAGE_FORMATS_RECORD_ID)
+    const formats = buildPackageFormatProfiles(record?.data?.formats)
+    return { formats }
+  })
 }
 
-export const DEFAULT_PACKAGING_PROFILES: PackagingProfile[] = [
-  {
-    id: "pen-set",
-    name: "Complete Pen Set Box",
-    packageFormatIdentifier: "smallParcel",
-    packageFormatLabel: "Small Parcel",
-    weightInGrams: 240,
-    dimensions: {
-      heightInMms: 80,
-      widthInMms: 160,
-      depthInMms: 220,
-    },
-    isSystem: true,
-  },
-  {
-    id: "vials-letter",
-    name: "Freeze-Dried Vials Box",
-    packageFormatIdentifier: "largeLetter",
-    packageFormatLabel: "Large Letter",
-    weightInGrams: 95,
-    dimensions: {
-      heightInMms: 24,
-      widthInMms: 125,
-      depthInMms: 185,
-    },
-    isSystem: true,
-  },
-  {
-    id: "refill-letter",
-    name: "Refill Cartridge Box",
-    packageFormatIdentifier: "largeLetter",
-    packageFormatLabel: "Large Letter",
-    weightInGrams: 110,
-    dimensions: {
-      heightInMms: 25,
-      widthInMms: 120,
-      depthInMms: 160,
-    },
-    isSystem: true,
-  },
-  {
-    id: "multi-parcel",
-    name: "Multi-Item / Cold-Chain Kit",
-    packageFormatIdentifier: "mediumParcel",
-    packageFormatLabel: "Medium Parcel",
-    weightInGrams: 520,
-    dimensions: {
-      heightInMms: 140,
-      widthInMms: 220,
-      depthInMms: 300,
-    },
-    isSystem: true,
-  },
-];
-
-const DATA_DIR = path.resolve(process.cwd(), "data");
-const DATA_FILE = path.resolve(DATA_DIR, "packaging-profiles.json");
-
-function ensureDataFile(): PackagingProfile[] {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (!fs.existsSync(DATA_FILE)) {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(DEFAULT_PACKAGING_PROFILES, null, 2), "utf8");
-      return DEFAULT_PACKAGING_PROFILES;
-    }
-    const raw = fs.readFileSync(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-    return DEFAULT_PACKAGING_PROFILES;
-  } catch (err) {
-    console.error("[Packaging Profiles] Error reading profiles file:", err);
-    return DEFAULT_PACKAGING_PROFILES;
-  }
-}
-
-function saveDataFile(profiles: PackagingProfile[]): void {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(profiles, null, 2), "utf8");
-  } catch (err) {
-    console.error("[Packaging Profiles] Error writing profiles file:", err);
-  }
-}
-
-// GET /admin/custom/packaging-profiles - Retrieve all packaging profiles
-export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  try {
-    const profiles = ensureDataFile();
-    return res.status(200).json({ profiles });
-  } catch (err: any) {
-    return res.status(500).json({ message: err.message || "Failed to load packaging profiles" });
-  }
-}
-
-// POST /admin/custom/packaging-profiles - Create or update a packaging profile
-export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  try {
-    operator(req as AuthenticatedMedusaRequest);
-    const { id, name, packageFormatIdentifier, weightInGrams, dimensions } = req.body as any;
-
-    if (!name || typeof name !== "string" || !name.trim()) {
-      return res.status(400).json({ message: "Profile name is required." });
+export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
+  return endpoint(res, async () => {
+    const admin = operator(req)
+    const parsed = saveFormatSchema.safeParse(req.body)
+    if (!parsed.success) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        parsed.error.issues.map((i) => i.message).join("; ") || "Invalid package format payload."
+      )
     }
 
-    const currentProfiles = ensureDataFile();
+    const { packageFormatIdentifier, weightInGrams, dimensions, isDefault } = parsed.data
+    validatePackageSpec(packageFormatIdentifier, weightInGrams, dimensions)
 
-    // If existing ID is provided, UPDATE in place
-    if (id) {
-      const idx = currentProfiles.findIndex((p) => p.id === id);
-      if (idx >= 0) {
-        const updatedProfile: PackagingProfile = {
-          ...currentProfiles[idx],
-          name: name.trim(),
-          packageFormatIdentifier: packageFormatIdentifier || currentProfiles[idx].packageFormatIdentifier,
-          weightInGrams: Math.max(1, Number(weightInGrams) || currentProfiles[idx].weightInGrams),
-          dimensions: {
-            heightInMms: Math.max(1, Number(dimensions?.heightInMms) || currentProfiles[idx].dimensions.heightInMms),
-            widthInMms: Math.max(1, Number(dimensions?.widthInMms) || currentProfiles[idx].dimensions.widthInMms),
-            depthInMms: Math.max(1, Number(dimensions?.depthInMms) || currentProfiles[idx].dimensions.depthInMms),
-          },
-        };
-        currentProfiles[idx] = updatedProfile;
-        saveDataFile(currentProfiles);
-        return res.status(200).json({ success: true, profile: updatedProfile, profiles: currentProfiles });
+    const ledger = commerce(req)
+    return ledger.locked(PACKAGE_FORMATS_RECORD_ID, async () => {
+      let record = await ledger.get(PACKAGE_FORMATS_RECORD_ID)
+      if (!record) {
+        record = await ledger.create({
+          id: PACKAGE_FORMATS_RECORD_ID,
+          kind: "settings",
+          profile: "royal_mail_packaging",
+          owner_id: null,
+          state: "enabled",
+          data: { formats: {} },
+        })
       }
-    }
 
-    // Otherwise CREATE new profile
-    const newId = "pkg-" + Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 6);
-    const newProfile: PackagingProfile = {
-      id: newId,
-      name: name.trim(),
-      packageFormatIdentifier: packageFormatIdentifier || "smallParcel",
-      weightInGrams: Math.max(1, Number(weightInGrams) || 240),
-      dimensions: {
-        heightInMms: Math.max(1, Number(dimensions?.heightInMms) || 80),
-        widthInMms: Math.max(1, Number(dimensions?.widthInMms) || 160),
-        depthInMms: Math.max(1, Number(dimensions?.depthInMms) || 220),
-      },
-      isSystem: false,
-      createdAt: new Date().toISOString(),
-    };
+      const existingFormats: Record<string, any> = { ...(record.data?.formats || {}) }
 
-    const updated = [...currentProfiles, newProfile];
-    saveDataFile(updated);
+      if (isDefault === true) {
+        for (const key of Object.keys(existingFormats)) {
+          existingFormats[key] = { ...existingFormats[key], isDefault: false }
+        }
+      }
 
-    return res.status(201).json({ success: true, profile: newProfile, profiles: updated });
-  } catch (err: any) {
-    return res.status(err.status || 500).json({ message: err.message || "Failed to save packaging profile" });
-  }
+      existingFormats[packageFormatIdentifier] = {
+        weightInGrams,
+        dimensions,
+        isDefault: isDefault ?? Boolean(existingFormats[packageFormatIdentifier]?.isDefault),
+      }
+
+      record.data = {
+        ...record.data,
+        formats: existingFormats,
+        reviewer: admin,
+      }
+
+      await ledger.audit(record.id, admin, "royal-mail-package-format-save", {
+        packageFormatIdentifier,
+        weightInGrams,
+        dimensions,
+        isDefault,
+      })
+      const saved = await ledger.save(record)
+
+      return {
+        formats: buildPackageFormatProfiles(saved.data?.formats),
+      }
+    })
+  })
 }
 
-// DELETE /admin/custom/packaging-profiles - Delete a packaging profile or reset to defaults
-export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
-  try {
-    operator(req as AuthenticatedMedusaRequest);
-    const action = req.query?.action as string;
-    if (action === "reset") {
-      saveDataFile(DEFAULT_PACKAGING_PROFILES);
-      return res.status(200).json({ success: true, profiles: DEFAULT_PACKAGING_PROFILES });
-    }
+export async function DELETE(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
+  return endpoint(res, async () => {
+    const admin = operator(req)
+    const action = String(req.query?.action || "").trim()
+    const formatId = String(req.query?.packageFormatIdentifier || "").trim()
 
-    const id = (req.query?.id || (req.body as any)?.id) as string;
-    if (!id) {
-      return res.status(400).json({ message: "Profile ID is required for deletion." });
-    }
+    const ledger = commerce(req)
+    return ledger.locked(PACKAGE_FORMATS_RECORD_ID, async () => {
+      const record = await ledger.get(PACKAGE_FORMATS_RECORD_ID)
+      if (!record) {
+        return { formats: buildPackageFormatProfiles(null) }
+      }
 
-    const currentProfiles = ensureDataFile();
-    const updated = currentProfiles.filter((p) => p.id !== id);
+      if (action === "reset") {
+        record.data = { formats: {}, reviewer: admin }
+        await ledger.audit(record.id, admin, "royal-mail-package-format-reset-all", {})
+        const saved = await ledger.save(record)
+        return { formats: buildPackageFormatProfiles(saved.data?.formats) }
+      }
 
-    // Keep at least one profile if all were deleted
-    const finalProfiles = updated.length > 0 ? updated : DEFAULT_PACKAGING_PROFILES;
-    saveDataFile(finalProfiles);
+      if (!formatId) {
+        throw new MedusaError(
+          MedusaError.Types.INVALID_DATA,
+          "packageFormatIdentifier query parameter is required."
+        )
+      }
 
-    return res.status(200).json({ success: true, profiles: finalProfiles });
-  } catch (err: any) {
-    return res.status(err.status || 500).json({ message: err.message || "Failed to delete packaging profile" });
-  }
+      getPackageFormatDefinition(formatId)
+      const nextFormats = { ...(record.data?.formats || {}) }
+      delete nextFormats[formatId]
+      record.data = { ...record.data, formats: nextFormats, reviewer: admin }
+
+      await ledger.audit(record.id, admin, "royal-mail-package-format-reset-one", {
+        packageFormatIdentifier: formatId,
+      })
+      const saved = await ledger.save(record)
+      return { formats: buildPackageFormatProfiles(saved.data?.formats) }
+    })
+  })
 }

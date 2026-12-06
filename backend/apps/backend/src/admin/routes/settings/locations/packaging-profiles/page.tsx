@@ -1,459 +1,342 @@
-import { adminFetch as fetch } from "../../../../lib/sdk";
-import { Container, Heading, Text, Button, Input, Label, Badge, Table, Drawer, toast } from "@medusajs/ui";
-import { useState, useEffect } from "react";
+import { adminFetch } from "../../../../lib/sdk"
+import {
+  Badge,
+  Button,
+  Container,
+  Drawer,
+  Heading,
+  Input,
+  Label,
+  Switch,
+  Table,
+  Text,
+  Toaster,
+  toast,
+} from "@medusajs/ui"
+import { useEffect, useState } from "react"
 
-export interface PackagingProfile {
-  id: string;
-  name: string;
-  packageFormatIdentifier: string;
-  packageFormatLabel?: string;
-  weightInGrams: number;
+export interface PackageFormatProfile {
+  packageFormatIdentifier: string
+  label: string
+  weightInGrams: number
   dimensions: {
-    heightInMms: number;
-    widthInMms: number;
-    depthInMms: number;
-  };
-  isSystem?: boolean;
-  createdAt?: string;
+    heightInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  maxWeightInGrams: number
+  maxDimensions: {
+    lengthInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  isDefault: boolean
 }
 
-const DEFAULT_PACKAGING_PROFILES: PackagingProfile[] = [
-  {
-    id: "pen-set",
-    name: "Complete Pen Set Box",
-    packageFormatIdentifier: "smallParcel",
-    packageFormatLabel: "Small Parcel",
-    weightInGrams: 240,
-    dimensions: { heightInMms: 80, widthInMms: 160, depthInMms: 220 },
-    isSystem: true,
-  },
-  {
-    id: "vials-letter",
-    name: "Freeze-Dried Vials Box",
-    packageFormatIdentifier: "largeLetter",
-    packageFormatLabel: "Large Letter",
-    weightInGrams: 95,
-    dimensions: { heightInMms: 24, widthInMms: 125, depthInMms: 185 },
-    isSystem: true,
-  },
-  {
-    id: "refill-letter",
-    name: "Refill Cartridge Box",
-    packageFormatIdentifier: "largeLetter",
-    packageFormatLabel: "Large Letter",
-    weightInGrams: 110,
-    dimensions: { heightInMms: 25, widthInMms: 120, depthInMms: 160 },
-    isSystem: true,
-  },
-  {
-    id: "multi-parcel",
-    name: "Multi-Item / Cold-Chain Kit",
-    packageFormatIdentifier: "mediumParcel",
-    packageFormatLabel: "Medium Parcel",
-    weightInGrams: 520,
-    dimensions: { heightInMms: 140, widthInMms: 220, depthInMms: 300 },
-    isSystem: true,
-  },
-];
-
 const PackagingProfilesPage = () => {
-  const [profiles, setProfiles] = useState<PackagingProfile[]>(DEFAULT_PACKAGING_PROFILES);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formats, setFormats] = useState<PackageFormatProfile[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [editing, setEditing] = useState<PackageFormatProfile | null>(null)
 
-  // Form State
-  const [name, setName] = useState("");
-  const [packageFormat, setPackageFormat] = useState("smallParcel");
-  const [weight, setWeight] = useState(240);
-  const [h, setH] = useState(80);
-  const [w, setW] = useState(160);
-  const [d, setD] = useState(220);
-  const [isSaving, setIsSaving] = useState(false);
+  const [weight, setWeight] = useState(240)
+  const [height, setHeight] = useState(80)
+  const [width, setWidth] = useState(160)
+  const [depth, setDepth] = useState(220)
+  const [isDefault, setIsDefault] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
-  const loadProfiles = async () => {
-    setIsLoading(true);
+  const loadFormats = async () => {
+    setIsLoading(true)
     try {
-      const res = await fetch("/admin/custom/packaging-profiles", { credentials: "include" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.profiles) && data.profiles.length > 0) {
-          setProfiles(data.profiles);
-          try {
-            localStorage.setItem("peptech_packaging_profiles", JSON.stringify(data.profiles));
-          } catch {}
-          return;
-        }
+      const res = await adminFetch("/admin/custom/packaging-profiles")
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data?.message || "Failed to load Royal Mail package formats.")
       }
-    } catch {}
-    try {
-      const local = localStorage.getItem("peptech_packaging_profiles");
-      if (local) {
-        const parsed = JSON.parse(local);
-        if (Array.isArray(parsed) && parsed.length > 0) setProfiles(parsed);
-      }
-    } catch {}
-    setIsLoading(false);
-  };
+      setFormats(Array.isArray(data?.formats) ? data.formats : [])
+    } catch (err: any) {
+      toast.error("Failed to load package formats", {
+        description: err?.message || "Could not retrieve saved package configurations.",
+      })
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
-    loadProfiles();
-  }, []);
+    void loadFormats()
+  }, [])
 
-  const openCreate = () => {
-    setEditingId(null);
-    setName("");
-    setPackageFormat("smallParcel");
-    setWeight(240);
-    setH(80);
-    setW(160);
-    setD(220);
-    setIsDrawerOpen(true);
-  };
+  const openConfigure = (fmt: PackageFormatProfile) => {
+    setEditing(fmt)
+    setWeight(fmt.weightInGrams)
+    setHeight(fmt.dimensions.heightInMms)
+    setWidth(fmt.dimensions.widthInMms)
+    setDepth(fmt.dimensions.depthInMms)
+    setIsDefault(fmt.isDefault)
+  }
 
-  const startEdit = (p: PackagingProfile) => {
-    setEditingId(p.id);
-    setName(p.name);
-    setPackageFormat(p.packageFormatIdentifier);
-    setWeight(p.weightInGrams);
-    setH(p.dimensions?.heightInMms || 80);
-    setW(p.dimensions?.widthInMms || 160);
-    setD(p.dimensions?.depthInMms || 220);
-    setIsDrawerOpen(true);
-  };
-
-  const closeDrawer = () => {
-    setIsDrawerOpen(false);
-    setEditingId(null);
-    setName("");
-    setPackageFormat("smallParcel");
-    setWeight(240);
-    setH(80);
-    setW(160);
-    setD(220);
-  };
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) {
-      toast.error("Validation Error", { description: "Please enter a profile name." });
-      return;
-    }
-    setIsSaving(true);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editing) return
+    setIsSaving(true)
 
     try {
-      const payload: any = {
-        name: name.trim(),
-        packageFormatIdentifier: packageFormat,
-        weightInGrams: Number(weight) || 240,
-        dimensions: {
-          heightInMms: Number(h) || 80,
-          widthInMms: Number(w) || 160,
-          depthInMms: Number(d) || 220,
-        },
-      };
-
-      if (editingId) {
-        payload.id = editingId;
-      }
-
-      const res = await fetch("/admin/custom/packaging-profiles", {
+      const res = await adminFetch("/admin/custom/packaging-profiles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
+        body: JSON.stringify({
+          packageFormatIdentifier: editing.packageFormatIdentifier,
+          weightInGrams: Number(weight),
+          dimensions: {
+            heightInMms: Number(height),
+            widthInMms: Number(width),
+            depthInMms: Number(depth),
+          },
+          isDefault,
+        }),
+      })
 
-      const data = await res.json();
+      const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.message || "Failed to save packaging profile.");
+        throw new Error(data?.message || "Failed to save package format.")
       }
 
-      if (Array.isArray(data.profiles)) {
-        setProfiles(data.profiles);
-        try {
-          localStorage.setItem("peptech_packaging_profiles", JSON.stringify(data.profiles));
-        } catch {}
-      }
-
-      toast.success(editingId ? "Profile Updated" : "Profile Created", {
-        description: `Successfully saved "${name.trim()}".`,
-      });
-      closeDrawer();
+      setFormats(Array.isArray(data?.formats) ? data.formats : [])
+      setEditing(null)
+      toast.success("Package format saved", {
+        description: `Updated preset weight and dimensions for ${editing.label}.`,
+      })
     } catch (err: any) {
-      toast.error("Error Saving Profile", {
-        description: err.message || "An unexpected error occurred.",
-      });
+      toast.error("Save failed", {
+        description: err?.message || "Invalid dimensions or weight for this Royal Mail format.",
+      })
     } finally {
-      setIsSaving(false);
+      setIsSaving(false)
     }
-  };
+  }
 
-  const handleDeleteProfile = async (id: string, profileName: string) => {
-    if (!confirm(`Are you sure you want to delete the packaging profile "${profileName}"?`)) {
-      return;
-    }
-
+  const handleResetFormat = async (fmt: PackageFormatProfile) => {
+    setIsSaving(true)
     try {
-      const res = await fetch(`/admin/custom/packaging-profiles?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-
-      const data = await res.json();
+      const res = await adminFetch(
+        `/admin/custom/packaging-profiles?packageFormatIdentifier=${encodeURIComponent(fmt.packageFormatIdentifier)}`,
+        { method: "DELETE" }
+      )
+      const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.message || "Failed to delete packaging profile.");
+        throw new Error(data?.message || "Failed to reset package format.")
       }
-
-      if (Array.isArray(data.profiles)) {
-        setProfiles(data.profiles);
-        try {
-          localStorage.setItem("peptech_packaging_profiles", JSON.stringify(data.profiles));
-        } catch {}
-      }
-      if (editingId === id) {
-        closeDrawer();
-      }
-      toast.success("Profile Deleted", {
-        description: `Deleted "${profileName}".`,
-      });
+      setFormats(Array.isArray(data?.formats) ? data.formats : [])
+      toast.success("Reset to Royal Mail baseline", {
+        description: `${fmt.label} dimensions and weight restored.`,
+      })
     } catch (err: any) {
-      toast.error("Error Deleting Profile", {
-        description: err.message || "Could not delete profile.",
-      });
-    }
-  };
-
-  const handleResetDefaults = async () => {
-    if (!confirm("Reset packaging profiles back to PEPTECH standard factory defaults?")) return;
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/admin/custom/packaging-profiles?action=reset`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.profiles)) {
-        setProfiles(data.profiles);
-        try {
-          localStorage.setItem("peptech_packaging_profiles", JSON.stringify(data.profiles));
-        } catch {}
-        closeDrawer();
-        toast.success("Profiles Reset", {
-          description: "Packaging profiles reset to standard factory defaults.",
-        });
-      }
-    } catch (err: any) {
-      toast.error("Reset Failed", {
-        description: err.message || "Failed to reset profiles.",
-      });
+      toast.error("Reset failed", { description: err?.message })
     } finally {
-      setIsLoading(false);
+      setIsSaving(false)
     }
-  };
+  }
 
   return (
-    <div className="flex flex-col gap-y-3">
+    <div className="flex flex-col gap-y-4">
+      <Toaster />
       <Container className="divide-y p-0">
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4">
-          <div>
-            <Heading>Packaging Profiles</Heading>
-            <Text className="text-ui-fg-subtle" size="small">
-              Configure reusable box dimensions, gross weight presets, and Royal Mail formats
+          <div className="flex flex-col gap-y-1">
+            <Heading level="h1">Packaging Profiles</Heading>
+            <Text size="small" className="text-ui-fg-subtle">
+              Each Packaging Profile corresponds to a Royal Mail Package Format with your configured dimensions and gross weight.
             </Text>
           </div>
-          <div className="flex items-center gap-x-2">
-            <Button
-              size="small"
-              variant="secondary"
-              onClick={handleResetDefaults}
-              disabled={isLoading}
-            >
-              Reset to Defaults
-            </Button>
-            <Button
-              size="small"
-              variant="secondary"
-              onClick={loadProfiles}
-              disabled={isLoading}
-            >
-              Refresh
-            </Button>
-            <Button
-              size="small"
-              variant="primary"
-              onClick={openCreate}
-            >
-              Create
-            </Button>
-          </div>
+          <Button
+            size="small"
+            variant="secondary"
+            disabled={isLoading || isSaving}
+            onClick={() => void loadFormats()}
+          >
+            {isLoading ? "Loading..." : "Refresh"}
+          </Button>
         </div>
 
-        {/* Existing Profiles Table */}
-        <Table>
-          <Table.Header>
-            <Table.Row>
-              <Table.HeaderCell>Name</Table.HeaderCell>
-              <Table.HeaderCell>Package Format</Table.HeaderCell>
-              <Table.HeaderCell>Gross Weight</Table.HeaderCell>
-              <Table.HeaderCell>Dimensions (H × W × D)</Table.HeaderCell>
-              <Table.HeaderCell>Type</Table.HeaderCell>
-              <Table.HeaderCell className="text-right">Actions</Table.HeaderCell>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {profiles.map((p) => (
-              <Table.Row key={p.id}>
-                <Table.Cell className="font-medium text-ui-fg-base">
-                  {p.name}
-                </Table.Cell>
-                <Table.Cell>
-                  <Badge color="blue" size="2xsmall">
-                    {p.packageFormatLabel || p.packageFormatIdentifier}
-                  </Badge>
-                </Table.Cell>
-                <Table.Cell className="text-ui-fg-subtle">
-                  {p.weightInGrams} g
-                </Table.Cell>
-                <Table.Cell className="text-ui-fg-subtle">
-                  {p.dimensions.heightInMms} × {p.dimensions.widthInMms} × {p.dimensions.depthInMms} mm
-                </Table.Cell>
-                <Table.Cell>
-                  {p.isSystem ? (
-                    <Badge color="grey" size="2xsmall">
-                      Default Preset
-                    </Badge>
-                  ) : (
-                    <Badge color="green" size="2xsmall">
-                      Custom
-                    </Badge>
-                  )}
-                </Table.Cell>
-                <Table.Cell className="text-right">
-                  <div className="flex items-center justify-end gap-x-2">
-                    <Button
-                      size="small"
-                      variant="secondary"
-                      onClick={() => startEdit(p)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      size="small"
-                      variant="secondary"
-                      className="text-ui-fg-error hover:text-ui-fg-error"
-                      onClick={() => handleDeleteProfile(p.id, p.name)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </Table.Cell>
+        {isLoading ? (
+          <div className="px-6 py-8 text-center">
+            <Text size="small" className="text-ui-fg-subtle">
+              Loading Royal Mail package formats...
+            </Text>
+          </div>
+        ) : (
+          <Table>
+            <Table.Header>
+              <Table.Row>
+                <Table.HeaderCell>Packaging Profile (Format)</Table.HeaderCell>
+                <Table.HeaderCell>API Identifier</Table.HeaderCell>
+                <Table.HeaderCell>Configured Weight</Table.HeaderCell>
+                <Table.HeaderCell>Configured Dimensions (H × W × D)</Table.HeaderCell>
+                <Table.HeaderCell>Royal Mail Max Limit</Table.HeaderCell>
+                <Table.HeaderCell className="text-right">Actions</Table.HeaderCell>
               </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+            </Table.Header>
+            <Table.Body>
+              {formats.map((fmt) => (
+                <Table.Row key={fmt.packageFormatIdentifier}>
+                  <Table.Cell>
+                    <div className="flex items-center gap-x-2">
+                      <Text size="small" weight="plus">
+                        {fmt.label}
+                      </Text>
+                      {fmt.isDefault && (
+                        <Badge color="green" size="2xsmall">
+                          Default
+                        </Badge>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Badge size="2xsmall" color="grey">
+                      {fmt.packageFormatIdentifier}
+                    </Badge>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Text size="small">{fmt.weightInGrams} g</Text>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Text size="small">
+                      {fmt.dimensions.heightInMms} × {fmt.dimensions.widthInMms} ×{" "}
+                      {fmt.dimensions.depthInMms} mm
+                    </Text>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Text size="small" className="text-ui-fg-subtle">
+                      ≤ {fmt.maxWeightInGrams.toLocaleString()} g •{" "}
+                      {fmt.maxDimensions.lengthInMms} × {fmt.maxDimensions.widthInMms} ×{" "}
+                      {fmt.maxDimensions.depthInMms} mm
+                    </Text>
+                  </Table.Cell>
+                  <Table.Cell className="text-right">
+                    <div className="flex items-center justify-end gap-x-2">
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        disabled={isSaving}
+                        onClick={() => openConfigure(fmt)}
+                      >
+                        Configure
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="transparent"
+                        disabled={isSaving}
+                        onClick={() => void handleResetFormat(fmt)}
+                      >
+                        Reset
+                      </Button>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
+        )}
       </Container>
 
-      {/* Create / Edit Drawer */}
-      <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
+      <Drawer open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <Drawer.Content className="flex flex-col">
           <Drawer.Header>
             <Drawer.Title asChild>
-              <Heading>
-                {editingId ? "Edit Packaging Profile" : "Create Packaging Profile"}
-              </Heading>
+              <Heading>Configure {editing?.label}</Heading>
             </Drawer.Title>
             <Drawer.Description asChild>
-              <Text className="text-ui-fg-subtle" size="small">
-                {editingId
-                  ? "Update preset dimensions, packaging format, and gross weight."
-                  : "Add a custom packaging specification for Royal Mail fulfillment."}
+              <Text size="small" className="text-ui-fg-subtle">
+                Royal Mail identifier: {editing?.packageFormatIdentifier} • Max{" "}
+                {editing?.maxWeightInGrams.toLocaleString()} g (
+                {editing?.maxDimensions.lengthInMms} × {editing?.maxDimensions.widthInMms} ×{" "}
+                {editing?.maxDimensions.depthInMms} mm)
               </Text>
             </Drawer.Description>
           </Drawer.Header>
 
-          <form onSubmit={handleSaveProfile} className="flex flex-1 flex-col justify-between overflow-y-auto">
+          <form onSubmit={handleSave} className="flex flex-1 flex-col justify-between overflow-y-auto">
             <Drawer.Body className="flex flex-1 flex-col gap-y-4 p-6 overflow-y-auto">
               <div className="flex flex-col gap-y-2">
-                <Label weight="plus" size="small">
-                  Profile Name
+                <Label size="small" weight="plus">
+                  Package Format Label
                 </Label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. 5x Vial Cold Pack Mailer"
-                  required
-                  autoFocus
-                />
+                <Input value={editing?.label || ""} disabled />
               </div>
 
               <div className="flex flex-col gap-y-2">
-                <Label weight="plus" size="small">
-                  Royal Mail Package Format
-                </Label>
-                <select
-                  value={packageFormat}
-                  onChange={(e) => setPackageFormat(e.target.value)}
-                  className="w-full h-8 px-2 text-xs rounded-md border border-ui-border-base bg-ui-bg-field text-ui-fg-base focus:border-ui-border-interactive focus:outline-none"
-                >
-                  <option value="smallParcel">Small Parcel (Cold-Chain Box)</option>
-                  <option value="largeLetter">Large Letter (Vial Box)</option>
-                  <option value="mediumParcel">Medium Parcel</option>
-                  <option value="parcel">Parcel</option>
-                  <option value="largeParcel">Large Parcel</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-y-2">
-                <Label weight="plus" size="small">
-                  Gross Weight (grams)
+                <Label size="small" weight="plus">
+                  Preset Gross Weight (grams)
                 </Label>
                 <Input
                   type="number"
+                  min={1}
+                  max={editing?.maxWeightInGrams || 30000}
                   value={weight}
-                  onChange={(e) => setWeight(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                  placeholder="240"
+                  onChange={(e) => setWeight(parseInt(e.target.value, 10) || 0)}
                   required
                 />
               </div>
 
               <div className="flex flex-col gap-y-2">
-                <Label weight="plus" size="small">
-                  Outer Dimensions (H × W × D mm)
+                <Label size="small" weight="plus">
+                  Preset Outer Dimensions (H × W × D mm)
                 </Label>
                 <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <span className="text-[11px] text-ui-fg-muted mb-1 block">Height (H)</span>
+                  <div className="flex flex-col gap-y-1">
+                    <Text size="xsmall" className="text-ui-fg-subtle">
+                      Height (mm)
+                    </Text>
                     <Input
                       type="number"
-                      value={h}
-                      onChange={(e) => setH(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      placeholder="80"
+                      min={1}
+                      value={height}
+                      onChange={(e) => setHeight(parseInt(e.target.value, 10) || 0)}
                       required
                     />
                   </div>
-                  <div>
-                    <span className="text-[11px] text-ui-fg-muted mb-1 block">Width (W)</span>
+                  <div className="flex flex-col gap-y-1">
+                    <Text size="xsmall" className="text-ui-fg-subtle">
+                      Width (mm)
+                    </Text>
                     <Input
                       type="number"
-                      value={w}
-                      onChange={(e) => setW(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      placeholder="160"
+                      min={1}
+                      value={width}
+                      onChange={(e) => setWidth(parseInt(e.target.value, 10) || 0)}
                       required
                     />
                   </div>
-                  <div>
-                    <span className="text-[11px] text-ui-fg-muted mb-1 block">Depth (D)</span>
+                  <div className="flex flex-col gap-y-1">
+                    <Text size="xsmall" className="text-ui-fg-subtle">
+                      Depth (mm)
+                    </Text>
                     <Input
                       type="number"
-                      value={d}
-                      onChange={(e) => setD(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      placeholder="220"
+                      min={1}
+                      value={depth}
+                      onChange={(e) => setDepth(parseInt(e.target.value, 10) || 0)}
                       required
                     />
                   </div>
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between rounded-md border border-ui-border-base bg-ui-bg-subtle p-3">
+                <div className="flex flex-col gap-y-0.5">
+                  <Label htmlFor="default-format-switch" size="small" weight="plus">
+                    Default Package Format
+                  </Label>
+                  <Text size="xsmall" className="text-ui-fg-subtle">
+                    Pre-select {editing?.label} automatically when opening fulfillment.
+                  </Text>
+                </div>
+                <Switch
+                  id="default-format-switch"
+                  checked={isDefault}
+                  onCheckedChange={setIsDefault}
+                />
               </div>
             </Drawer.Body>
 
@@ -463,21 +346,15 @@ const PackagingProfilesPage = () => {
                   Cancel
                 </Button>
               </Drawer.Close>
-              <Button
-                variant="primary"
-                size="small"
-                type="submit"
-                isLoading={isSaving}
-                disabled={isSaving || !name.trim()}
-              >
-                {editingId ? "Save Changes" : "Create Profile"}
+              <Button variant="primary" size="small" type="submit" isLoading={isSaving}>
+                Save Preset
               </Button>
             </Drawer.Footer>
           </form>
         </Drawer.Content>
       </Drawer>
     </div>
-  );
+  )
 }
 
 export default PackagingProfilesPage

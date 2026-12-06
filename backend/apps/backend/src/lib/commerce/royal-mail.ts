@@ -1,55 +1,235 @@
-import { MedusaError } from "@medusajs/framework/utils"
+import { defaultCountries, MedusaError } from "@medusajs/framework/utils"
 
 export const DEFAULT_CLICK_AND_DROP_URL = "https://api.parcel.royalmail.com/api/v1"
 
-export const SERVICE_NAMES: Record<string, string> = {
-  AUTO: "Royal Mail (Click & Drop Automatic Rules)",
-  TPN24: "Royal Mail Tracked 24",
-  TPS48: "Royal Mail Tracked 48",
-  TPN: "Royal Mail Tracked 24",
-  TPS: "Royal Mail Tracked 48",
-  TRM: "Royal Mail Tracked 24 (Signature)",
-  TRN: "Royal Mail Tracked 48 (Signature)",
-  SD1: "Special Delivery Guaranteed by 1pm (£750)",
-  SD2: "Special Delivery Guaranteed by 1pm (£1000)",
-  SD3: "Special Delivery Guaranteed by 1pm (£2500)",
-  SD4: "Special Delivery Guaranteed by 9am (£750)",
-  STL1: "1st Class Account Mail",
-  STL2: "2nd Class Account Mail",
-  OLP1: "Royal Mail 24 (Online Postage)",
-  OLP2: "Royal Mail 48 (Online Postage)",
-  BPL1: "Royal Mail 1st Class",
-  BPL2: "Royal Mail 2nd Class",
-  BPR1: "Royal Mail 1st Class Signed For",
-  BPR2: "Royal Mail 2nd Class Signed For",
-  OTA: "Royal Mail International Tracked (OBA)",
-  OTC: "Royal Mail International Tracked & Signed (OBA)",
-  OSA: "Royal Mail International Signed (OBA)",
-  OLA: "Royal Mail International Standard (OBA)",
-  OLS: "Royal Mail International Economy (OBA)",
-  MP7: "International Business Parcel Tracked",
-  MPR: "International Business Parcel Tracked DDP",
-  TSS: "Tracked Returns 48",
+export type RoyalMailPackageFormatId =
+  | "parcel"
+  | "largeLetter"
+  | "letter"
+  | "smallParcel"
+  | "mediumParcel"
+  | "documents"
+
+export interface PackageFormatDefinition {
+  packageFormatIdentifier: RoyalMailPackageFormatId
+  apiQueryFormat: "Parcel" | "LargeLetter" | "Letter" | "SmallParcel" | "MediumParcel" | "Documents"
+  label: string
+  maxWeightInGrams: number
+  maxDimensions: {
+    lengthInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  defaultWeightInGrams: number
+  defaultDimensions: {
+    heightInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  defaultIsPrimary?: boolean
 }
 
-export const FALLBACK_OBA_SERVICES = [
-  { code: "AUTO", name: "Auto (Click & Drop Rules / Default)", region: "ALL", is_default: true },
-  { code: "TPN24", name: "Royal Mail Tracked 24 (OBA)", region: "UK" },
-  { code: "TPS48", name: "Royal Mail Tracked 48 (OBA)", region: "UK" },
-  { code: "SD1", name: "Special Delivery Guaranteed by 1pm (£750)", region: "UK" },
-  { code: "SD4", name: "Special Delivery Guaranteed by 9am (£750)", region: "UK" },
-  { code: "STL1", name: "1st Class Account Mail (OBA)", region: "UK" },
-  { code: "STL2", name: "2nd Class Account Mail (OBA)", region: "UK" },
-  { code: "OTA", name: "International Tracked On Account (OBA)", region: "INTL" },
-  { code: "OTC", name: "International Tracked & Signed On Account (OBA)", region: "INTL" },
-  { code: "OSA", name: "International Signed On Account (OBA)", region: "INTL" },
-  { code: "OLA", name: "International Standard On Account (OBA)", region: "INTL" },
-  { code: "MPR", name: "International Business Parcel Tracked DDP (OBA)", region: "INTL" },
-]
+export const ROYAL_MAIL_PACKAGE_FORMATS: readonly PackageFormatDefinition[] = [
+  {
+    packageFormatIdentifier: "parcel",
+    apiQueryFormat: "Parcel",
+    label: "Parcel",
+    maxWeightInGrams: 30000,
+    maxDimensions: { lengthInMms: 610, widthInMms: 460, depthInMms: 460 },
+    defaultWeightInGrams: 240,
+    defaultDimensions: { heightInMms: 80, widthInMms: 160, depthInMms: 220 },
+    defaultIsPrimary: true,
+  },
+  {
+    packageFormatIdentifier: "largeLetter",
+    apiQueryFormat: "LargeLetter",
+    label: "Large Letter",
+    maxWeightInGrams: 750,
+    maxDimensions: { lengthInMms: 353, widthInMms: 250, depthInMms: 25 },
+    defaultWeightInGrams: 95,
+    defaultDimensions: { heightInMms: 24, widthInMms: 125, depthInMms: 185 },
+  },
+  {
+    packageFormatIdentifier: "letter",
+    apiQueryFormat: "Letter",
+    label: "Letter",
+    maxWeightInGrams: 100,
+    maxDimensions: { lengthInMms: 240, widthInMms: 165, depthInMms: 5 },
+    defaultWeightInGrams: 50,
+    defaultDimensions: { heightInMms: 5, widthInMms: 110, depthInMms: 220 },
+  },
+  {
+    packageFormatIdentifier: "smallParcel",
+    apiQueryFormat: "SmallParcel",
+    label: "Small Parcel",
+    maxWeightInGrams: 2000,
+    maxDimensions: { lengthInMms: 450, widthInMms: 350, depthInMms: 160 },
+    defaultWeightInGrams: 240,
+    defaultDimensions: { heightInMms: 80, widthInMms: 160, depthInMms: 220 },
+  },
+  {
+    packageFormatIdentifier: "mediumParcel",
+    apiQueryFormat: "MediumParcel",
+    label: "Medium Parcel",
+    maxWeightInGrams: 20000,
+    maxDimensions: { lengthInMms: 610, widthInMms: 460, depthInMms: 460 },
+    defaultWeightInGrams: 520,
+    defaultDimensions: { heightInMms: 140, widthInMms: 220, depthInMms: 300 },
+  },
+  {
+    packageFormatIdentifier: "documents",
+    apiQueryFormat: "Documents",
+    label: "Documents",
+    maxWeightInGrams: 2000,
+    maxDimensions: { lengthInMms: 353, widthInMms: 250, depthInMms: 25 },
+    defaultWeightInGrams: 100,
+    defaultDimensions: { heightInMms: 10, widthInMms: 160, depthInMms: 230 },
+  },
+] as const
+
+export interface PackageFormatProfile {
+  packageFormatIdentifier: RoyalMailPackageFormatId
+  label: string
+  weightInGrams: number
+  dimensions: {
+    heightInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  maxWeightInGrams: number
+  maxDimensions: {
+    lengthInMms: number
+    widthInMms: number
+    depthInMms: number
+  }
+  isDefault: boolean
+}
+
+export function buildPackageFormatProfiles(
+  savedOverrides?: Record<
+    string,
+    {
+      weightInGrams?: number
+      dimensions?: { heightInMms?: number; widthInMms?: number; depthInMms?: number }
+      isDefault?: boolean
+    }
+  > | null
+): PackageFormatProfile[] {
+  const overrides = savedOverrides || {}
+  const explicitDefault = Object.entries(overrides).find(([, v]) => v?.isDefault === true)?.[0]
+
+  return ROYAL_MAIL_PACKAGE_FORMATS.map((def) => {
+    const ov = overrides[def.packageFormatIdentifier]
+    return {
+      packageFormatIdentifier: def.packageFormatIdentifier,
+      label: def.label,
+      weightInGrams: Number(ov?.weightInGrams ?? def.defaultWeightInGrams),
+      dimensions: {
+        heightInMms: Number(ov?.dimensions?.heightInMms ?? def.defaultDimensions.heightInMms),
+        widthInMms: Number(ov?.dimensions?.widthInMms ?? def.defaultDimensions.widthInMms),
+        depthInMms: Number(ov?.dimensions?.depthInMms ?? def.defaultDimensions.depthInMms),
+      },
+      maxWeightInGrams: def.maxWeightInGrams,
+      maxDimensions: { ...def.maxDimensions },
+      isDefault: explicitDefault
+        ? def.packageFormatIdentifier === explicitDefault
+        : Boolean(def.defaultIsPrimary),
+    }
+  })
+}
+
+export function getPackageFormatDefinition(
+  packageFormatIdentifier: string
+): PackageFormatDefinition {
+  const def = ROYAL_MAIL_PACKAGE_FORMATS.find(
+    (f) => f.packageFormatIdentifier === packageFormatIdentifier
+  )
+  if (!def) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Unsupported Royal Mail packageFormatIdentifier '${packageFormatIdentifier}'. Allowed values: ${ROYAL_MAIL_PACKAGE_FORMATS.map((f) => f.packageFormatIdentifier).join(", ")}`
+    )
+  }
+  return def
+}
+
+export function validatePackageSpec(
+  packageFormatIdentifier: string,
+  weightInGrams: number,
+  dimensions?: { heightInMms: number; widthInMms: number; depthInMms: number }
+): PackageFormatDefinition {
+  const def = getPackageFormatDefinition(packageFormatIdentifier)
+  const weight = Math.round(Number(weightInGrams))
+
+  if (!Number.isFinite(weight) || weight < 1 || weight > def.maxWeightInGrams) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Weight ${weightInGrams}g is outside Royal Mail limits for '${def.label}' (1g – ${def.maxWeightInGrams}g).`
+    )
+  }
+
+  if (dimensions) {
+    const h = Math.round(Number(dimensions.heightInMms))
+    const w = Math.round(Number(dimensions.widthInMms))
+    const d = Math.round(Number(dimensions.depthInMms))
+    if (!Number.isFinite(h) || !Number.isFinite(w) || !Number.isFinite(d) || h < 1 || w < 1 || d < 1) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Package dimensions (heightInMms, widthInMms, depthInMms) must be positive integers."
+      )
+    }
+
+    const givenSorted = [h, w, d].sort((a, b) => b - a)
+    const maxSorted = [
+      def.maxDimensions.lengthInMms,
+      def.maxDimensions.widthInMms,
+      def.maxDimensions.depthInMms,
+    ].sort((a, b) => b - a)
+
+    if (
+      givenSorted[0] > maxSorted[0] ||
+      givenSorted[1] > maxSorted[1] ||
+      givenSorted[2] > maxSorted[2]
+    ) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `Dimensions ${h}×${w}×${d}mm exceed Royal Mail maximum for '${def.label}' (${def.maxDimensions.lengthInMms}×${def.maxDimensions.widthInMms}×${def.maxDimensions.depthInMms}mm).`
+      )
+    }
+  }
+
+  return def
+}
+
+export function resolveIsoCountry(countryCode: string): { alpha2: string; alpha3: string } {
+  const clean = String(countryCode || "").trim().toUpperCase()
+  const matched = defaultCountries.find((c) => c.alpha2 === clean || c.alpha3 === clean)
+  if (!matched) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Unrecognized destination country code '${countryCode}'.`
+    )
+  }
+  return { alpha2: matched.alpha2, alpha3: matched.alpha3 }
+}
+
+export function toIsoAlpha3(countryCode: string): string {
+  return resolveIsoCountry(countryCode).alpha3
+}
+
+export function isMobilePhoneForSms(phone: string | null | undefined, countryCode: string): boolean {
+  if (!phone) return false
+  const compact = String(phone).replace(/[\s()-]/g, "")
+  if (String(countryCode).trim().toUpperCase() === "GB") {
+    return /^(?:07\d{9}|\+?447\d{9})$/.test(compact)
+  }
+  return /^\+?[1-9]\d{7,14}$/.test(compact)
+}
 
 export interface RoyalMailConfig {
   baseUrl: string
   token: string
+  defaultServiceRegisterCode?: string
 }
 
 export interface RoyalMailCarrier {
@@ -63,106 +243,65 @@ export interface RoyalMailCarrier {
 export interface RoyalMailServiceOption {
   code: string
   name: string
-  region: "ALL" | "UK" | "INTL"
-  is_default?: boolean
-  carrierName?: string
+  carrierServiceGuid: string
+  carrierGuid: string
+  shippingAccountName: string
 }
 
-export interface CreateShipmentInput {
+export interface BaseOrderPayloadInput {
   order: any
   orderReference: string
-  serviceCode?: string
-  weightInGrams?: number
-  packageFormatIdentifier?: string
+  weightInGrams: number
+  packageFormatIdentifier: RoyalMailPackageFormatId
   dimensions?: {
-    heightInMms?: number
-    widthInMms?: number
-    depthInMms?: number
+    heightInMms: number
+    widthInMms: number
+    depthInMms: number
   }
-  includeLabelInResponse?: boolean
-  shippingAccountName?: string
   specialInstructions?: string
 }
 
+export interface ApplyPostagePayloadInput extends BaseOrderPayloadInput {
+  serviceCode: string
+  serviceRegisterCode?: string
+  shippingAccountName?: string
+  existingOrderIdentifier?: string | number
+}
+
 export function getRoyalMailConfig(env: NodeJS.ProcessEnv = process.env): RoyalMailConfig {
-  const baseUrl = (env.ROYAL_MAIL_CLICK_AND_DROP_URL || DEFAULT_CLICK_AND_DROP_URL).replace(/\/+$/, "")
-  const token = (env.CLICKANDDROP_AUTH_KEY || env.CLICKANDDROP_AUTH_KYE || "").trim()
-  return { baseUrl, token }
+  const baseUrl = (env.ROYAL_MAIL_CLICK_AND_DROP_URL || DEFAULT_CLICK_AND_DROP_URL).replace(
+    /\/+$/,
+    ""
+  )
+  const token = (env.CLICKANDDROP_AUTH_KEY || "").trim()
+  const defaultServiceRegisterCode = (env.ROYAL_MAIL_SERVICE_REGISTER_CODE || "").trim() || undefined
+  return { baseUrl, token, defaultServiceRegisterCode }
 }
 
-export function isClickAndDropConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(getRoyalMailConfig(env).token)
-}
-
-/**
- * Normalizes legacy short service codes (TPN/TPS) to OBA account service codes (TPN24/TPS48).
- */
-export function normalizeRoyalMailServiceCode(code?: string | null): string {
-  const upper = String(code || "AUTO").trim().toUpperCase()
-  if (upper === "TPN") return "TPN24"
-  if (upper === "TPS") return "TPS48"
-  return upper || "AUTO"
-}
-
-export function normalizePackageFormatForService(
-  packageFormatIdentifier?: string | null,
-  serviceCode?: string | null
-): string {
-  const format = String(packageFormatIdentifier || "parcel").trim()
-  const code = normalizeRoyalMailServiceCode(serviceCode)
-  const trackedParcelServices = new Set(["TPN24", "TPS48", "TRM", "TRN", "MP7", "MPR"])
-  if (
-    trackedParcelServices.has(code) &&
-    ["smallParcel", "mediumParcel", "largeParcel"].includes(format)
-  ) {
-    return "parcel"
+export function requireRoyalMailConfig(env: NodeJS.ProcessEnv = process.env): RoyalMailConfig {
+  const cfg = getRoyalMailConfig(env)
+  if (!cfg.token) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Royal Mail Click & Drop API key (CLICKANDDROP_AUTH_KEY) is not configured."
+    )
   }
-  return format || "parcel"
-}
-export function resolveCarrierName(serviceCode: string, isUk: boolean): string {
-  const normalized = normalizeRoyalMailServiceCode(serviceCode)
-  return SERVICE_NAMES[normalized] || (isUk ? "Royal Mail Tracked 24" : "Royal Mail International Tracked")
+  return cfg
 }
 
 export function formatOrderIdentifierPath(identifier: string | number): string {
   const raw = String(identifier).trim()
+  if (!raw) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Royal Mail orderIdentifier is required."
+    )
+  }
   if (/^\d+$/.test(raw)) {
     return raw
   }
   const clean = raw.replace(/^"+|"+$/g, "")
   return encodeURIComponent(`"${clean}"`)
-}
-
-export function suggestServiceCode(countryCode: string, shippingMethodName?: string | null): string {
-  const isUk = String(countryCode || "GB").trim().toUpperCase() === "GB"
-  const name = String(shippingMethodName || "").toLowerCase()
-
-  if (name.includes("special delivery")) return "SD1"
-  if (name.includes("tracked 48")) return "TPS48"
-  if (name.includes("tracked 24")) return "TPN24"
-  if (name.includes("tracked & signed") || name.includes("tracked and signed")) return "OTC"
-  if (name.includes("international tracked")) return "OTA"
-
-  return isUk ? "TPN24" : "OTA"
-}
-
-export function suggestPackagingProfileId(items: any[] = []): string {
-  if (!Array.isArray(items) || items.length === 0) return "pen-set"
-  const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it?.quantity || 1)), 0)
-  const text = items
-    .map((it) =>
-      [it?.title, it?.variant_title, it?.product_title, it?.handle, it?.metadata?.format, it?.metadata?.category]
-        .filter(Boolean)
-        .join(" ")
-    )
-    .join(" ")
-    .toLowerCase()
-
-  if (totalQty > 2) return "multi-parcel"
-  if (text.includes("pen") || text.includes("starter") || text.includes("complete")) return "pen-set"
-  if (text.includes("refill") || text.includes("cartridge")) return "refill-letter"
-  if (text.includes("vial") || text.includes("freeze")) return "vials-letter"
-  return "pen-set"
 }
 
 function roundCurrency(value: unknown): number {
@@ -171,157 +310,18 @@ function roundCurrency(value: unknown): number {
   return Math.round(num * 100) / 100
 }
 
-export function buildClickAndDropOrderPayload(input: CreateShipmentInput) {
-  const {
-    order,
-    orderReference,
-    serviceCode = "AUTO",
-    weightInGrams = 240,
-    packageFormatIdentifier = "smallParcel",
-    dimensions,
-    includeLabelInResponse = true,
-    shippingAccountName,
-    specialInstructions,
-  } = input
-
-  const shipping = order?.shipping_address || {}
-  const countryCode = String(
-    shipping.country_code || order?.metadata?.shipping_country_code || "GB"
-  )
-    .trim()
-    .toUpperCase()
-  const isUk = countryCode === "GB"
-  const normalizedCode = normalizeRoyalMailServiceCode(serviceCode)
-  const isAuto = !normalizedCode || normalizedCode === "AUTO"
-  const isOlp = normalizedCode === "OLP1" || normalizedCode === "OLP2"
-
-  const postageDetails = isAuto
-    ? undefined
-    : {
-        serviceCode: normalizedCode,
-        ...(shippingAccountName ? { shippingAccountName: shippingAccountName.slice(0, 50) } : {}),
-        sendNotificationsTo: "recipient" as const,
-        receiveEmailNotification: !isOlp && Boolean(order?.email),
-        receiveSmsNotification: Boolean(shipping.phone && !isOlp),
-      }
-
-  const rawShippingAmount = order?.shipping_methods?.[0]?.amount
-  const shippingCostCharged =
-    rawShippingAmount !== undefined && rawShippingAmount !== null
-      ? roundCurrency(rawShippingAmount)
-      : isUk
-        ? 4.95
-        : 15.0
-
-  const totalWeight = Math.min(30000, Math.max(1, Math.round(Number(weightInGrams) || 240)))
-  const items = Array.isArray(order?.items) ? order.items : []
-  const totalItemUnits = items.reduce((sum: number, it: any) => sum + Math.max(1, Number(it?.quantity || 1)), 0)
-  const perUnitWeight = totalItemUnits > 0 ? Math.max(1, Math.round(totalWeight / totalItemUnits)) : totalWeight
-
-  const contents = items.map((it: any) => ({
-    name: String(it?.title || "PEPTECH Precision Research Kit").slice(0, 800),
-    SKU: String(it?.variant_sku || it?.metadata?.sku || "PEP-LAB-01").slice(0, 100),
-    quantity: Math.max(1, Math.round(Number(it?.quantity || 1))),
-    unitValue: roundCurrency(it?.unit_price ?? 0),
-    unitWeightInGrams: perUnitWeight,
-    customsDescription: "Precision research kit and sterile lab supply".slice(0, 255),
-    customsCode: "29371900",
-    originCountryCode: "GB",
-    ...(!isUk ? { customsDeclarationCategory: "saleOfGoods" as const } : {}),
-  }))
-
-  const fullName =
-    `${shipping.first_name || ""} ${shipping.last_name || ""}`.trim() ||
-    order?.email?.split("@")[0] ||
-    "Customer"
-
-  return {
-    items: [
-      {
-        orderReference: String(orderReference).slice(0, 40),
-        orderDate: order?.created_at
-          ? new Date(order.created_at).toISOString()
-          : new Date().toISOString(),
-        subtotal: roundCurrency(order?.subtotal ?? order?.total ?? 0),
-        shippingCostCharged,
-        total: roundCurrency(order?.total ?? 0),
-        currencyCode: String(order?.currency_code || "GBP").toUpperCase().slice(0, 3),
-        ...(!isUk ? { customsDeclarationCategory: "eCommerceSaleOfGoods" as const } : {}),
-        ...(specialInstructions ? { specialInstructions: String(specialInstructions).slice(0, 500) } : {}),
-        recipient: {
-          address: {
-            fullName: fullName.slice(0, 100),
-            ...(shipping.company ? { companyName: String(shipping.company).slice(0, 100) } : {}),
-            addressLine1: String(shipping.address_1 || "Delivery Address on File").slice(0, 100),
-            ...(shipping.address_2 ? { addressLine2: String(shipping.address_2).slice(0, 100) } : {}),
-            city: String(shipping.city || "").slice(0, 100),
-            ...(shipping.province ? { county: String(shipping.province).slice(0, 100) } : {}),
-            postcode: String(shipping.postal_code || "").slice(0, 20),
-            countryCode,
-          },
-          ...(shipping.phone ? { phoneNumber: String(shipping.phone).slice(0, 25) } : {}),
-          ...(order?.email ? { emailAddress: String(order.email).slice(0, 254) } : {}),
-        },
-        packages: [
-          {
-            weightInGrams: totalWeight,
-            packageFormatIdentifier: normalizePackageFormatForService(
-              packageFormatIdentifier,
-              normalizedCode
-            ),
-            ...(dimensions
-              ? {
-                  dimensions: {
-                    heightInMms: Math.max(1, Math.round(Number(dimensions.heightInMms || 80))),
-                    widthInMms: Math.max(1, Math.round(Number(dimensions.widthInMms || 160))),
-                    depthInMms: Math.max(1, Math.round(Number(dimensions.depthInMms || 220))),
-                  },
-                }
-              : {}),
-            contents,
-          },
-        ],
-        ...(postageDetails ? { postageDetails } : {}),
-        label: {
-          includeLabelInResponse: Boolean(includeLabelInResponse),
-          includeCN: !isUk,
-          includeReturnsLabel: false,
-        },
-      },
-    ],
-  }
-}
-
-export function clearRoyalMailServicesCache() {
-  cachedServices = null
-}
-
-let cachedServices: { fetchedAt: number; services: RoyalMailServiceOption[]; shippingAccountName?: string } | null = null
-const SERVICES_CACHE_TTL_MS = 5 * 60 * 1000
-
-function classifyServiceRegion(code: string, name: string): "UK" | "INTL" {
-  const lower = name.toLowerCase()
-  if (
-    lower.includes("international") ||
-    lower.includes("intl") ||
-    code.startsWith("OT") ||
-    code.startsWith("OL") ||
-    code.startsWith("OS") ||
-    code.startsWith("MP") ||
-    code.startsWith("HV") ||
-    code.startsWith("BY") ||
-    code === "BZU"
-  ) {
-    return "INTL"
-  }
-  return "UK"
+export interface FetchServicesQuery {
+  countryCode?: string
+  postcode?: string
+  packageFormatIdentifier?: string
+  weightInGrams?: number
+  shippingAccountName?: string
 }
 
 export async function fetchRoyalMailCarriers(
   env: NodeJS.ProcessEnv = process.env
 ): Promise<RoyalMailCarrier[]> {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) return []
+  const { baseUrl, token } = requireRoyalMailConfig(env)
 
   const res = await fetch(`${baseUrl}/carriers`, {
     headers: {
@@ -330,176 +330,529 @@ export async function fetchRoyalMailCarriers(
     },
   })
 
-  if (!res.ok) return []
-  const data = await res.json().catch(() => [])
-  return Array.isArray(data) ? data : []
-}
-
-export async function fetchRoyalMailServices(
-  env: NodeJS.ProcessEnv = process.env,
-  forceRefresh = false
-): Promise<{ services: RoyalMailServiceOption[]; shippingAccountName?: string; live: boolean }> {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) {
-    return { services: FALLBACK_OBA_SERVICES as RoyalMailServiceOption[], live: false }
-  }
-
-  if (!forceRefresh && cachedServices && Date.now() - cachedServices.fetchedAt < SERVICES_CACHE_TTL_MS) {
-    return {
-      services: cachedServices.services,
-      shippingAccountName: cachedServices.shippingAccountName,
-      live: true,
-    }
-  }
-
-  try {
-    const res = await fetch(`${baseUrl}/services`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-    })
-
-    if (!res.ok) {
-      return { services: FALLBACK_OBA_SERVICES as RoyalMailServiceOption[], live: false }
-    }
-
-    const carriersData = await res.json().catch(() => [])
-    if (!Array.isArray(carriersData) || carriersData.length === 0) {
-      return { services: FALLBACK_OBA_SERVICES as RoyalMailServiceOption[], live: false }
-    }
-
-    const obaCarrier =
-      carriersData.find((c: any) => String(c?.carrierName || "").toLowerCase().includes("oba")) ||
-      carriersData[0]
-    const shippingAccountName = obaCarrier?.shippingAccountName || obaCarrier?.carrierName
-
-    const list: RoyalMailServiceOption[] = [
-      { code: "AUTO", name: "Auto (Click & Drop Rules / Default)", region: "ALL", is_default: true },
-    ]
-    const seen = new Set<string>(["AUTO"])
-
-    for (const carrier of carriersData) {
-      for (const svc of carrier?.services || []) {
-        const code = String(svc?.serviceCode || "").trim().toUpperCase()
-        if (!code || seen.has(code)) continue
-        seen.add(code)
-        const name = String(svc?.serviceName || code)
-        list.push({
-          code,
-          name: `${name} (${carrier?.shippingAccountName || "OBA"})`,
-          region: classifyServiceRegion(code, name),
-          carrierName: carrier?.carrierName,
-        })
-      }
-    }
-
-    cachedServices = {
-      fetchedAt: Date.now(),
-      services: list,
-      shippingAccountName,
-    }
-
-    return { services: list, shippingAccountName, live: true }
-  } catch {
-    return { services: FALLBACK_OBA_SERVICES as RoyalMailServiceOption[], live: false }
-  }
-}
-
-export async function createClickAndDropOrder(
-  input: CreateShipmentInput,
-  env: NodeJS.ProcessEnv = process.env
-) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) {
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "")
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
-      "Royal Mail Click & Drop API key (CLICKANDDROP_AUTH_KEY) is not configured"
+      `Royal Mail GET /carriers failed (HTTP ${res.status}): ${errText || res.statusText}`
     )
   }
 
-  let shippingAccountName = input.shippingAccountName
-  if (!shippingAccountName) {
-    const svcInfo = await fetchRoyalMailServices(env)
-    shippingAccountName = svcInfo.shippingAccountName
+  const data = await res.json()
+  if (!Array.isArray(data)) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Unexpected response format from Royal Mail GET /carriers."
+    )
+  }
+  return data
+}
+
+export async function fetchRoyalMailServices(
+  filter: FetchServicesQuery = {},
+  env: NodeJS.ProcessEnv = process.env
+): Promise<{ services: RoyalMailServiceOption[]; shippingAccountName: string }> {
+  const { baseUrl, token } = requireRoyalMailConfig(env)
+  const params = new URLSearchParams()
+
+  if (filter.countryCode) {
+    const alpha3 = toIsoAlpha3(filter.countryCode)
+    params.set("destinationCountryCode", alpha3)
+
+    if (alpha3 === "GBR") {
+      const postcode = String(filter.postcode || "").trim()
+      if (!postcode) {
+        throw new MedusaError(
+          MedusaError.Types.INVALID_DATA,
+          "Destination postcode is required by Royal Mail for UK (GBR) shipments."
+        )
+      }
+      params.set("destinationPostcode", postcode)
+    }
+
+    if (filter.packageFormatIdentifier) {
+      const def = getPackageFormatDefinition(filter.packageFormatIdentifier)
+      params.set("packagingFormat", def.apiQueryFormat)
+    }
+
+    if (filter.weightInGrams !== undefined) {
+      const weight = Math.round(Number(filter.weightInGrams))
+      if (!Number.isFinite(weight) || weight < 1) {
+        throw new MedusaError(
+          MedusaError.Types.INVALID_DATA,
+          "Package weight must be at least 1 gram."
+        )
+      }
+      params.set("packageWeight", String(weight))
+    }
   }
 
-  const normalizedService = normalizeRoyalMailServiceCode(input.serviceCode)
-  let payload = buildClickAndDropOrderPayload({
-    ...input,
-    serviceCode: normalizedService,
-    shippingAccountName,
+  if (filter.shippingAccountName) {
+    params.set("shippingAccountName", filter.shippingAccountName)
+  }
+
+  const qs = params.toString()
+  const res = await fetch(`${baseUrl}/services${qs ? `?${qs}` : ""}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+    },
   })
 
-  let response = await fetch(`${baseUrl}/orders`, {
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => null)
+    const msg =
+      errBody?.message ||
+      (typeof errBody === "string" ? errBody : null) ||
+      `Royal Mail GET /services failed (HTTP ${res.status})`
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, msg)
+  }
+
+  const carriersData = await res.json()
+  if (!Array.isArray(carriersData) || carriersData.length === 0) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "No active carriers or shipping accounts returned by Royal Mail GET /services."
+    )
+  }
+
+  const obaCarrier =
+    carriersData.find((c: any) => String(c?.shippingAccountName || "").toLowerCase().includes("oba")) ||
+    carriersData[0]
+  const shippingAccountName = String(obaCarrier?.shippingAccountName || "").trim()
+
+  const list: RoyalMailServiceOption[] = []
+  const seen = new Set<string>()
+
+  for (const carrier of carriersData) {
+    const acct = String(carrier?.shippingAccountName || "").trim()
+    const cGuid = String(carrier?.carrierGuid || "").trim()
+    for (const svc of carrier?.services || []) {
+      const code = String(svc?.serviceCode || "").trim().toUpperCase()
+      if (!code || seen.has(`${acct}:${code}`)) continue
+      seen.add(`${acct}:${code}`)
+      list.push({
+        code,
+        name: String(svc?.serviceName || code),
+        carrierServiceGuid: String(svc?.carrierServiceGuid || ""),
+        carrierGuid: cGuid,
+        shippingAccountName: acct,
+      })
+    }
+  }
+
+  return { services: list, shippingAccountName }
+}
+
+/**
+ * Builds a strict Royal Mail Click & Drop Public API v1 CreateOrdersRequest payload.
+ * - When `postage` is omitted (Step 1): imports the order into Click & Drop in 'New' status.
+ * - When `postage` is provided (Step 2): creates the order with explicit `postageDetails`
+ *   and `label.includeLabelInResponse = false` so it enters 'Postage Applied' status.
+ */
+export function buildClickAndDropOrderPayload(
+  input: BaseOrderPayloadInput & {
+    serviceCode?: string
+    serviceRegisterCode?: string
+    shippingAccountName?: string
+  },
+  defaultServiceRegisterCode?: string
+) {
+  const {
+    order,
+    orderReference,
+    serviceCode,
+    serviceRegisterCode,
+    shippingAccountName,
+    weightInGrams,
+    packageFormatIdentifier,
+    dimensions,
+    specialInstructions,
+  } = input
+
+  validatePackageSpec(packageFormatIdentifier, weightInGrams, dimensions)
+
+  const shipping = order?.shipping_address
+  if (!shipping) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Order is missing a shipping address."
+    )
+  }
+
+  const addressLine1 = String(shipping.address_1 || "").trim()
+  const city = String(shipping.city || "").trim()
+  const countryCode = String(shipping.country_code || "").trim().toUpperCase()
+  const postcode = String(shipping.postal_code || "").trim()
+
+  if (!addressLine1 || !city || !countryCode) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Recipient shipping address requires address_1, city, and country_code."
+    )
+  }
+
+  const { alpha2, alpha3 } = resolveIsoCountry(countryCode)
+  const isUk = alpha3 === "GBR"
+
+  if (isUk && !postcode) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "A valid UK postcode is required on the shipping address."
+    )
+  }
+
+  const fullName = `${shipping.first_name || ""} ${shipping.last_name || ""}`.trim()
+  if (!fullName && !shipping.company) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Recipient name or company name is required on the shipping address."
+    )
+  }
+
+  const items = Array.isArray(order?.items) ? order.items : []
+  if (items.length === 0) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Order has no line items to declare in shipment contents."
+    )
+  }
+
+  if (!order?.currency_code) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Order is missing currency_code."
+    )
+  }
+
+  const totalWeight = Math.round(Number(weightInGrams))
+  const totalItemUnits = items.reduce(
+    (sum: number, it: any) => sum + Math.max(1, Math.round(Number(it?.quantity || 1))),
+    0
+  )
+  const perUnitWeight = Math.max(1, Math.floor(totalWeight / totalItemUnits))
+
+  const contents = items.map((it: any) => {
+    const itemTitle = String(it?.title || "").trim()
+    if (!itemTitle) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `Order line item '${it?.id || "unknown"}' is missing a product title.`
+      )
+    }
+    const rawSku = String(it?.variant_sku || it?.metadata?.sku || "").trim()
+    const manufacturerRef = String(rawSku || it?.variant_id || it?.id || "").trim().slice(0, 50)
+
+    return {
+      name: itemTitle.slice(0, 800),
+      ...(rawSku ? { SKU: rawSku.slice(0, 100) } : {}),
+      ...(manufacturerRef ? { NonStandardisedManufacturerId: manufacturerRef } : {}),
+      quantity: Math.max(1, Math.round(Number(it?.quantity || 1))),
+      unitValue: roundCurrency(it?.unit_price ?? 0),
+      unitWeightInGrams: perUnitWeight,
+      ...(!isUk
+        ? {
+            customsDescription: itemTitle.slice(0, 255),
+            customsCode: String(it?.metadata?.hs_code || "29371900").slice(0, 10),
+            originCountryCode: "GB",
+            customsDeclarationCategory: "saleOfGoods" as const,
+          }
+        : {}),
+    }
+  })
+
+  const rawShippingAmount = order?.shipping_methods?.[0]?.amount
+  const shippingCostCharged =
+    rawShippingAmount !== undefined && rawShippingAmount !== null
+      ? roundCurrency(rawShippingAmount)
+      : 0
+
+  let postageBlock: Record<string, any> = {}
+  if (serviceCode !== undefined) {
+    const cleanServiceCode = String(serviceCode).trim().toUpperCase()
+    if (!cleanServiceCode || cleanServiceCode === "AUTO") {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "An explicit Royal Mail OBA serviceCode is required when applying postage."
+      )
+    }
+    const registerCode = (serviceRegisterCode || defaultServiceRegisterCode || "").trim()
+    postageBlock = {
+      postageDetails: {
+        serviceCode: cleanServiceCode,
+        ...(shippingAccountName ? { shippingAccountName: shippingAccountName.slice(0, 50) } : {}),
+        ...(registerCode ? { serviceRegisterCode: registerCode.slice(0, 2) } : {}),
+        sendNotificationsTo: "recipient" as const,
+        receiveEmailNotification: Boolean(order?.email),
+        receiveSmsNotification: isMobilePhoneForSms(shipping.phone, alpha2),
+      },
+      label: {
+        includeLabelInResponse: false,
+        includeCN: !isUk,
+        includeReturnsLabel: false,
+      },
+    }
+  }
+
+  return {
+    items: [
+      {
+        orderReference: String(orderReference).slice(0, 40),
+        isRecipientABusiness: Boolean(shipping.company && String(shipping.company).trim()),
+        orderDate: order?.created_at
+          ? new Date(order.created_at).toISOString()
+          : new Date().toISOString(),
+        subtotal: roundCurrency(order?.subtotal ?? 0),
+        shippingCostCharged,
+        total: roundCurrency(order?.total ?? 0),
+        currencyCode: String(order.currency_code).toUpperCase().slice(0, 3),
+        ...(!isUk ? { customsDeclarationCategory: "eCommerceSaleOfGoods" as const } : {}),
+        ...(specialInstructions ? { specialInstructions: String(specialInstructions).slice(0, 500) } : {}),
+        recipient: {
+          address: {
+            ...(fullName ? { fullName: fullName.slice(0, 210) } : {}),
+            ...(shipping.company ? { companyName: String(shipping.company).slice(0, 100) } : {}),
+            addressLine1: addressLine1.slice(0, 100),
+            ...(shipping.address_2 ? { addressLine2: String(shipping.address_2).slice(0, 100) } : {}),
+            city: city.slice(0, 100),
+            ...(shipping.province ? { county: String(shipping.province).slice(0, 100) } : {}),
+            ...(postcode ? { postcode: postcode.slice(0, 20) } : {}),
+            countryCode: alpha2,
+          },
+          ...(shipping.phone ? { phoneNumber: String(shipping.phone).slice(0, 25) } : {}),
+          ...(order?.email ? { emailAddress: String(order.email).slice(0, 254) } : {}),
+        },
+        packages: [
+          {
+            weightInGrams: totalWeight,
+            packageFormatIdentifier,
+            ...(dimensions
+              ? {
+                  dimensions: {
+                    heightInMms: Math.round(Number(dimensions.heightInMms)),
+                    widthInMms: Math.round(Number(dimensions.widthInMms)),
+                    depthInMms: Math.round(Number(dimensions.depthInMms)),
+                  },
+                }
+              : {}),
+            contents,
+          },
+        ],
+        ...postageBlock,
+      },
+    ],
+  }
+}
+
+async function postOrdersToClickAndDrop(
+  payload: Record<string, any>,
+  env: NodeJS.ProcessEnv = process.env
+) {
+  const { baseUrl, token } = requireRoyalMailConfig(env)
+
+  const response = await fetch(`${baseUrl}/orders`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
+      Accept: "application/json",
     },
     body: JSON.stringify(payload),
   })
 
-  let data: any = await response.json().catch(() => ({}))
-  let fallbackUsed = false
+  const data: any = await response.json().catch(() => ({}))
 
-  if ((!response.ok || data.errorsCount > 0) && normalizedService !== "AUTO") {
-    console.warn(
-      "[CLICK & DROP RETRY]: Specific service code rejected, falling back to AUTO rules...",
-      JSON.stringify(data)
-    )
-    fallbackUsed = true
-    payload = buildClickAndDropOrderPayload({
-      ...input,
-      serviceCode: "AUTO",
-      shippingAccountName,
-    })
-    response = await fetch(`${baseUrl}/orders`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    })
-    data = await response.json().catch(() => ({}))
-  }
+  if (!response.ok || (Number(data?.errorsCount) || 0) > 0 || !data?.createdOrders?.length) {
+    const failedErrors: any[] = data?.failedOrders?.[0]?.errors || []
+    const detailedMessages = failedErrors
+      .map((e: any) => {
+        const fieldInfo =
+          Array.isArray(e?.fields) && e.fields.length > 0
+            ? ` [${e.fields.map((f: any) => `${f.fieldName}: ${f.value}`).join(", ")}]`
+            : ""
+        return `${e?.errorMessage || e?.message || "Validation error"}${fieldInfo}`
+      })
+      .filter(Boolean)
 
-  if (!response.ok || data.errorsCount > 0) {
     const errMsg =
-      data?.failedOrders?.[0]?.errors?.[0]?.errorMessage ||
+      detailedMessages.join("; ") ||
       data?.message ||
-      "Failed to create shipment in Royal Mail Click & Drop"
+      `Royal Mail POST /orders failed (HTTP ${response.status})`
+
     const err = new MedusaError(MedusaError.Types.INVALID_DATA, errMsg)
     ;(err as any).details = data
     throw err
   }
 
-  const createdOrder = data.createdOrders?.[0]
+  const createdOrder = data.createdOrders[0]
+  if (!createdOrder?.orderIdentifier) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Royal Mail POST /orders did not return a valid orderIdentifier."
+    )
+  }
+
+  return { createdOrder, raw: data }
+}
+
+/**
+ * STEP 1: Creates the order in Royal Mail Click & Drop in 'New' status (without postageDetails)
+ * and verifies the created order via GET /orders/{orderIdentifier}.
+ */
+export async function createClickAndDropDraftOrder(
+  input: BaseOrderPayloadInput,
+  env: NodeJS.ProcessEnv = process.env
+) {
+  const payload = buildClickAndDropOrderPayload(input)
+  const { createdOrder } = await postOrdersToClickAndDrop(payload, env)
+
+  // Verify Step 1 on Royal Mail Click & Drop
+  const verifiedOrder = await fetchClickAndDropOrderDetails(createdOrder.orderIdentifier, env)
+  if (Number(verifiedOrder.orderIdentifier) !== Number(createdOrder.orderIdentifier)) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Royal Mail Step 1 verification failed: returned orderIdentifier mismatch."
+    )
+  }
+
   return {
-    createdOrder,
-    raw: data,
-    effectiveServiceCode: fallbackUsed ? "AUTO" : normalizedService,
-    fallbackUsed,
+    orderIdentifier: Number(verifiedOrder.orderIdentifier),
+    orderReference: String(verifiedOrder.orderReference || input.orderReference),
+    createdOn: String(verifiedOrder.createdOn || createdOrder.createdOn || new Date().toISOString()),
+    verifiedAt: new Date().toISOString(),
   }
 }
 
-export async function fetchClickAndDropLabel(
-  orderIdentifier: string | number,
-  options: { documentType?: string; includeCN?: boolean; includeReturnsLabel?: boolean } = {},
+/**
+ * STEP 2: Verifies OBA service eligibility against Royal Mail GET /services,
+ * replaces the Step 1 'New' draft with a postaged order (`postageDetails` + `includeLabelInResponse: false`),
+ * and verifies the postaged order on Royal Mail via GET /orders/{orderIdentifier}.
+ */
+export async function applyClickAndDropPostage(
+  input: ApplyPostagePayloadInput,
   env: NodeJS.ProcessEnv = process.env
-): Promise<{ labelBase64: string; errors: Array<{ code: string; message: string }> }> {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token || !orderIdentifier) {
-    return { labelBase64: "", errors: [] }
+) {
+  const { defaultServiceRegisterCode } = requireRoyalMailConfig(env)
+  const cleanServiceCode = String(input.serviceCode || "").trim().toUpperCase()
+  if (!cleanServiceCode || cleanServiceCode === "AUTO") {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Select an explicit Royal Mail OBA service to apply postage."
+    )
   }
 
+  const shipping = input.order?.shipping_address || {}
+  const eligible = await fetchRoyalMailServices(
+    {
+      countryCode: shipping.country_code,
+      postcode: shipping.postal_code,
+      packageFormatIdentifier: input.packageFormatIdentifier,
+      weightInGrams: input.weightInGrams,
+      shippingAccountName: input.shippingAccountName,
+    },
+    env
+  )
+
+  const matchedService = eligible.services.find((s) => s.code === cleanServiceCode)
+  if (!matchedService) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Service '${cleanServiceCode}' is not eligible on Royal Mail OBA for package format '${input.packageFormatIdentifier}' (${input.weightInGrams}g) to ${shipping.country_code || ""} ${shipping.postal_code || ""}.`
+    )
+  }
+
+  const shippingAccountName = matchedService.shippingAccountName || eligible.shippingAccountName
+  const postagedPayload = buildClickAndDropOrderPayload(
+    {
+      ...input,
+      serviceCode: cleanServiceCode,
+      shippingAccountName,
+    },
+    defaultServiceRegisterCode
+  )
+
+  // Remove the un-postaged Step 1 'New' order before submitting the postaged order
+  let deletedStep1 = false
+  if (input.existingOrderIdentifier) {
+    await deleteClickAndDropOrder(input.existingOrderIdentifier, env)
+    deletedStep1 = true
+  }
+
+  let createdOrder: any
+  try {
+    const postRes = await postOrdersToClickAndDrop(postagedPayload, env)
+    createdOrder = postRes.createdOrder
+  } catch (postErr: any) {
+    // Compensation: if Step 1 draft was deleted and POST with postage failed, restore un-postaged Step 1 draft
+    if (deletedStep1) {
+      const draftPayload = buildClickAndDropOrderPayload({
+        order: input.order,
+        orderReference: input.orderReference,
+        weightInGrams: input.weightInGrams,
+        packageFormatIdentifier: input.packageFormatIdentifier,
+        dimensions: input.dimensions,
+        specialInstructions: input.specialInstructions,
+      })
+      const restored = await postOrdersToClickAndDrop(draftPayload, env).catch(() => null)
+      if (restored?.createdOrder?.orderIdentifier && postErr && typeof postErr === "object") {
+        postErr.restoredOrderIdentifier = Number(restored.createdOrder.orderIdentifier)
+      }
+    }
+    throw postErr
+  }
+
+  // Verify Step 2 on Royal Mail Click & Drop
+  const verifiedOrder = await fetchClickAndDropOrderDetails(createdOrder.orderIdentifier, env)
+  const trackingNumber = String(
+    verifiedOrder?.trackingNumber ||
+      verifiedOrder?.packages?.[0]?.trackingNumber ||
+      createdOrder?.trackingNumber ||
+      createdOrder?.packages?.[0]?.trackingNumber ||
+      ""
+  ).trim()
+
+  return {
+    orderIdentifier: Number(verifiedOrder.orderIdentifier),
+    orderReference: String(verifiedOrder.orderReference || input.orderReference),
+    shippingAccountName,
+    serviceCode: cleanServiceCode,
+    serviceName: matchedService.name,
+    trackingNumber,
+    createdOn: String(verifiedOrder.createdOn || createdOrder.createdOn || new Date().toISOString()),
+    verifiedAt: new Date().toISOString(),
+  }
+}
+
+/**
+ * STEP 3: Generates the official 6x4 OBA PDF label (`GET /orders/{orderIdentifiers}/label`),
+ * verifies `%PDF-` signature, and returns base64 PDF content.
+ */
+export async function generateClickAndDropLabel(
+  orderIdentifier: string | number,
+  options: {
+    documentType?: "postageLabel" | "despatchNote" | "CN22" | "CN23" | "commercialInvoice"
+    includeCN?: boolean
+    includeReturnsLabel?: boolean
+    includeCommercialInvoice?: boolean
+  } = {},
+  env: NodeJS.ProcessEnv = process.env
+): Promise<{ labelBase64: string }> {
+  const { baseUrl, token } = requireRoyalMailConfig(env)
   const formattedId = formatOrderIdentifierPath(orderIdentifier)
+  const documentType = options.documentType || "postageLabel"
+
   const query = new URLSearchParams({
-    documentType: String(options.documentType || "postageLabel"),
-    includeReturnsLabel: String(Boolean(options.includeReturnsLabel)),
-    includeCN: String(Boolean(options.includeCN)),
+    documentType,
   })
+  if (documentType === "postageLabel") {
+    query.set("includeReturnsLabel", String(Boolean(options.includeReturnsLabel)))
+    if (options.includeCN !== undefined) {
+      query.set("includeCN", String(Boolean(options.includeCN)))
+    }
+    if (options.includeCommercialInvoice !== undefined) {
+      query.set("includeCommercialInvoice", String(Boolean(options.includeCommercialInvoice)))
+    }
+  }
 
   const labelRes = await fetch(`${baseUrl}/orders/${formattedId}/label?${query.toString()}`, {
     headers: {
@@ -508,52 +861,55 @@ export async function fetchClickAndDropLabel(
     },
   })
 
-  if (labelRes.ok) {
-    const contentType = labelRes.headers.get("content-type") || ""
-    if (contentType.includes("application/pdf")) {
-      const arrayBuffer = await labelRes.arrayBuffer()
-      return { labelBase64: Buffer.from(arrayBuffer).toString("base64"), errors: [] }
+  if (!labelRes.ok) {
+    const rawText = await labelRes.text().catch(() => "")
+    let parsedMsg = ""
+    try {
+      const parsed = JSON.parse(rawText)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        parsedMsg = parsed.map((e: any) => e?.message || e?.code).filter(Boolean).join("; ")
+      } else if (parsed?.message) {
+        parsedMsg = parsed.message
+      }
+    } catch {
+      parsedMsg = rawText
     }
-    const jsonResp: any = await labelRes.json().catch(() => ({}))
-    if (typeof jsonResp?.label === "string") {
-      return { labelBase64: jsonResp.label, errors: [] }
-    }
-    return { labelBase64: "", errors: [] }
+
+    throw new MedusaError(
+      labelRes.status === 404 ? MedusaError.Types.NOT_FOUND : MedusaError.Types.INVALID_DATA,
+      parsedMsg || `Royal Mail label generation failed (HTTP ${labelRes.status}).`
+    )
   }
 
-  const errText = await labelRes.text().catch(() => "")
-  if (labelRes.status === 403 || errText.includes("Forbidden")) {
-    return {
-      labelBase64: "",
-      errors: [
-        {
-          code: "OBA_REQUIRED",
-          message:
-            "Royal Mail API label printing requires an active OBA account. Order was saved to Click & Drop.",
-        },
-      ],
+  let buf: Buffer | null = null
+  const contentType = labelRes.headers.get("content-type") || ""
+  if (contentType.includes("application/pdf")) {
+    const arrayBuffer = await labelRes.arrayBuffer()
+    buf = Buffer.from(arrayBuffer)
+  } else {
+    const jsonResp: any = await labelRes.json().catch(() => null)
+    if (typeof jsonResp?.label === "string" && jsonResp.label.trim()) {
+      buf = Buffer.from(jsonResp.label.trim(), "base64")
     }
   }
 
-  return {
-    labelBase64: "",
-    errors: [
-      {
-        code: `HTTP_${labelRes.status}`,
-        message: errText || `Failed to fetch label from Click & Drop (HTTP ${labelRes.status})`,
-      },
-    ],
+  if (!buf || buf.length < 5 || buf.subarray(0, 5).toString("ascii") !== "%PDF-") {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Royal Mail Step 3 verification failed: response is not a valid PDF document."
+    )
   }
+
+  return { labelBase64: buf.toString("base64") }
 }
 
 export async function fetchClickAndDropOrderDetails(
   orderIdentifier: string | number,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token || !orderIdentifier) return null
-
+  const { baseUrl, token } = requireRoyalMailConfig(env)
   const formattedId = formatOrderIdentifierPath(orderIdentifier)
+
   const res = await fetch(`${baseUrl}/orders/${formattedId}`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -561,9 +917,23 @@ export async function fetchClickAndDropOrderDetails(
     },
   })
 
-  if (!res.ok) return null
-  const data = await res.json().catch(() => null)
-  return Array.isArray(data) ? data[0] : data
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "")
+    throw new MedusaError(
+      res.status === 404 ? MedusaError.Types.NOT_FOUND : MedusaError.Types.INVALID_DATA,
+      `Royal Mail GET /orders/${orderIdentifier} failed (HTTP ${res.status}): ${errText || res.statusText}`
+    )
+  }
+
+  const data = await res.json()
+  const record = Array.isArray(data) ? data[0] : data
+  if (!record) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Order '${orderIdentifier}' was not found in Royal Mail Click & Drop.`
+    )
+  }
+  return record
 }
 
 export async function updateClickAndDropOrderStatus(
@@ -578,28 +948,26 @@ export async function updateClickAndDropOrderStatus(
   }>,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) {
-    throw new MedusaError(
-      MedusaError.Types.INVALID_DATA,
-      "Royal Mail Click & Drop API key (CLICKANDDROP_AUTH_KEY) is not configured"
-    )
-  }
+  const { baseUrl, token } = requireRoyalMailConfig(env)
 
   const res = await fetch(`${baseUrl}/orders/status`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
+      Accept: "application/json",
     },
     body: JSON.stringify({ items }),
   })
 
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
+  const data: any = await res.json().catch(() => ({}))
+  if (!res.ok || (Array.isArray(data?.errors) && data.errors.length > 0)) {
+    const itemErr = Array.isArray(data?.errors)
+      ? data.errors.map((e: any) => e?.message || e?.code).filter(Boolean).join("; ")
+      : ""
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
-      data?.message || `Failed to update Click & Drop order status (HTTP ${res.status})`
+      itemErr || data?.message || `Failed to update Click & Drop order status (HTTP ${res.status})`
     )
   }
   return data
@@ -609,12 +977,9 @@ export async function deleteClickAndDropOrder(
   orderIdentifier: string | number,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token || !orderIdentifier) {
-    return { called: false, deletedOrders: [], errors: [] }
-  }
-
+  const { baseUrl, token } = requireRoyalMailConfig(env)
   const formattedId = formatOrderIdentifierPath(orderIdentifier)
+
   const res = await fetch(`${baseUrl}/orders/${formattedId}`, {
     method: "DELETE",
     headers: {
@@ -623,11 +988,18 @@ export async function deleteClickAndDropOrder(
     },
   })
 
-  const data = await res.json().catch(() => ({}))
+  const data: any = await res.json().catch(() => ({}))
+  if (!res.ok && res.status !== 404) {
+    const delErr = Array.isArray(data?.errors)
+      ? data.errors.map((e: any) => e?.message || e?.code).filter(Boolean).join("; ")
+      : ""
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      delErr || data?.message || `Failed to delete Click & Drop order '${orderIdentifier}' (HTTP ${res.status})`
+    )
+  }
+
   return {
-    called: true,
-    ok: res.ok,
-    status: res.status,
     deletedOrders: data?.deletedOrders || [],
     errors: data?.errors || [],
   }
@@ -637,18 +1009,15 @@ export async function createClickAndDropManifest(
   shippingAccountName?: string,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) {
-    throw new MedusaError(
-      MedusaError.Types.INVALID_DATA,
-      "Royal Mail Click & Drop API key (CLICKANDDROP_AUTH_KEY) is not configured"
-    )
-  }
+  const { baseUrl, token } = requireRoyalMailConfig(env)
 
   let accountName = shippingAccountName
   if (!accountName) {
-    const svc = await fetchRoyalMailServices(env)
-    accountName = svc.shippingAccountName
+    const carriers = await fetchRoyalMailCarriers(env)
+    const activeCarrier =
+      carriers.find((c) => c.carrierStatus === "Active" && c.carrierType === "RoyalMailOba") ||
+      carriers[0]
+    accountName = activeCarrier?.shippingAccountName
   }
 
   const body: Record<string, any> = {}
@@ -661,11 +1030,12 @@ export async function createClickAndDropManifest(
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
+      Accept: "application/json",
     },
     body: JSON.stringify(body),
   })
 
-  const data = await res.json().catch(() => ({}))
+  const data: any = await res.json().catch(() => ({}))
   if (!res.ok) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
@@ -684,13 +1054,7 @@ export async function fetchClickAndDropManifest(
   manifestGuid: string,
   env: NodeJS.ProcessEnv = process.env
 ) {
-  const { baseUrl, token } = getRoyalMailConfig(env)
-  if (!token) {
-    throw new MedusaError(
-      MedusaError.Types.INVALID_DATA,
-      "Royal Mail Click & Drop API key (CLICKANDDROP_AUTH_KEY) is not configured"
-    )
-  }
+  const { baseUrl, token } = requireRoyalMailConfig(env)
 
   const res = await fetch(`${baseUrl}/manifests/${encodeURIComponent(manifestGuid)}`, {
     headers: {
@@ -699,7 +1063,7 @@ export async function fetchClickAndDropManifest(
     },
   })
 
-  const data = await res.json().catch(() => ({}))
+  const data: any = await res.json().catch(() => ({}))
   if (!res.ok) {
     throw new MedusaError(
       MedusaError.Types.NOT_FOUND,

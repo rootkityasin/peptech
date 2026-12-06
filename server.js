@@ -180,6 +180,48 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Prevent browsers from serving cached Admin SPA HTML after rebuilds
+  const cleanUrlPath = (req.url || '').split('?')[0];
+  if (
+    (cleanUrlPath === '/app' || cleanUrlPath.startsWith('/app/')) &&
+    !cleanUrlPath.startsWith('/app/assets/') &&
+    !cleanUrlPath.startsWith('/app/images/') &&
+    !cleanUrlPath.startsWith('/app/static/') &&
+    !cleanUrlPath.endsWith('.webp') &&
+    !cleanUrlPath.endsWith('.js') &&
+    !cleanUrlPath.endsWith('.css')
+  ) {
+    delete req.headers['if-none-match'];
+    delete req.headers['if-modified-since'];
+    const noStoreValue = 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0';
+    res.setHeader('Cache-Control', noStoreValue);
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    const origWriteHead = res.writeHead.bind(res);
+    res.writeHead = function (statusCode, statusMessage, headers) {
+      res.removeHeader('ETag');
+      res.removeHeader('Last-Modified');
+      res.setHeader('Cache-Control', noStoreValue);
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      const hdrObj =
+        typeof statusMessage === 'object' && statusMessage !== null
+          ? statusMessage
+          : typeof headers === 'object' && headers !== null
+            ? headers
+            : null;
+      if (hdrObj) {
+        delete hdrObj['ETag'];
+        delete hdrObj['etag'];
+        delete hdrObj['Last-Modified'];
+        delete hdrObj['last-modified'];
+        hdrObj['Cache-Control'] = noStoreValue;
+      }
+      return origWriteHead(statusCode, statusMessage, headers);
+    };
+  }
+
   // If Medusa is ready, pass request directly to Medusa in-memory
   if (medusaHandler) {
     medusaHandler(req, res);

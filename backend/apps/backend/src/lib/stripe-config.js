@@ -119,6 +119,9 @@ function stripeModules(env = process.env) {
 }
 
 function resolveRedisUrl(env = process.env) {
+  if (env.NODE_ENV !== "production" && env.DEV_REDIS_URL) {
+    return env.DEV_REDIS_URL.trim();
+  }
   return (env.REDIS_URL || "").trim();
 }
 

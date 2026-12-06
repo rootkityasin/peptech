@@ -83,6 +83,9 @@ export function stripeModules(env: NodeJS.ProcessEnv = process.env) {
 
 
 export function resolveRedisUrl(env: NodeJS.ProcessEnv = process.env): string {
+  if (env.NODE_ENV !== "production" && env.DEV_REDIS_URL) {
+    return env.DEV_REDIS_URL.trim();
+  }
   return (env.REDIS_URL || "").trim();
 }
 

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom"
 
 const PACKAGING_PROFILES_PATH = "/settings/locations/packaging-profiles"
 const PACKAGING_PROFILES_DESCRIPTION =
-  "Box dimensions, gross weight presets, and packaging formats for Royal Mail dispatch."
+  "Configured box dimensions and gross weight for each Royal Mail Package Format."
 
 const LocationListPackagingProfiles = () => {
   return (

@@ -44,6 +44,22 @@ if (cleanNodeOptions) {
   delete buildEnv.NODE_OPTIONS;
 }
 
+// Purge stale caches and mirrored admin directories before building
+const staleDirs = [
+  path.join(backendDir, '.medusa/cache'),
+  path.join(backendDir, '.medusa/client'),
+  path.join(backendDir, 'public/admin'),
+  path.join(backendDir, 'node_modules/.vite'),
+  path.resolve(__dirname, 'app'),
+  path.resolve(__dirname, 'dist'),
+  path.resolve(__dirname, '.next'),
+];
+for (const dir of staleDirs) {
+  if (fs.existsSync(dir)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 execSync('npm run build', {
   stdio: 'inherit',
   cwd: backendDir,
