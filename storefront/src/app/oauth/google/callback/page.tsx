@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCustomer } from "@/context/CustomerContext"
 
-export const GOOGLE_RETURN_TO_STORAGE_KEY = "peptech_google_return_to"
+const GOOGLE_RETURN_TO_STORAGE_KEY = "peptech_google_return_to"
 
 function isSafeRelativePath(url: string | null | undefined): url is string {
   if (!url || typeof url !== "string") return false
