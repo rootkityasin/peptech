@@ -470,12 +470,12 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B1F3A] text-slate-100 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#0B1F3A] text-slate-100 flex flex-col lg:flex-row overflow-x-clip">
       {/* ========================================================================= */}
       {/* LEFT COLUMN: Dark Navy Summary & Cart Items (#0B1F3A)                     */}
       {/* ========================================================================= */}
-      <aside aria-label="Order Summary" className="w-full lg:w-[48%] min-h-0 lg:min-h-screen bg-[#0B1F3A] p-6 sm:p-10 lg:p-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        <div className="max-w-xl mx-auto w-full flex flex-col gap-6">
+      <aside aria-label="Order Summary" className="w-full lg:w-[48%] min-w-0 min-h-0 lg:min-h-screen bg-[#0B1F3A] p-4 sm:p-10 lg:p-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div className="max-w-xl mx-auto w-full min-w-0 flex flex-col gap-6">
           {/* Brand Header */}
           <div className="flex items-center justify-between">
             <Link
@@ -756,8 +756,8 @@ function CheckoutContent() {
       {/* ========================================================================= */}
       {/* RIGHT COLUMN: White Background (#FFFFFF) & Inline Auth / Payment Checkout */}
       {/* ========================================================================= */}
-      <main className="w-full lg:w-[52%] min-h-0 lg:min-h-screen bg-white text-[#0B1F3A] p-6 sm:p-10 lg:p-14 flex flex-col justify-start lg:justify-center">
-        <div className="max-w-xl mx-auto w-full">
+      <main className="w-full lg:w-[52%] min-w-0 min-h-0 lg:min-h-screen bg-white text-[#0B1F3A] p-4 sm:p-10 lg:p-14 flex flex-col justify-start lg:justify-center">
+        <div className="max-w-xl mx-auto w-full min-w-0">
           {isAuthLoading ? (
             <div className="py-20 flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-3 border-[#16A6A3] border-t-transparent rounded-full animate-spin" />
@@ -778,28 +778,28 @@ function CheckoutContent() {
             /* ===================================================================== */
             <form
               onSubmit={handleProceedToPayment}
-              className="flex flex-col gap-5 animate-in fade-in duration-200"
+              className="flex flex-col gap-5 w-full min-w-0 animate-in fade-in duration-200"
             >
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] tracking-tight">
                 Delivery &amp; Payment Checkout
               </h1>
 
               {/* Authenticated Customer Badge */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
-                <div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3 w-full min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs text-slate-500 font-medium">
                     Signed in as
                   </p>
-                  <p className="text-sm font-bold text-[#0B1F3A]">
+                  <p className="text-sm font-bold text-[#0B1F3A] break-words">
                     {[customer.first_name, customer.last_name].filter(Boolean).join(" ") || customer.email}
                     {customer.company_name ? ` · ${customer.company_name}` : ""}
                   </p>
-                  <p className="text-xs text-slate-600">{customer.email}</p>
+                  <p className="text-xs text-slate-600 truncate">{customer.email}</p>
                 </div>
                 <button
                   type="button"
                   onClick={logout}
-                  className="text-xs font-semibold text-slate-600 hover:text-[#0B1F3A] underline cursor-pointer"
+                  className="text-xs font-semibold text-slate-600 hover:text-[#0B1F3A] underline cursor-pointer shrink-0"
                 >
                   Switch
                 </button>
@@ -834,8 +834,8 @@ function CheckoutContent() {
               </label>
 
               {/* Shipping Method Selection */}
-              <fieldset className="block text-xs font-bold text-[#0B1F3A] border-0 p-0 m-0">
-                <legend className="text-xs font-bold text-[#0B1F3A] mb-1.5">
+              <fieldset className="block w-full min-w-0 max-w-full text-xs font-bold text-[#0B1F3A] border-0 p-0 m-0">
+                <legend className="block w-full text-xs font-bold text-[#0B1F3A] mb-1.5">
                   Shipping Method
                 </legend>
                 {!shippingReady ? (
@@ -848,12 +848,12 @@ function CheckoutContent() {
                     another country to continue.
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 w-full min-w-0">
                     {shippingOptions.map((option) => {
                       const active = option.id === shippingOptionId;
                       const inputId = `shipping-option-${option.id}`;
                       return (
-                        <div key={option.id} className="relative">
+                        <div key={option.id} className="relative w-full min-w-0">
                           <input
                             id={inputId}
                             name="shipping_method"
@@ -880,27 +880,27 @@ function CheckoutContent() {
                           />
                           <label
                             htmlFor={inputId}
-                            className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 min-h-[48px] text-left transition-colors cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#16A6A3] ${
+                            className={`flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 w-full max-w-full rounded-xl border p-3.5 min-h-[48px] text-left transition-colors cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#16A6A3] ${
                               active
                                 ? "border-[#16A6A3] bg-teal-50/60 ring-1 ring-[#16A6A3]"
                                 : "border-slate-300 bg-white hover:border-slate-400"
                             }`}
                           >
-                            <span className="flex items-center gap-3 min-w-0">
+                            <span className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                               <span
                                 aria-hidden="true"
-                                className={`inline-block h-4 w-4 shrink-0 rounded-full border-2 ${
+                                className={`mt-1 sm:mt-0 inline-block h-4 w-4 shrink-0 rounded-full border-2 ${
                                   active
                                     ? "border-[#16A6A3] bg-[#16A6A3]"
                                     : "border-slate-300"
                                 }`}
                               />
-                              <span className="min-w-0">
-                                <span className="block text-sm font-bold text-[#0B1F3A] truncate">
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-bold text-[#0B1F3A] leading-snug break-words">
                                   {option.name}
                                 </span>
                                 {option.description ? (
-                                  <span className="block text-xs font-normal text-slate-500 truncate">
+                                  <span className="block text-xs font-normal text-slate-500 mt-0.5 leading-snug break-words">
                                     {option.description}
                                   </span>
                                 ) : null}
@@ -910,7 +910,7 @@ function CheckoutContent() {
                               const isFree = isOptionEligibleForFree(option);
                               if (isFree) {
                                 return (
-                                  <span className="text-sm font-bold text-[#00C5A0] shrink-0 flex items-center gap-1.5">
+                                  <span className="mt-0.5 sm:mt-0 text-sm font-bold text-[#00C5A0] shrink-0 text-right flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
                                     <span>FREE</span>
                                     {option.amount > 0 && (
                                       <span className="text-xs line-through text-slate-400 font-normal">
@@ -921,7 +921,7 @@ function CheckoutContent() {
                                 );
                               }
                               return (
-                                <span className="text-sm font-bold text-[#0B1F3A] shrink-0">
+                                <span className="mt-0.5 sm:mt-0 text-sm font-bold text-[#0B1F3A] shrink-0 text-right">
                                   {option.amount === 0
                                     ? "FREE"
                                     : money(option.amount)}
@@ -1143,8 +1143,8 @@ function CheckoutContent() {
               </div>
 
               {/* Payment Method Selection */}
-              <fieldset className="block border-0 p-0 m-0">
-                <legend className="text-xs font-bold text-[#0B1F3A] mb-1.5">
+              <fieldset className="block w-full min-w-0 max-w-full border-0 p-0 m-0">
+                <legend className="block w-full text-xs font-bold text-[#0B1F3A] mb-1.5">
                   Payment Method
                 </legend>
                 {gatewaysLoaded && availableGateways.length === 0 ? (
