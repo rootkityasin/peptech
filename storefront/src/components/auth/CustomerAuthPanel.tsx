@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import { useCustomer } from "@/context/CustomerContext"
+import { startGoogleAuth } from "@/lib/customer-api"
 
 interface CustomerAuthPanelProps {
   variant?: "account" | "checkout"
@@ -9,7 +10,6 @@ interface CustomerAuthPanelProps {
 }
 
 type TopTab = "signin" | "register"
-type SignInMethod = "code" | "password"
 
 export function CustomerAuthPanel({
   variant = "account",
@@ -17,16 +17,15 @@ export function CustomerAuthPanel({
 }: CustomerAuthPanelProps) {
   const {
     login,
+    completeGoogleToken,
     sendEmailCode,
-    loginWithEmailCode,
     resetPasswordWithEmailCode,
     register,
   } = useCustomer()
 
   const [topTab, setTopTab] = useState<TopTab>("signin")
-  const [signInMethod, setSignInMethod] = useState<SignInMethod>("code")
 
-  // Shared email field so switching between code / password / reset preserves typed email
+  // Shared email field so switching between sign-in / reset / register preserves typed email
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
   const [codeSent, setCodeSent] = useState(false)
@@ -48,6 +47,7 @@ export function CustomerAuthPanel({
   const [showRegPassword, setShowRegPassword] = useState(false)
 
   const [submitting, setSubmitting] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
@@ -85,7 +85,7 @@ export function CustomerAuthPanel({
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
   const isCheckout = variant === "checkout"
 
-  async function handleSendCode(purpose: "login" | "reset") {
+  async function handleSendResetCode() {
     clearFeedback()
     if (!isEmailValid) {
       setError("Please enter a valid email address.")
@@ -95,42 +95,15 @@ export function CustomerAuthPanel({
 
     setSubmitting(true)
     try {
-      const res = await sendEmailCode(normalizedEmail, purpose)
+      const res = await sendEmailCode(normalizedEmail, "reset")
       setCode("")
       setCodeSent(true)
       setResendCooldown(res.cooldown_seconds || 30)
       setSuccessMsg(
-        purpose === "reset"
-          ? `If an account exists for ${normalizedEmail}, we sent a 6-digit password reset code.`
-          : `We sent a 6-digit sign-in code to ${normalizedEmail}.`
+        `If an account exists for ${normalizedEmail}, we sent a 6-digit password reset code.`
       )
     } catch (err: unknown) {
-      setError(errorMessage(err, "Could not send verification code. Please try again."))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleVerifyLoginCode(e: React.FormEvent) {
-    e.preventDefault()
-    clearFeedback()
-
-    const cleanCode = code.replace(/\D/g, "")
-    if (cleanCode.length !== 6) {
-      setError("Please enter the 6-digit code sent to your email.")
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      await loginWithEmailCode({
-        email: normalizedEmail,
-        code: cleanCode,
-      })
-      setSuccessMsg(isCheckout ? "Signed in! Loading checkout..." : "Signed in!")
-      onSuccess?.()
-    } catch (err: unknown) {
-      setError(errorMessage(err, "Invalid or expired verification code."))
+      setError(errorMessage(err, "Could not send password reset code. Please try again."))
     } finally {
       setSubmitting(false)
     }
@@ -166,6 +139,44 @@ export function CustomerAuthPanel({
     }
   }
 
+  async function handleGoogleSignIn() {
+    clearFeedback()
+    setGoogleLoading(true)
+    try {
+      const rawReturn =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "/account"
+      const safeReturn =
+        rawReturn.startsWith("/") && !rawReturn.startsWith("//") && !rawReturn.startsWith("/\\")
+          ? rawReturn
+          : "/account"
+      try {
+        sessionStorage.setItem("peptech_google_return_to", safeReturn)
+      } catch {}
+
+      const callbackUrl = `${window.location.origin}/oauth/google/callback`
+      const result = await startGoogleAuth(callbackUrl)
+
+      if (result.location) {
+        window.location.assign(result.location)
+        return
+      }
+
+      if (result.token) {
+        await completeGoogleToken(result.token)
+        setGoogleLoading(false)
+        onSuccess?.()
+        return
+      }
+
+      setGoogleLoading(false)
+    } catch (err: unknown) {
+      setGoogleLoading(false)
+      setError(errorMessage(err, "Could not start Google Sign-In. Please try again."))
+    }
+  }
+
   async function handlePasswordSignIn(e: React.FormEvent) {
     e.preventDefault()
     clearFeedback()
@@ -194,7 +205,7 @@ export function CustomerAuthPanel({
       setFailedAttempts(nextFailed)
       if (nextFailed >= 5) {
         setLockCountdown(60)
-        setError("Security threshold reached (5 failed attempts). Access paused for 60s, or sign in instantly using a 6-digit email code.")
+        setError("Security threshold reached (5 failed attempts). Please wait 60s or use 'Forgot password?'.")
       } else {
         const remaining = 5 - nextFailed
         setError(
@@ -251,14 +262,6 @@ export function CustomerAuthPanel({
     clearFeedback()
   }
 
-  const switchSignInMethod = (next: SignInMethod) => {
-    setSignInMethod(next)
-    setIsResettingPassword(false)
-    setCodeSent(false)
-    setCode("")
-    clearFeedback()
-  }
-
   const openForgotPassword = () => {
     setIsResettingPassword(true)
     setCodeSent(false)
@@ -279,7 +282,7 @@ export function CustomerAuthPanel({
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
           {isCheckout
-            ? "Use a 6-digit email code for instant access, or sign in with your password."
+            ? "Sign in with your password or create an account to continue checkout."
             : "Access your orders, tracking, subscriptions, and COAs in seconds."}
         </p>
       </div>
@@ -337,155 +340,12 @@ export function CustomerAuthPanel({
 
       {topTab === "signin" ? (
         <div className="flex flex-col gap-4">
-          {/* Sub-method toggle: 6-Digit Code vs Password */}
-          {!isResettingPassword && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-1">
-              <button
-                type="button"
-                onClick={() => switchSignInMethod("code")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  signInMethod === "code"
-                    ? "bg-[#0b1f3a] text-white shadow-2xs"
-                    : "text-[#64748b] hover:text-[#0b1f3a]"
-                }`}
-              >
-                6-Digit Email Code
-              </button>
-              <button
-                type="button"
-                onClick={() => switchSignInMethod("password")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  signInMethod === "password"
-                    ? "bg-[#0b1f3a] text-white shadow-2xs"
-                    : "text-[#64748b] hover:text-[#0b1f3a]"
-                }`}
-              >
-                Password
-              </button>
-            </div>
-          )}
-
-          {signInMethod === "code" && !isResettingPassword ? (
+          {isResettingPassword ? (
             !codeSent ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  void handleSendCode("login")
-                }}
-                className="flex flex-col gap-4"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-otp-email" className="text-xs font-bold text-[#0b1f3a]">
-                    Email Address
-                  </label>
-                  <input
-                    id="auth-otp-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    autoCorrect="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    disabled={submitting}
-                    className={inputBase}
-                  />
-                  <span className="text-[11.5px] text-slate-500">
-                    Works for both returning and new customers — no password needed.
-                  </span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-press w-full min-h-[48px] bg-[#0b1f3a] hover:bg-[#162a45] disabled:opacity-50 text-white text-sm font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                >
-                  {submitting ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Sending Code...</span>
-                    </>
-                  ) : (
-                    <span>Send 6-Digit Code</span>
-                  )}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleVerifyLoginCode} className="flex flex-col gap-4">
-                <div className="rounded-xl bg-[#f8fafc] border border-[#e2e8f0] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0 truncate">
-                    <span className="text-slate-500">Code sent to </span>
-                    <span className="font-semibold text-[#0b1f3a]">{normalizedEmail}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCodeSent(false)
-                      setCode("")
-                      clearFeedback()
-                    }}
-                    className="text-[#16a6a3] font-semibold hover:underline shrink-0 cursor-pointer"
-                  >
-                    Change
-                  </button>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="auth-otp-code" className="text-xs font-bold text-[#0b1f3a]">
-                      6-Digit Verification Code
-                    </label>
-                    <button
-                      type="button"
-                      disabled={submitting || resendCooldown > 0}
-                      onClick={() => void handleSendCode("login")}
-                      className="text-xs font-semibold text-[#16a6a3] hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer"
-                    >
-                      {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
-                    </button>
-                  </div>
-                  <input
-                    id="auth-otp-code"
-                    name="one-time-code"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="\d{6}"
-                    maxLength={6}
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="••••••"
-                    disabled={submitting}
-                    className={`${inputBase} text-center tracking-[0.45em] font-mono text-lg font-bold`}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting || code.length < 6}
-                  className="btn-press w-full min-h-[48px] bg-[#0b1f3a] hover:bg-[#162a45] disabled:opacity-50 text-white text-sm font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                >
-                  {submitting ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Verifying...</span>
-                    </>
-                  ) : (
-                    <span>{isCheckout ? "Verify & Continue to Checkout" : "Verify & Sign In"}</span>
-                  )}
-                </button>
-              </form>
-            )
-          ) : isResettingPassword ? (
-            !codeSent ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void handleSendCode("reset")
+                  void handleSendResetCode()
                 }}
                 className="flex flex-col gap-4"
               >
@@ -502,7 +362,7 @@ export function CustomerAuthPanel({
                       }}
                       className="text-xs font-semibold text-[#16a6a3] hover:underline cursor-pointer"
                     >
-                      Back to password
+                      Back to Sign In
                     </button>
                   </div>
                   <input
@@ -518,7 +378,7 @@ export function CustomerAuthPanel({
                     className={inputBase}
                   />
                   <span className="text-[11.5px] text-slate-500">
-                    We will email you a 6-digit code to set a new password immediately.
+                    Enter your account email to receive a password reset code.
                   </span>
                 </div>
 
@@ -558,12 +418,12 @@ export function CustomerAuthPanel({
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="auth-reset-code" className="text-xs font-bold text-[#0b1f3a]">
-                      6-Digit Reset Code
+                      Reset Code
                     </label>
                     <button
                       type="button"
                       disabled={submitting || resendCooldown > 0}
-                      onClick={() => void handleSendCode("reset")}
+                      onClick={() => void handleSendResetCode()}
                       className="text-xs font-semibold text-[#16a6a3] hover:underline disabled:text-slate-400 cursor-pointer"
                     >
                       {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
@@ -630,7 +490,52 @@ export function CustomerAuthPanel({
               </form>
             )
           ) : (
-            <form onSubmit={handlePasswordSignIn} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
+              <button
+                type="button"
+                onClick={() => void handleGoogleSignIn()}
+                disabled={submitting || googleLoading}
+                className="btn-press w-full min-h-[48px] bg-white hover:bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#94a3b8] disabled:opacity-50 text-[#0b1f3a] text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-3 cursor-pointer shadow-2xs"
+              >
+                {googleLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-[#0b1f3a] border-t-transparent rounded-full animate-spin" />
+                    <span>Connecting to Google...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                      />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </>
+                )}
+              </button>
+
+              <div className="relative flex items-center py-0.5">
+                <div className="grow border-t border-slate-200" />
+                <span className="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  or continue with email
+                </span>
+                <div className="grow border-t border-slate-200" />
+              </div>
+
+              <form onSubmit={handlePasswordSignIn} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="auth-pw-email" className="text-xs font-bold text-[#0b1f3a]">
                   Email Address
@@ -647,7 +552,7 @@ export function CustomerAuthPanel({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  disabled={submitting || lockCountdown > 0}
+                  disabled={submitting || googleLoading || lockCountdown > 0}
                   className={inputBase}
                 />
               </div>
@@ -675,7 +580,7 @@ export function CustomerAuthPanel({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    disabled={submitting || lockCountdown > 0}
+                    disabled={submitting || googleLoading || lockCountdown > 0}
                     className={`${inputBase} pr-14`}
                   />
                   <button
@@ -693,13 +598,13 @@ export function CustomerAuthPanel({
               {lockCountdown > 0 && (
                 <div role="status" className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-800 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                  <span>Security pause: Wait {lockCountdown}s or switch to 6-Digit Email Code above.</span>
+                  <span>Security pause: Wait {lockCountdown}s before retrying.</span>
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={submitting || lockCountdown > 0}
+                disabled={submitting || googleLoading || lockCountdown > 0}
                 className="btn-press mt-1 w-full min-h-[48px] bg-[#0b1f3a] hover:bg-[#162a45] disabled:opacity-50 text-white text-sm font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 {submitting ? (
@@ -712,6 +617,7 @@ export function CustomerAuthPanel({
                 )}
               </button>
             </form>
+            </div>
           )}
         </div>
       ) : (

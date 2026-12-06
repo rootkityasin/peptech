@@ -10,6 +10,8 @@ import {
   registerCustomer,
   sendAuthEmailCode,
   verifyAuthEmailCode,
+  exchangeGoogleCallback,
+  completeGoogleCustomerAuth,
   getCustomerMe,
   updateCustomerMe,
   addCustomerAddress,
@@ -23,6 +25,8 @@ interface CustomerContextType {
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
+  completeGoogleToken: (authToken: string) => Promise<{ customer: Customer; created?: boolean }>
+  completeGoogleSignIn: (queryParams: Record<string, string>) => Promise<{ customer: Customer; created?: boolean }>
   sendEmailCode: (email: string, purpose?: "login" | "reset") => Promise<{ ok: boolean; cooldown_seconds: number; expires_in_seconds: number }>
   loginWithEmailCode: (input: { email: string; code: string; first_name?: string; last_name?: string }) => Promise<void>
   resetPasswordWithEmailCode: (input: { email: string; code: string; new_password: string }) => Promise<void>
@@ -142,6 +146,17 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     await applyAuthSession(receivedToken)
   }
 
+  const completeGoogleToken = useCallback(async (authToken: string) => {
+    const res = await completeGoogleCustomerAuth(authToken)
+    await applyAuthSession(res.token, res.customer)
+    return { customer: res.customer, created: res.created }
+  }, [applyAuthSession])
+
+  const completeGoogleSignIn = useCallback(async (queryParams: Record<string, string>) => {
+    const callbackToken = await exchangeGoogleCallback(queryParams)
+    return completeGoogleToken(callbackToken)
+  }, [completeGoogleToken])
+
   const sendEmailCode = async (email: string, purpose: "login" | "reset" = "login") => {
     return sendAuthEmailCode(email, purpose)
   }
@@ -224,6 +239,8 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthenticated: !!customer,
         login,
+        completeGoogleToken,
+        completeGoogleSignIn,
         sendEmailCode,
         loginWithEmailCode,
         resetPasswordWithEmailCode,

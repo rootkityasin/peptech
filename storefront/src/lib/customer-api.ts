@@ -190,7 +190,7 @@ export async function loginCustomer(email: string, password: string): Promise<st
       const errorData = await response.json().catch(() => ({}))
       const msg = errorData.message || ""
       if (response.status === 401 || msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("unauthorized")) {
-        throw new Error("Invalid email or password. Please verify your details or use a 6-digit login code.")
+        throw new Error("Invalid email or password. Please verify your details or reset your password.")
       }
       throw new Error(msg || "Authentication failed. Please check your credentials and try again.")
     }
@@ -241,7 +241,7 @@ export async function registerCustomer(payload: CustomerRegisterPayload): Promis
         msg.toLowerCase().includes("already exists") ||
         msg.toLowerCase().includes("identity")
       ) {
-        throw new Error("An account is already registered with this email. Sign in with a 6-digit code or password instead.")
+        throw new Error("An account is already registered with this email. Please sign in with your password instead.")
       }
       throw new Error(msg || "Registration failed. Please review your details and try again.")
     }
@@ -643,6 +643,107 @@ export async function verifyAuthEmailCode(input: {
   }
   if (!data?.token) {
     throw new Error("Authentication session token was not returned by server.")
+  }
+  return data
+}
+
+export async function startGoogleAuth(
+  callbackUrl: string
+): Promise<{ location?: string; token?: string }> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  }
+  if (PUBLISHABLE_KEY) {
+    headers["x-publishable-api-key"] = PUBLISHABLE_KEY
+  }
+
+  const response = await fetchWithTimeout(`${getBackendUrl()}/auth/customer/google`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: JSON.stringify({ callback_url: callbackUrl }),
+  }, 15000)
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const rawMsg = typeof data?.message === "string" ? data.message : ""
+    const isUnconfigured =
+      response.status === 404 ||
+      /provider.*google|google.*not found|not registered|unknown provider/i.test(rawMsg)
+    if (isUnconfigured) {
+      if (rawMsg) {
+        console.warn("[PEPTECH Google Auth]", rawMsg)
+      }
+      const isLocalhost =
+        typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      throw new Error(
+        isLocalhost
+          ? "Google Sign-In is not configured yet in .env (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET). Please sign in with email and password or add your Google OAuth credentials."
+          : "Google Sign-In is currently unavailable. Please sign in with your email and password."
+      )
+    }
+    throw new Error(rawMsg || "Could not start Google Sign-In. Please try again.")
+  }
+
+  if (!data?.location && !data?.token) {
+    throw new Error("Google authentication redirect URL was not returned.")
+  }
+
+  return data
+}
+
+export async function exchangeGoogleCallback(
+  queryParams: Record<string, string>
+): Promise<string> {
+  const search = new URLSearchParams(queryParams).toString()
+  const endpoint = `/auth/customer/google/callback${search ? `?${search}` : ""}`
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  }
+  if (PUBLISHABLE_KEY) {
+    headers["x-publishable-api-key"] = PUBLISHABLE_KEY
+  }
+
+  const response = await fetchWithTimeout(`${getBackendUrl()}${endpoint}`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+  }, 15000)
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data?.message || "Google sign-in verification failed. Please try again.")
+  }
+  if (!data?.token) {
+    throw new Error("Authentication token was not returned from Google callback.")
+  }
+  return data.token
+}
+
+export async function completeGoogleCustomerAuth(
+  authToken: string
+): Promise<{ token: string; customer: Customer; created?: boolean }> {
+  if (!PUBLISHABLE_KEY) {
+    throw new Error("Storefront publishable API key is missing (NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY).")
+  }
+
+  const response = await fetchWithTimeout(`${getBackendUrl()}/store/custom/auth/google/complete`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-publishable-api-key": PUBLISHABLE_KEY,
+      Authorization: `Bearer ${authToken}`,
+    },
+    credentials: "include",
+  }, 15000)
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data?.message || "Could not finish Google sign-in.")
+  }
+  if (!data?.token || !data?.customer) {
+    throw new Error("Complete Google customer session was not returned by server.")
   }
   return data
 }

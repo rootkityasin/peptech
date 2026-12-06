@@ -145,6 +145,7 @@ export default defineMiddlewares({
     { matcher: "/store/custom/storefront-settings*", middlewares: [ensureVerifyPublishableKey] },
     ...validatePromoMiddlewares,
     ...authOtpMiddlewares,
+    { matcher: "/store/custom/auth/google/complete", methods: ["POST"], middlewares: [authenticate("customer", ["bearer"], { allowUnregistered: true })] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [retiredPaymentCreation] },
     { matcher: "/admin/orders/:id/fulfillments", methods: ["POST"], middlewares: [authenticate("user", ["session", "bearer"]), guardFulfillment] },
     { matcher: "/admin/payments/:id/refund", methods: ["POST"], middlewares: [authenticate("user", ["session", "bearer"]), guardNativeRefund] },
