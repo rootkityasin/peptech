@@ -806,10 +806,16 @@ function CheckoutContent() {
               </div>
 
               {/* Delivery Country Selection */}
-              <label className="block text-xs font-bold text-[#0B1F3A]">
-                Delivery Destination Country
-                <div className="mt-1.5 font-normal">
+              <div className="block">
+                <label
+                  htmlFor="checkout-delivery-country"
+                  className="block text-xs font-bold text-[#0B1F3A] mb-1.5"
+                >
+                  Delivery Destination Country
+                </label>
+                <div className="font-normal">
                   <CustomSelect
+                    id="checkout-delivery-country"
                     value={country}
                     onChange={(val) => handleCountryChange(val)}
                     disabled={busy || countryOptions.length === 0}
@@ -831,7 +837,7 @@ function CheckoutContent() {
                     </span>
                   </div>
                 )}
-              </label>
+              </div>
 
               {/* Shipping Method Selection */}
               <fieldset className="block w-full min-w-0 max-w-full text-xs font-bold text-[#0B1F3A] border-0 p-0 m-0">

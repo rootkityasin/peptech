@@ -184,28 +184,9 @@ export const CustomSelect = React.forwardRef<HTMLSelectElement, CustomSelectProp
         className={`relative ${variant === "sort" ? "inline-block shrink-0" : "w-full"} ${className}`}
         onKeyDown={handleKeyDown}
       >
-        {/* Hidden native select for standard HTML form submission, FormData, and ref forwarding */}
-        <select
-          ref={hiddenSelectRef}
-          id={selectId}
-          name={name}
-          value={currentValue}
-          onChange={(e) => handleSelect(e.target.value)}
-          disabled={disabled}
-          required={required}
-          className="sr-only pointer-events-none"
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          {normalizedOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-
-        {/* Visual Trigger Button */}
+        {/* Visual Trigger Button (placed before hidden select so wrapping labels always target the styled button) */}
         <button
+          id={selectId}
           type="button"
           aria-haspopup="listbox"
           aria-expanded={isOpen}
@@ -239,6 +220,25 @@ export const CustomSelect = React.forwardRef<HTMLSelectElement, CustomSelectProp
           </svg>
         </button>
 
+        {/* Non-interactive hidden native select solely for FormData and ref.current.value compatibility */}
+        <select
+          ref={hiddenSelectRef}
+          name={name}
+          value={currentValue}
+          onChange={(e) => handleSelect(e.target.value)}
+          disabled={disabled}
+          required={required}
+          className="hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {normalizedOptions.map((opt) => (
+            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+
         {/* Floating Custom Dropdown Popover */}
         {isOpen && (
           <div
@@ -264,7 +264,9 @@ export const CustomSelect = React.forwardRef<HTMLSelectElement, CustomSelectProp
                     key={opt.value}
                     role="option"
                     aria-selected={isSelected}
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
                       if (!opt.disabled) {
                         handleSelect(opt.value)
                       }
