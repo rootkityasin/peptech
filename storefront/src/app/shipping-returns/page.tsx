@@ -117,7 +117,7 @@ export default function ShippingReturnsPage() {
                   </div>
                   <div className="text-2xl sm:text-3xl font-extrabold text-[#0b1f3a]">£4.95 GBP</div>
                   <div className="font-semibold text-xs text-[#0b1f3a]">Royal Mail Tracked 24</div>
-                  <p className="text-xs text-[#64748b]">Free on orders over £100. Delivery typically within 24 hours of dispatch with SMS milestone notifications.</p>
+                  <p className="text-xs text-[#64748b]">Free on orders over £150. Delivery typically within 24 hours of dispatch with SMS and email tracking updates.</p>
                 </div>
 
                 <div className="p-6 rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] space-y-2">
@@ -139,13 +139,13 @@ export default function ShippingReturnsPage() {
                 </h3>
                 <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] space-y-2">
                   <p className="text-xs text-[#0b1f3a] font-semibold">
-                    Confidentiality &amp; Security Commitment:
+                    Protective Packaging Standard:
                   </p>
                   <p className="text-xs text-[#64748b] leading-relaxed">
-                    All orders are shipped in plain, durable, unmarked protective cardboard outer boxes. The external postal label contains only courier barcode data, destination address, and a compliant return PO box. <strong>Zero mention of "peptides", chemical compounds, or PEPTECH® branding appears on the exterior package.</strong>
+                    All orders are dispatched in tracked, discreet protective outer packaging designed to keep contents secure throughout transit.
                   </p>
                   <p className="text-xs text-[#64748b] leading-relaxed">
-                    All PEPTECH branded presentation boxes, serialized Device Passports, and Certificates of Analysis are packaged exclusively inside the sealed carton.
+                    PEPTECH® presentation boxes, serialized Device Passports, and batch documentation are neatly packed inside the protective outer carton.
                   </p>
                 </div>
               </section>
@@ -184,7 +184,7 @@ export default function ShippingReturnsPage() {
                   Returns &amp; Replacement Criteria
                 </h3>
                 <p>
-                  Due to quality assurance and the sterile sealed nature of our products:
+                  Due to quality assurance and the tamper-evident sealed nature of our products:
                 </p>
                 <div className="space-y-3 pt-1">
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
@@ -205,9 +205,9 @@ export default function ShippingReturnsPage() {
                   </div>
 
                   <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs">
-                    <strong className="text-red-900 block font-bold">✕ Compromised Sterile Peptides (Non-Returnable)</strong>
+                    <strong className="text-red-900 block font-bold">✕ Opened or Unsealed Items (Non-Returnable)</strong>
                     <span className="text-red-800 leading-relaxed">
-                      Vials or cartridges whose sterile aluminum flip-off caps, rubber septa, or tamper seals have been opened cannot be returned under any circumstances due to scientific contamination and regulatory health protocols.
+                      Vials or cartridges whose flip-off caps, stoppers, or tamper-evident seals have been opened or altered cannot be returned for quality assurance and hygiene reasons.
                     </span>
                   </div>
                 </div>

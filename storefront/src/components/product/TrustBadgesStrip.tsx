@@ -24,7 +24,7 @@ const badges = [
   {
     icon: "/images/figma/62bff5b65f283bcf5397c72f82c6a2b3ed8693c2.svg",
     title: "Expert Support",
-    desc: "Chat, email or phone",
+    desc: "support@peptech.bio",
     size: "size-[20px]",
   },
   {

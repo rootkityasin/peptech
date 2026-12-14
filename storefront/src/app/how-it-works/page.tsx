@@ -8,7 +8,7 @@ import { TrustedBySection } from "@/components/common/TrustedBySection"
 const faqs = [
   {
     q: "What is the difference between Complete Pen Sets, Refill Cartridges, and Freeze-Dried Vials?",
-    a: "The Complete Pen Set is designed for first-time buyers and includes the reusable CNC-machined aluminum pen body, an initial prefilled cartridge, sterile needles, alcohol prep pads, and a serialized Device Passport. Refill Cartridges are prefilled replacement cartridges manufactured exclusively for that reusable pen body. Freeze-Dried Vials are classic vacuum-sealed lyophilised glass vials."
+    a: "The Complete Pen Set is designed for first-time buyers and includes the reusable CNC-machined aluminum pen body, an initial prefilled cartridge, protective storage case, accessories, and a serialized Device Passport. Refill Cartridges are prefilled replacement cartridges manufactured exclusively for that reusable pen body. Freeze-Dried Vials are classic vacuum-sealed lyophilised glass vials."
   },
   {
     q: "Are Complete Pen Sets available on recurring subscription?",
@@ -20,11 +20,11 @@ const faqs = [
   },
   {
     q: "What couriers do you use and how fast is delivery?",
-    a: "All orders are dispatched via Royal Mail Tracked. UK orders ship via Royal Mail Tracked 24 (£4.95, or Free on orders over £100) with complete SMS and email milestone notifications. Worldwide and USA shipments are fulfilled via Royal Mail International Tracked (£15.00). Orders placed before 2:00 PM GMT ship the same business day."
+    a: "All orders are dispatched via Royal Mail Tracked. UK orders ship via Royal Mail Tracked 24 (£4.95, or Free on orders over £150) with complete SMS and email milestone notifications. Worldwide and USA shipments are fulfilled via Royal Mail International Tracked (£15.00). Orders placed before 2:00 PM GMT ship the same business day."
   },
   {
-    q: "Is packaging discreet and unbranded on the outside?",
-    a: "Yes. All shipments are packed in plain, unmarked protective cardboard outer boxes. There is zero peptide, biochemical, or PEPTECH branding on the exterior shipping carton. Brand packaging, Device Passports, and COAs remain strictly inside the box."
+    q: "How are orders packaged for delivery?",
+    a: "All orders are shipped in tracked, discreet protective outer packaging. Inside, your PEPTECH® presentation box, serialized Device Passport, and batch documentation are securely cushioned for transit."
   },
   {
     q: "Where do I find the Certificate of Analysis (COA) for my compound?",
@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: "What are the eligibility and usage terms for PEPTECH products?",
-    a: "All PEPTECH® products are available strictly to customers aged 18 and over and are not intended for human consumption or medicinal use, as detailed in our Terms of Sale."
+    a: "PEPTECH® products are available to customers aged 18 and over in accordance with our Terms of Sale, with full batch documentation and dedicated customer support."
   }
 ]
 
@@ -224,7 +224,7 @@ export default function HowItWorksPage() {
               <div className="p-6 space-y-2 flex-1 flex flex-col justify-start">
                 <h5 className="font-bold text-base text-[#0b1f3a]">Type I Borosilicate</h5>
                 <p className="text-xs text-[#475569] leading-relaxed">
-                  Cartridges are formed from neutral hydrolytic Type I glass, eliminating leaching or interaction with peptides.
+                  Cartridges are formed from durable Type I borosilicate glass designed to preserve product integrity and stability.
                 </p>
               </div>
             </div>

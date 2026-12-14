@@ -83,26 +83,26 @@ export function ProductShowcase({
     <div className="bg-white min-h-screen text-slate-900">
       
       {/* Breadcrumbs Section */}
-      <div className="bg-white flex items-start justify-center py-[18px] w-full border-b border-[#e2e8f0]" data-name="Breadcrumbs Section">
-        <div className="flex items-center justify-between max-w-[1240px] w-full px-4 sm:px-6 overflow-x-auto whitespace-nowrap no-scrollbar scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" data-name="Breadcrumb Inner">
-          <div className="flex items-center gap-[8px]">
-            <Link href="/" className="font-normal text-[#64748b] text-[13px] hover:text-[#0b1f3a] transition-colors">
+      <div className="bg-white flex items-start justify-center py-3.5 sm:py-[18px] w-full border-b border-[#e2e8f0]" data-name="Breadcrumbs Section">
+        <nav aria-label="Breadcrumb" className="flex items-center max-w-[1240px] w-full px-4 sm:px-6 min-w-0" data-name="Breadcrumb Inner">
+          <div className="flex flex-wrap items-center gap-x-[8px] gap-y-1 min-w-0 text-[12px] sm:text-[13px]">
+            <Link href="/" className="font-normal text-[#64748b] hover:text-[#0b1f3a] transition-colors shrink-0">
               Home
             </Link>
-            <span className="font-normal text-[#cbd5e1] text-[12px]">{`>`}</span>
-            <Link href="/shop" className="font-normal text-[#64748b] text-[13px] hover:text-[#0b1f3a] transition-colors">
+            <span className="font-normal text-[#cbd5e1] text-[11px] sm:text-[12px] shrink-0" aria-hidden="true">{`>`}</span>
+            <Link href="/shop" className="font-normal text-[#64748b] hover:text-[#0b1f3a] transition-colors shrink-0">
               Shop
             </Link>
-            <span className="font-normal text-[#cbd5e1] text-[12px]">{`>`}</span>
-            <Link href={categoryHref} className="font-normal text-[#64748b] text-[13px] hover:text-[#0b1f3a] transition-colors">
+            <span className="font-normal text-[#cbd5e1] text-[11px] sm:text-[12px] shrink-0" aria-hidden="true">{`>`}</span>
+            <Link href={categoryHref} className="font-normal text-[#64748b] hover:text-[#0b1f3a] transition-colors shrink-0">
               {categoryName}
             </Link>
-            <span className="font-normal text-[#cbd5e1] text-[12px]">{`>`}</span>
-            <span className="font-medium text-[#0b1f3a] text-[13px] truncate max-w-[300px]">
+            <span className="font-normal text-[#cbd5e1] text-[11px] sm:text-[12px] shrink-0" aria-hidden="true">{`>`}</span>
+            <span className="font-medium text-[#0b1f3a] truncate max-w-full sm:max-w-[340px]">
               {currentProduct.name.replace("\n", " ")}
             </span>
           </div>
-        </div>
+        </nav>
       </div>
 
       {/* Main Product Showcase */}

@@ -4,6 +4,11 @@
     "hint": "Sign in to access your PEPTECH® administrator account",
     "forgotPassword": "Forgot password? - <0>Reset</0>"
   },
+  "invite": {
+    "title": "Welcome to PEPTECH®",
+    "successHint": "Get started with PEPTECH® Admin right away.",
+    "successAction": "Start PEPTECH® Admin"
+  },
   "auth": {
     "login": {
       "noProviders": "Register an auth provider in your Medusa config to be able to login",

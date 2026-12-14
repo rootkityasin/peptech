@@ -138,6 +138,29 @@ module.exports = defineConfig({
   },
   admin: {
     disable: false,
+    vite: () => ({
+      publicDir: path.resolve(__dirname, "public-admin"),
+      plugins: [
+        {
+          name: "peptech-admin-head",
+          transformIndexHtml(html: string) {
+            const cleaned = html
+              .replace(/\s*<title>[\s\S]*?<\/title>/gi, "")
+              .replace(
+                /\s*<link\b[^>]*\brel=["'](?:shortcut\s+icon|icon|apple-touch-icon)["'][^>]*>/gi,
+                ""
+              )
+            const headTags = [
+              "    <title>PEPTECH® Admin</title>",
+              '    <link rel="icon" type="image/x-icon" href="/app/favicon.ico" />',
+              '    <link rel="icon" type="image/png" sizes="512x512" href="/app/stripe-icon.png" />',
+              '    <link rel="apple-touch-icon" sizes="180x180" href="/app/apple-touch-icon.png" />',
+            ].join("\n")
+            return cleaned.replace("</head>", `${headTags}\n  </head>`)
+          },
+        },
+      ],
+    }),
   },
   modules: [
     {

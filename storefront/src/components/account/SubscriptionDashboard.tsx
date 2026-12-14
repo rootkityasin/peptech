@@ -108,7 +108,7 @@ export function SubscriptionDashboard({
         setSavedAddresses(customer.addresses)
       }
     } catch (e: any) {
-      setError(e instanceof Error ? e.message : "Failed to load subscription protocols")
+      setError(e instanceof Error ? e.message : "Failed to load subscriptions")
     } finally {
       setIsLoading(false)
     }
@@ -145,7 +145,7 @@ export function SubscriptionDashboard({
           prev.map((s) => (s.id === subId ? { ...s, ...res.subscription } : s))
         )
       }
-      setSuccessMsg(`Subscription protocol ${action.replace("_", " ")} completed successfully.`)
+      setSuccessMsg(`Subscription ${action.replace("_", " ")} completed successfully.`)
       setExpandedScheduleSubId(null)
       setSelectedSubForConcentration(null)
     } catch (e: any) {
@@ -182,7 +182,7 @@ export function SubscriptionDashboard({
                 : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
           >
-            Active Protocols ({activeSubs.length})
+            Active Subscriptions ({activeSubs.length})
           </button>
           <button
             type="button"
@@ -305,10 +305,10 @@ export function SubscriptionDashboard({
                         <div className="space-y-0.5 min-w-0">
                           <h4 className="font-bold text-xs sm:text-sm text-[#0B1F3A] truncate">{sub.product_name || sub.title}</h4>
                           <p className="text-[11.5px] sm:text-xs text-slate-500 leading-snug">
-                            Protocol: {sub.protocol_info || "Standard 28-Day Automated Cycle (1.5 mL Borosilicate Cartridge)"}
+                            Schedule: {sub.protocol_info || "Standard 28-Day Cycle (1.5 mL Borosilicate Cartridge)"}
                           </p>
                           <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                            Ships to: {sub.recipient_facility || "Authorized Facility"} ({sub.recipient_name || "Primary Investigator"})
+                            Ships to: {sub.recipient_facility || "Saved Delivery Address"}{sub.recipient_name ? ` (${sub.recipient_name})` : ""}
                           </p>
                         </div>
                       </div>
@@ -381,7 +381,7 @@ export function SubscriptionDashboard({
                           onClick={() => handleCommand(sub.id, "resume")}
                           className="bg-[#16A6A3] hover:bg-[#138d8a] text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer text-center w-full sm:w-auto"
                         >
-                          Resume Protocol →
+                          Resume Subscription →
                         </button>
                       )}
                     </div>
@@ -447,7 +447,7 @@ export function SubscriptionDashboard({
                     <span className="text-[#16A6A3]">✓</span> -10% Locked Pricing
                   </span>
                   <p className="text-[11.5px] text-slate-500 leading-relaxed">
-                    Discounted subscription rate locked for the lifetime of the active protocol.
+                    Discounted subscription rate locked for the lifetime of your active subscription.
                   </p>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export function SubscriptionDashboard({
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Active Cycles</span>
-                  <span className="font-bold text-[#0B1F3A]">{activeSubs.length} Protocol{activeSubs.length !== 1 ? "s" : ""}</span>
+                  <span className="font-bold text-[#0B1F3A]">{activeSubs.length} Subscription{activeSubs.length !== 1 ? "s" : ""}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Replenishment Cycle</span>

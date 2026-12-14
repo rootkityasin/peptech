@@ -43,7 +43,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
     sku: product.sku || "",
     image: product.image,
     options: [
-      { label: "Purchase Type", value: purchaseType === "subscription" ? "28-Day Automated Protocol" : "One-Time Order" },
+      { label: "Purchase Type", value: purchaseType === "subscription" ? "28-Day Subscription" : "One-Time Order" },
       { label: "Format", value: product.formatLabel || "Freeze-Dried Vial" },
     ],
   })
@@ -213,7 +213,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
                   Subscribe &amp; Deliver
                 </span>
                 <span className="bg-[#e0f2fe] text-[#0369a1] text-[11px] font-bold px-[6px] py-[2px] rounded-[4px]">
-                  28-Day Protocol
+                  Every 28 Days
                 </span>
               </div>
               <span className="text-[#64748b] text-[12px]">
@@ -344,7 +344,7 @@ export function VialBuyBox({ product }: VialBuyBoxProps) {
         </div>
       </div>
 
-      {/* RegenMed-Style Research & Logistics Accordion Tabs */}
+      {/* Product & Logistics Accordion Tabs */}
       <ProductAccordions product={product} />
 
     </div>

@@ -40,7 +40,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     storage: "2°C – 8°C Refrigerated, protect from direct light",
     accentColor: "#16a6a3",
     description:
-      "GHK-Cu is a high-purity copper(II) chelate of the tripeptide glycyl-L-histidyl-L-lysine. Prepared under controlled cleanroom conditions and sealed in Type I borosilicate glass chambers with full batch HPLC and Mass Spectrometry documentation.",
+      "GHK-Cu is a high-purity copper(II) chelate of the tripeptide glycyl-L-histidyl-L-lysine. Prepared under controlled conditions and sealed in Type I borosilicate glass chambers with full batch HPLC and Mass Spectrometry documentation.",
     howItWorks: [
       "Copper(II) Chelation: Stable copper tripeptide complex coordinated at high molecular precision.",
       "Standardized Formulation: Formulated to consistent concentration and pH balance in sealed cartridges.",
@@ -48,7 +48,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     ],
     keyFeatures: [
       "HPLC & Mass Spectrometry Batch Documentation via Batch Reports",
-      "Type I Borosilicate Glass Cartridge for Zero Chemical Leaching",
+      "Type I Borosilicate Glass Cartridge Engineered for Stability",
       "Calibrated for PEPTECH® Reusable Precision Pen System",
       "Batch Reference Traceable via Online COA Repository",
     ],
@@ -124,7 +124,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     storage: "2°C – 8°C Refrigerated, protect from direct light",
     accentColor: "#14b8a6",
     description:
-      "The GLOW triple-peptide formulation combines GHK-Cu, BPC-157, and TB-500 in a calibrated 5:1:1 ratio (70 mg total peptide) inside sterile Type I borosilicate cartridges.",
+      "The GLOW triple-peptide formulation combines GHK-Cu, BPC-157, and TB-500 in a calibrated 5:1:1 ratio (70 mg total peptide) inside sealed Type I borosilicate cartridges.",
     howItWorks: [
       "Calibrated Triple Blend: Combines 50 mg GHK-Cu, 10 mg BPC-157, and 10 mg TB-500 per 1.5 mL unit.",
       "Inert Nitrogen Purging: Protected in vacuum-sealed borosilicate glass for stability.",
@@ -132,7 +132,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     ],
     keyFeatures: [
       "Triple Multi-Target Formula (50mg GHK-Cu, 10mg BPC-157, 10mg TB-500)",
-      "Aseptic Fill Under Controlled Laminar Airflow",
+      "Precision Fill Under Controlled Airflow",
       "Borosilicate Type I Chamber Designed for 60-Increment Precision Metering",
       "Independent HPLC and Mass Spectrometry Verification",
     ],
@@ -154,10 +154,10 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     howItWorks: [
       "N-Terminal Stabilization: Trans-3-hexenoyl cap enhances molecular structural stability.",
       "Full 44-Amino-Acid Chain: Synthesized with strict sequence fidelity verified by mass spectrometry.",
-      "Sealed Cold-Chain Format: Filled into inert Type I borosilicate glass chambers under sterile airflow.",
+      "Sealed Cold-Chain Format: Filled into inert Type I borosilicate glass chambers under controlled airflow.",
     ],
     keyFeatures: [
-      "N-Terminal Trans-3-Hexenoyl Chemical Stabilization",
+      "N-Terminal Trans-3-Hexenoyl Molecular Stabilization",
       "Full 44-Amino-Acid Peptide Sequence",
       "HPLC & Mass Spectrometry Batch Documentation via Batch Reports",
       "Cold-Chain Stored and Dispatched in Temperature-Controlled Packaging",
@@ -179,7 +179,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
       "Tirzepatide (LY3298176) is a synthetic 39-amino-acid peptide engineered with a C20 fatty diacid side chain and packaged in calibrated borosilicate cartridges with independent batch purity documentation.",
     howItWorks: [
       "C20 Diacid Architecture: 39-residue peptide sequence stabilized with a fatty diacid moiety.",
-      "Sterile Borosilicate Seal: Inert glass chamber prevents surface adsorption and oxidation.",
+      "Hermetic Borosilicate Seal: Inert glass chamber prevents surface adsorption and oxidation.",
       "Batch Quality Control: Tested by independent HPLC and Mass Spectrometry prior to dispatch.",
     ],
     keyFeatures: [
@@ -228,7 +228,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
     storage: "2°C – 8°C Refrigerated, protect from direct light",
     accentColor: "#f97316",
     description:
-      "Melanotan II (MT-2) is a synthetic cyclic lactam heptapeptide prepared to verified high purity and sealed in sterile Type I borosilicate glass containers with batch COA tracking.",
+      "Melanotan II (MT-2) is a synthetic cyclic lactam heptapeptide prepared to verified high purity and sealed in Type I borosilicate glass containers with batch COA tracking.",
     howItWorks: [
       "Cyclic Lactam Architecture: Structurally rigid heptapeptide ring engineered for high stability.",
       "Inert Nitrogen Fill: Prepared and sealed under dry nitrogen atmosphere.",
@@ -311,7 +311,7 @@ export const CHEMICAL_PROFILES: Record<string, ChemicalProfile> = {
       "Nicotinamide Adenine Dinucleotide (NAD+) is a pyridine dinucleotide coenzyme supplied in a high-potency 500 mg formulation inside hermetically sealed Type I borosilicate glass cartridges.",
     howItWorks: [
       "High-Potency Formulation: Standardized 500 mg / 1.5 mL buffered preparation.",
-      "Oxidation Protection: Sealed under dry nitrogen to maintain chemical integrity.",
+      "Oxidation Protection: Sealed under dry nitrogen to maintain molecular integrity.",
       "Cold-Chain Packaging: Stored refrigerated and shipped in insulated protective cartons.",
     ],
     keyFeatures: [

@@ -107,7 +107,7 @@ export default function AboutPage() {
               <div className="relative h-52 min-h-[208px] w-full overflow-hidden bg-slate-100 shrink-0">
                 <Image
                   src="/images/about/pillar-purity.jpg"
-                  alt="Absolute Chemical Purity"
+                  alt="Verified Batch Purity"
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -116,7 +116,7 @@ export default function AboutPage() {
 
               <div className="p-8 space-y-4 flex-1 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <h4 className="text-xl font-bold text-[#0b1f3a]">1. Absolute Chemical Purity</h4>
+                  <h4 className="text-xl font-bold text-[#0b1f3a]">1. Verified Batch Purity</h4>
                   <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                     We formulate each peptide through solid-phase peptide synthesis (SPPS), freeze-dried in vacuum-sealed borosilicate glass. Production batches are submitted to independent third-party analytical partners for HPLC chromatogram and Mass Spectrometry verification, published in our COA repository as reports clear.
                   </p>
@@ -202,7 +202,7 @@ export default function AboutPage() {
                 <div className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-[#16a6a3]/10 text-[#16a6a3] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">✓</div>
                   <div className="text-xs sm:text-sm text-[#475569]">
-                    <strong className="text-[#0b1f3a]">Controlled Cleanroom Filling</strong>: Automated cartridge handling under strict laminar-flow sterile controls.
+                    <strong className="text-[#0b1f3a]">Controlled Environment Filling</strong>: Automated cartridge filling under strict quality and airflow controls.
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -214,7 +214,7 @@ export default function AboutPage() {
                 <div className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-[#16a6a3]/10 text-[#16a6a3] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">✓</div>
                   <div className="text-xs sm:text-sm text-[#475569]">
-                    <strong className="text-[#0b1f3a]">Discreet Logistics</strong>: Dedicated fulfillment ensuring zero peptide markings on exterior transit packaging.
+                    <strong className="text-[#0b1f3a]">Tracked Protective Delivery</strong>: Dedicated fulfillment in tracked, discreet protective packaging.
                   </div>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export default function AboutPage() {
           <div className="space-y-2 max-w-2xl">
             <h4 className="text-xl font-bold">Batch Verification &amp; Quality Assurance</h4>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Every PEPTECH® system and refill cartridge includes full batch traceability and independent purity verification. Available to adults 18+; not intended for medicinal or human consumption.
+              Every PEPTECH® system and refill cartridge includes full batch traceability and independent purity verification.
             </p>
           </div>
 

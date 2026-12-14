@@ -530,33 +530,33 @@ function VerifyContent() {
 
         {/* PENDING COA REPORT CARD (Display 'Report Pending' without false certificates) */}
         {resultState === "pending" && (
-          <article className="w-full max-w-[680px] bg-white rounded-[20px] p-8 sm:p-10 shadow-sm border border-amber-300 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center" aria-hidden="true">
+          <article className="w-full max-w-[680px] bg-white rounded-[20px] p-8 sm:p-10 shadow-sm border border-[#e2e8f0] flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-14 h-14 rounded-full bg-[#f0f6fa] text-[#16a6a3] flex items-center justify-center" aria-hidden="true">
               <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
               </svg>
             </div>
             <div>
-              <span className="inline-block text-[11px] font-bold text-amber-700 tracking-[1.5px] uppercase bg-amber-100 px-3 py-1 rounded-full mb-2">
-                BATCH TESTING IN PROGRESS
+              <span className="inline-block text-[11px] font-bold text-[#0b1f3a] tracking-[1.5px] uppercase bg-slate-100 px-3 py-1 rounded-full mb-2">
+                REPORT PENDING
               </span>
               <h2 className="text-xl font-bold text-[#0b1f3a]">
                 Batch Report Pending ({activeBatch})
               </h2>
               <p className="text-slate-600 text-sm mt-2 max-w-md mx-auto leading-relaxed">
-                Production and formulation for batch lot <strong className="font-semibold text-slate-800">{activeBatch}</strong> are complete.
-                Independent HPLC purity and Mass Spectrometry verification reports are currently pending upload.
+                Production for batch lot <strong className="font-semibold text-slate-800">{activeBatch}</strong> is registered.
+                Independent HPLC and Mass Spectrometry test documentation is currently pending upload.
               </p>
             </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 max-w-md text-left space-y-1">
-              <p className="font-bold flex items-center gap-1.5 text-amber-900">
-                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-4 text-xs text-[#475569] max-w-md text-left space-y-1">
+              <p className="font-bold flex items-center gap-1.5 text-[#0b1f3a]">
+                <svg className="w-4 h-4 shrink-0 text-[#16a6a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 100-20 10 10 0 000 20z" />
                 </svg>
-                <span>PEPTECH® Purity Transparency Standard</span>
+                <span>PEPTECH® Batch Documentation</span>
               </p>
               <p>
-                In accordance with PEPTECH quality standards, purity certificates are published strictly after third-party HPLC &amp; MS verification is finalized. Uncertified purity percentages are never fabricated.
+                Certificates of Analysis are published to our central library as soon as third-party HPLC and Mass Spectrometry reporting is finalized for this batch.
               </p>
             </div>
             <footer className="flex flex-col sm:flex-row gap-3 pt-2">

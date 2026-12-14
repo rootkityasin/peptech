@@ -162,7 +162,7 @@ export function PeptechJourney() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#16a6a3]" />
                 </span>
                 <span className="font-bold text-[10px] uppercase tracking-wider text-[#0b1f3a]">
-                  3-Step Protocol
+                  3-Step System
                 </span>
               </div>
 

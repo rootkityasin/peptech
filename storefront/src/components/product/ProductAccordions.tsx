@@ -3,12 +3,14 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { CatalogProduct } from "@/data/catalog"
+import { useCart } from "@/components/cart/CartContext"
 
 interface ProductAccordionsProps {
   product?: CatalogProduct
 }
 
 export function ProductAccordions({ product }: ProductAccordionsProps) {
+  const { freeShipping } = useCart()
   const [openSection, setOpenSection] = useState<string | null>("how-it-works")
 
   const toggleSection = (id: string) => {
@@ -70,19 +72,19 @@ export function ProductAccordions({ product }: ProductAccordionsProps) {
     },
     {
       id: "shipping",
-      title: "Shipping & Discreet Logistics",
+      title: "Shipping & Delivery",
       content: (
         <div className="space-y-2 text-[12.5px] text-[#475569] leading-relaxed">
           <div className="flex items-center justify-between py-1 border-b border-[#f1f5f9]">
             <span className="font-semibold text-[#0b1f3a]">UK Tracked 24/48</span>
-            <span className="text-[#475569]">Royal Mail Tracked (£4.95 · Free over £100)</span>
+            <span className="text-[#475569]">Royal Mail Tracked (£4.95 · Free over £{freeShipping?.threshold || 150})</span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-[#f1f5f9]">
             <span className="font-semibold text-[#0b1f3a]">International Tracked</span>
             <span className="text-[#475569]">Royal Mail International (£15.00 Flat Rate)</span>
           </div>
           <p className="text-[11.5px] text-[#64748b] pt-1">
-            <strong className="text-[#0b1f3a]">Discreet Packaging Guarantee:</strong> All orders are dispatched in robust, unbranded outer boxes with zero peptide terminology on the exterior.
+            <strong className="text-[#0b1f3a]">Protective Packaging:</strong> All orders are shipped in tracked, discreet protective outer packaging.
           </p>
         </div>
       ),

@@ -22,8 +22,8 @@ const CORE_FEATURES = [
     icon: "/images/figma/f6d6196c0151d5b41eab63640c97bbd484ec530e.svg",
   },
   {
-    title: "Lab Assayed",
-    desc: "HPLC & MS protocols",
+    title: "Batch Tested",
+    desc: "HPLC & MS tested",
     icon: "/images/figma/8fb21197492107b68c5085ceacd58527740d74c5.svg",
   },
   {
@@ -209,10 +209,10 @@ export function CompleteSetsSection({
                   </span>
                 </div>
                 <p className="font-bold text-[#0b1f3a] text-[13px] leading-[18px]">
-                  Batch-Verified Reagents &amp; Thermal Cold-Chain Packaging
+                  Batch-Verified Quality &amp; Thermal Cold-Chain Packaging
                 </p>
                 <p className="font-normal text-[#64748b] text-[11px] leading-[16px]">
-                  Every peptide cartridge formulation undergoes independent HPLC and Mass Spectrometry validation. Reagents are packed in discreet insulated thermal parceling with cold packs.
+                  Every peptide cartridge undergoes independent HPLC and Mass Spectrometry verification and ships in tracked, discreet insulated packaging.
                 </p>
               </div>
 
@@ -223,7 +223,7 @@ export function CompleteSetsSection({
                   </div>
                   <div className="flex flex-col leading-tight">
                     <span className="font-bold text-[#0b1f3a] text-[11px]">Third-Party Analytical Review</span>
-                    <span className="font-normal text-[#64748b] text-[10px]">Independent Partner Laboratories</span>
+                    <span className="font-normal text-[#64748b] text-[10px]">Independent Testing Partners</span>
                   </div>
                 </div>
                 <Link
@@ -254,7 +254,7 @@ export function CompleteSetsSection({
                 One Pen.<br />Multiple Possibilities.
               </h3>
               <p className="font-normal text-[#64748b] text-[12px] leading-[18px]">
-                Engineered for precision.<br />Built for analytical laboratories.
+                Engineered for precision.<br />Built for everyday reliability.
               </p>
             </div>
           </div>

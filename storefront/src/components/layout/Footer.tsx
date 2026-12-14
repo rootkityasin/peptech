@@ -201,7 +201,7 @@ export function Footer() {
             </p>
           </div>
           <p className="text-[10px] text-[#A0AEC0] sm:text-right shrink-0">
-            18+ Only · Not for human or medicinal use.
+            18+ Eligibility · Subject to Terms of Sale.
           </p>
         </div>
       </div>

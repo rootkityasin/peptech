@@ -34,7 +34,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
       ? "The molecular profile, verified analytical characteristics, and precision engineering tolerances."
       : format === "refill-cartridge"
       ? "Borosilicate Type I glass engineering tolerances and verified compound analytical profile."
-      : "Pure vacuum freeze-dried scientific cake, molecular characteristics, and storage requirements."
+      : "Vacuum freeze-dried lyophilised formulation, technical specifications, and storage guidelines."
 
   return (
     <section className="bg-white py-[48px] sm:py-[64px] flex items-center justify-center border-t border-[#e2e8f0]">
@@ -131,7 +131,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">Borosilicate Type I Glass</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Chemically inert, zero-leaching pharmaceutical glass chamber</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Inert Type I borosilicate glass chamber engineered for stability</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3.5 sm:gap-4">
@@ -140,7 +140,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">1.5 mL Precision Volume</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Pre-filled under controlled sterile laminar airflow</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Pre-filled under controlled clean-air conditions</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3.5 sm:gap-4">
@@ -185,7 +185,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                   </span>
                 </div>
                 <p className="text-[12px] text-[#64748b] mt-1.5">
-                  Vacuum freeze-dried scientific reference cake
+                  Vacuum freeze-dried lyophilised formulation
                 </p>
 
                 <div className="flex flex-col gap-[20px] sm:gap-[24px] mt-6">
@@ -213,7 +213,7 @@ export function ProductTechnicalSpecs({ product }: ProductTechnicalSpecsProps) {
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-bold text-[#0b1f3a] text-[13px] leading-snug">Chlorobutyl Stopper</p>
-                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Multi-entry sterile elastomer stopper with aluminum flip-off cap</p>
+                      <p className="text-[#64748b] text-[11.5px] leading-relaxed">Precision resealing elastomer stopper with aluminum flip-off cap</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3.5">

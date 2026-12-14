@@ -134,8 +134,7 @@ export function getItemDisplayDetails(item: ReceiptItem): {
   if (
     !specification ||
     specification === "Complete Starter Kit" ||
-    specification === "Laboratory RUO Grade" ||
-    specification === "Laboratory RUO Grade · ≥99% Purity" ||
+    /\bruo\b/i.test(specification) ||
     specification === "Batch Verified · ≥99% Purity"
   ) {
     if (isPenSystem) {
@@ -461,7 +460,7 @@ export function UnifiedReceipt({
             Product Quality &amp; Storage Notice
           </p>
           <p>
-            All products supplied by PEPTECH LIMITED are batch-tested for analytical purity and supplied strictly to adults 18+. Not intended for human consumption or medicinal use. Store freeze-dried vials at 2°C–8°C or -20°C; store sealed pre-filled cartridges at 2°C–8°C.
+            All products supplied by PEPTECH LIMITED are batch-tested for purity and supplied in accordance with our Terms of Sale (18+). Store freeze-dried vials at 2°C–8°C or -20°C; store sealed pre-filled cartridges at 2°C–8°C.
           </p>
         </div>
 

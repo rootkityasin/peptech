@@ -124,13 +124,13 @@ export default function PrivacyPolicyPage() {
                   Information We Collect &amp; Process
                 </h3>
                 <p>
-                  To fulfill orders, verify 18+ age eligibility, and comply with applicable commercial record-keeping laws, we process the following categories of personal data:
+                  To fulfill orders, confirm customer eligibility under our Terms of Sale, and comply with applicable commercial record-keeping laws, we process the following categories of personal data:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Contact &amp; Identification</strong>: Full name, optional company name, email address, and telephone number (used strictly for Royal Mail delivery alerts).</li>
                   <li><strong>Fulfillment Addresses</strong>: Delivery address, apartment/suite details, and billing address.</li>
                   <li><strong>Order History &amp; Batch Audits</strong>: Products purchased, batch lot numbers assigned, and COA downloads linked to your account.</li>
-                  <li><strong>Age &amp; Terms Verification</strong>: Timestamped record of your 18+ age verification and Terms of Sale acceptance.</li>
+                  <li><strong>Terms Acceptance</strong>: Timestamped record of your Terms of Sale and 18+ eligibility confirmation at checkout.</li>
                 </ul>
               </section>
 
@@ -165,7 +165,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Essential Cookies</strong>: Session management, CSRF protection, and cart persistence across browser tabs.</li>
-                  <li><strong>Age Verification Token</strong>: Local storage flag (<code>peptech_ruo_ack</code>) recording your 18+ age confirmation to prevent redundant modal interruptions.</li>
+                  <li><strong>Cart &amp; Session Preferences</strong>: Local browser storage used to preserve your active shopping basket and applied promotional codes across page visits.</li>
                   <li><strong>Telemetry &amp; Security</strong>: Anonymous rate-limiting headers to defend against brute-force payment bots.</li>
                 </ul>
               </section>

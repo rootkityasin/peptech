@@ -84,7 +84,7 @@ export function ScheduleConfigurationPanel({
             Refill Schedule Configuration
           </h3>
           <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-            Adjust automated cadence, upcoming dispatch dates, and facility receiving hours.
+            Adjust delivery frequency, upcoming dispatch dates, and delivery preferences.
           </p>
         </div>
         <button
@@ -167,7 +167,7 @@ export function ScheduleConfigurationPanel({
                   )}
                 </div>
                 <div>
-                  <span className="font-bold text-[#0B1F3A] text-xs sm:text-sm block">Every 14 Days (Accelerated Protocol)</span>
+                  <span className="font-bold text-[#0B1F3A] text-xs sm:text-sm block">Every 14 Days (Bi-Weekly Plan)</span>
                   <span className="text-[11.5px] sm:text-xs text-slate-500">Bi-weekly automated refill delivery</span>
                 </div>
               </div>
@@ -328,28 +328,28 @@ export function ScheduleConfigurationPanel({
           )}
         </div>
 
-        {/* Section 3: Destination Facility & Authorized Receiving Window */}
+        {/* Section 3: Delivery Address & Delivery Window */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 p-4 rounded-xl border border-slate-100 text-xs">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-              Destination Facility:
+              Delivery Address:
             </span>
             <p className="font-semibold text-[#0B1F3A] leading-relaxed">{destinationFacility}</p>
           </div>
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-              Authorized Receiving Window:
+              Delivery Window:
             </span>
-            <p className="text-slate-600 leading-relaxed">{subscription.receiving_window || "Tuesday – Thursday · 08:00 – 14:00 GMT (Lab Reception Handover)"}</p>
+            <p className="text-slate-600 leading-relaxed">{subscription.receiving_window || "Monday – Friday · Tracked Courier Delivery"}</p>
           </div>
         </div>
 
         {/* Inline Pause Configuration Prompt */}
         {showPausePrompt && (
           <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-3 animate-in fade-in duration-200">
-            <h4 className="font-bold text-sm text-[#0B1F3A]">Pause Automated Refill Protocol</h4>
+            <h4 className="font-bold text-sm text-[#0B1F3A]">Pause Refill Subscription</h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Select duration to pause future shipments. Your locked 10% subscriber discount and protocol settings will remain preserved.
+              Select duration to pause future shipments. Your locked 10% subscriber discount and schedule settings will remain preserved.
             </p>
             <div className="grid grid-cols-3 gap-2">
               {[1, 2, 3].map((m) => (
@@ -393,9 +393,9 @@ export function ScheduleConfigurationPanel({
         {/* Inline Cancel Confirmation Prompt */}
         {showCancelPrompt && (
           <div className="p-4 bg-red-50/80 border border-red-200 rounded-xl space-y-3 animate-in fade-in duration-200">
-            <h4 className="font-bold text-sm text-red-700">Cancel Refill Protocol?</h4>
+            <h4 className="font-bold text-sm text-red-700">Cancel Refill Subscription?</h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Are you sure you want to end automated replenishment for this protocol? Any already scheduled batch currently in transit will complete normally.
+              Are you sure you want to end automated deliveries for this subscription? Any already scheduled order currently in transit will complete normally.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
               <button
@@ -451,7 +451,7 @@ export function ScheduleConfigurationPanel({
             }}
             className="text-[#16A6A3] hover:text-[#138d8a] font-semibold underline cursor-pointer"
           >
-            Pause Protocol for 1–3 Months →
+            Pause Subscription for 1–3 Months →
           </button>
           <button
             type="button"

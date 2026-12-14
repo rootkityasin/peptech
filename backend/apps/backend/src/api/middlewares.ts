@@ -94,6 +94,15 @@ const serveStaticImage = (req: MedusaRequest, res: MedusaResponse, next: MedusaN
 
   if (urlPath === "/logo.webp" || urlPath === "/app/logo.webp") {
     imagePath = "logo.webp"
+  } else if (urlPath === "/favicon.ico" || urlPath === "/app/favicon.ico") {
+    imagePath = "favicon.ico"
+  } else if (
+    urlPath === "/favicon.png" ||
+    urlPath === "/app/favicon.png" ||
+    urlPath === "/apple-touch-icon.png" ||
+    urlPath === "/app/apple-touch-icon.png"
+  ) {
+    imagePath = "stripe-icon.png"
   }
 
   if (!imagePath || imagePath.split(/[\\/]/).includes("..")) return next()
@@ -189,6 +198,30 @@ export default defineMiddlewares({
     },
     {
       matcher: "/app/logo.webp",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/favicon.ico",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/app/favicon.ico",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/favicon.png",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/app/favicon.png",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/apple-touch-icon.png",
+      middlewares: [serveStaticImage],
+    },
+    {
+      matcher: "/app/apple-touch-icon.png",
       middlewares: [serveStaticImage],
     },
   ],

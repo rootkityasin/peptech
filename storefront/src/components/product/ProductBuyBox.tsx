@@ -33,7 +33,7 @@ export function ProductBuyBox({
   allProducts,
   defaultCartridge,
 }: ProductBuyBoxProps) {
-  const { addItem, switchItemSubscription, setIsDrawerOpen, autoSavings } = useCart()
+  const { addItem, switchItemSubscription, setIsDrawerOpen, autoSavings, freeShipping } = useCart()
   const [purchaseType, setPurchaseType] = useState<"one-time" | "subscription">("one-time")
   const [conflictError, setConflictError] = useState<CartConflict | null>(null)
   
@@ -473,7 +473,7 @@ export function ProductBuyBox({
                     Subscribe &amp; Deliver
                   </span>
                   <span className="bg-[#e0f2fe] text-[#0369a1] text-[10px] sm:text-[11px] font-bold px-[6px] py-[1.5px] rounded-[4px] shrink-0">
-                    28-Day Protocol
+                    Every 28 Days
                   </span>
                 </div>
                 <span className="text-[#64748b] text-[11px] sm:text-[12px] line-clamp-1 sm:line-clamp-none">
@@ -595,7 +595,7 @@ export function ProductBuyBox({
         <div className="flex flex-col gap-[2px] sm:gap-[4px] items-center text-center w-full p-1 min-w-0">
           <img src="/images/figma/4390b9070d822ecd5eca4fa40b80170724518a5e.svg" alt="" className="size-[18px] sm:size-[20px]" />
           <span className="font-bold text-[#0b1f3a] text-[11px] sm:text-[12px] leading-tight">Free Shipping</span>
-          <span className="font-normal text-[#64748b] text-[9.5px] sm:text-[10px] leading-tight">Orders over £100</span>
+          <span className="font-normal text-[#64748b] text-[9.5px] sm:text-[10px] leading-tight">Orders over £{freeShipping?.threshold || 150}</span>
         </div>
 
         <div className="flex flex-col gap-[2px] sm:gap-[4px] items-center text-center w-full p-1 min-w-0">
@@ -618,7 +618,7 @@ export function ProductBuyBox({
 
       </div>
 
-      {/* RegenMed-Style Research & Logistics Accordion Tabs */}
+      {/* Product & Logistics Accordion Tabs */}
       <ProductAccordions product={product} />
 
     </div>

@@ -83,7 +83,7 @@ export function ResourceCardsSection() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-[20px] sm:gap-[28px]" data-name="Contact Links Row">
+          <div className="flex flex-wrap items-center gap-[16px] sm:gap-[20px]" data-name="Contact Links Row">
             <a
               href="mailto:support@peptech.bio"
               className="flex gap-[6px] items-center hover:opacity-80 transition-opacity"
@@ -92,20 +92,20 @@ export function ResourceCardsSection() {
                 <img alt="" className="size-full" src="/images/figma/c4a6280f711b3d1aba2486c8a03800c3802a2ef1.svg" />
               </div>
               <span className="font-medium text-[#0b1f3a] text-[12px] whitespace-nowrap">
-                Email Us
+                support@peptech.bio
               </span>
             </a>
-            <a
-              href="tel:+18001234567"
-              className="flex gap-[6px] items-center hover:opacity-80 transition-opacity"
+            <Link
+              href="/contact"
+              className="bg-white border-[#0b1f3a] border-[1.5px] border-solid flex gap-[6px] h-[34px] items-center justify-center px-[14px] rounded-[6px] hover:bg-slate-50 transition-colors"
             >
-              <div className="size-[20px] shrink-0">
-                <img alt="" className="size-full" src="/images/figma/6ae6020cc789a7710eede2f5fe4ca66dfcd7648c.svg" />
-              </div>
-              <span className="font-medium text-[#0b1f3a] text-[12px] whitespace-nowrap">
-                +1 (800) 123-4567
+              <span className="font-semibold text-[#0b1f3a] text-[12px] whitespace-nowrap">
+                Contact Us
               </span>
-            </a>
+              <div className="size-[16px] shrink-0">
+                <img alt="" className="size-full" src="/images/figma/59e312c7b3a78ddca79d47b884a0992dc4142203.svg" />
+              </div>
+            </Link>
           </div>
         </div>
 

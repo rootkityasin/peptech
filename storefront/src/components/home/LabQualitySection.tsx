@@ -13,7 +13,7 @@ interface VideoItem {
 const VIDEOS: VideoItem[] = [
   {
     id: "lab",
-    title: "Inside our cleanroom",
+    title: "Controlled production",
     src: "/videos/cleanroom/cleanroom-corridor.mp4",
     poster: "/images/cleanroom/corridor-poster.webp",
   },
@@ -25,7 +25,7 @@ const VIDEOS: VideoItem[] = [
   },
   {
     id: "packaging",
-    title: "Sterile & safe packaging",
+    title: "Secure protective packaging",
     src: "/videos/cleanroom/cleanroom-packaging.mp4",
     poster: "/images/cleanroom/packaging-poster.webp",
   },
@@ -192,7 +192,7 @@ export function LabQualitySection() {
             Quality and Safety at Every Step
           </h2>
           <p className="text-[13px] sm:text-[14px] text-[#64748B] mt-2 leading-relaxed">
-            We produce every batch with uncompromising quality, sterile controls, and thorough purity checks.
+            We produce every batch with uncompromising quality, strict production standards, and thorough purity checks.
           </p>
         </div>
 

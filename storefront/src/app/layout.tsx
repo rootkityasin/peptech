@@ -5,7 +5,6 @@ import { CustomerProvider } from "@/context/CustomerContext"
 import { SoundProvider } from "@/context/SoundContext"
 import { CartProvider } from "@/components/cart/CartContext"
 import { CartDrawer } from "@/components/cart/CartDrawer"
-import { ResearchDisclaimerModal } from "@/components/compliance/ResearchDisclaimerModal"
 import { CustomDialogProvider } from "@/components/ui/CustomDialog"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
@@ -28,6 +27,16 @@ export const metadata: Metadata = {
     template: "%s | PEPTECH®",
   },
   description: "The Complete PEPTECH® System. Reusable precision pen systems, prefilled refill cartridges, and batch-tested freeze-dried vials.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon" },
+      { url: "/images/stripe-icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     type: "website",
     locale: "en_GB",
@@ -68,7 +77,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CustomerProvider>
             <CartProvider>
               <SoundProvider>
-                <ResearchDisclaimerModal />
                 <Header />
                 <div className="flex-1">{children}</div>
                 <Footer />

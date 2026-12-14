@@ -1211,7 +1211,7 @@ function AccountContent() {
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-[3px]">
                       <p className="font-bold text-[#0b1f3a] text-[17px]">
-                        Active Refill Protocol · 28-Day Automated Cycle
+                        Active Refill Subscription · 28-Day Cycle
                       </p>
                       <p className="font-normal text-[#64748b] text-[12.5px]">
                         Ensures uninterrupted cold-chain peptide supply with 10% subscriber savings
@@ -1238,7 +1238,7 @@ function AccountContent() {
                           {subscriptions[0].title}
                         </p>
                         <p className="font-normal text-[#64748b] text-[12px]">
-                          Next auto-billing &amp; dispatch: {subscriptions[0].nextDispatchDate} · Protocol: {subscriptions[0].protocolInfo || "Standard Cadence"}
+                          Next auto-billing &amp; dispatch: {subscriptions[0].nextDispatchDate} · Schedule: {subscriptions[0].protocolInfo || "Standard 28-Day Cycle"}
                         </p>
                       </div>
                     </div>
@@ -1272,14 +1272,14 @@ function AccountContent() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-bold text-[#0b1f3a] text-[16px]">
-                        Automated 28-Day Refill Protocols
+                        Automated 28-Day Refill Subscriptions
                       </p>
                       <p className="font-normal text-[#64748b] text-[12.5px] mt-0.5">
                         Maintain uninterrupted cold-chain peptide supply with 10% subscriber savings.
                       </p>
                     </div>
                     <span className="bg-[#f1f5f9] text-[#64748b] text-[11px] font-medium px-[10px] py-[4px] rounded-[12px]">
-                      0 Active Protocols
+                      0 Active Subscriptions
                     </span>
                   </div>
                   <div className="bg-[#f8fafc] border border-slate-200 border-dashed rounded-[12px] p-6 text-center flex flex-col items-center justify-center gap-2">

@@ -63,7 +63,18 @@ function serveStaticImage(req, res) {
     return false;
   }
 
+  const isFaviconIco = urlPath === '/favicon.ico' || urlPath === '/app/favicon.ico';
+  const isAppleTouchIcon = urlPath === '/apple-touch-icon.png' || urlPath === '/app/apple-touch-icon.png';
+  const isFaviconPng =
+    urlPath === '/favicon.png' ||
+    urlPath === '/app/favicon.png' ||
+    urlPath === '/stripe-icon.png' ||
+    urlPath === '/app/stripe-icon.png';
+
   const isImageRequest = 
+    isFaviconIco ||
+    isAppleTouchIcon ||
+    isFaviconPng ||
     urlPath.startsWith('/images/') || 
     urlPath.startsWith('/app/images/') || 
     urlPath.startsWith('/admin/images/') ||
@@ -73,7 +84,13 @@ function serveStaticImage(req, res) {
     return false;
   }
 
-  let cleanPath = urlPath.replace(/^\/app/, '').replace(/^\/admin/, '');
+  let cleanPath = isFaviconIco
+    ? '/images/favicon.ico'
+    : isAppleTouchIcon
+      ? '/images/apple-touch-icon.png'
+      : isFaviconPng
+        ? '/images/stripe-icon.png'
+        : urlPath.replace(/^\/app/, '').replace(/^\/admin/, '');
   if (cleanPath === '/images/cartridge.png') {
     cleanPath = '/images/peptech/cartridge.webp';
   }
@@ -188,6 +205,8 @@ const server = http.createServer((req, res) => {
     !cleanUrlPath.startsWith('/app/images/') &&
     !cleanUrlPath.startsWith('/app/static/') &&
     !cleanUrlPath.endsWith('.webp') &&
+    !cleanUrlPath.endsWith('.png') &&
+    !cleanUrlPath.endsWith('.ico') &&
     !cleanUrlPath.endsWith('.js') &&
     !cleanUrlPath.endsWith('.css')
   ) {
@@ -244,6 +263,9 @@ const server = http.createServer((req, res) => {
 <head>
   <meta http-equiv="refresh" content="3">
   <title>PEPTECH® Admin - Initializing...</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/stripe-icon.png">
+  <link rel="apple-touch-icon" href="/images/stripe-icon.png">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0B1F3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
     .card { text-align: center; padding: 48px 40px; background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid rgba(22,166,163,0.3); max-width: 420px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }

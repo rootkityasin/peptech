@@ -141,7 +141,7 @@ export default function TermsOfSalePage() {
                   28-Day Subscribe &amp; Save Terms
                 </h3>
                 <p>
-                  Refill Cartridges and Freeze-Dried Vials are eligible for our automated 28-day replenishment protocol, granting an automatic <strong>10% recurring discount</strong>:
+                  Refill Cartridges and Freeze-Dried Vials are eligible for our automated 28-day Subscribe &amp; Save plan, granting an automatic <strong>10% recurring discount</strong>:
                 </p>
                 <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] space-y-2 text-xs">
                   <div className="font-semibold text-[#0b1f3a]">Subscription Rules &amp; Transparency:</div>
@@ -178,9 +178,9 @@ export default function TermsOfSalePage() {
                   All orders are dispatched via Royal Mail Tracked services from our UK logistics centre:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
-                  <li><strong>UK Domestic</strong>: Royal Mail Tracked 24 (£4.95, or Free on orders over £100).</li>
+                  <li><strong>UK Domestic</strong>: Royal Mail Tracked 24 (£4.95, or Free on orders over £150).</li>
                   <li><strong>Worldwide &amp; USA</strong>: Royal Mail International Tracked (£15.00 flat rate).</li>
-                  <li><strong>Discreet Outer Packaging</strong>: Heavyweight unbranded cartons with zero chemical or peptide nomenclature on the external carton.</li>
+                  <li><strong>Protective Packaging</strong>: Orders are dispatched in tracked, discreet protective outer packaging.</li>
                   <li><strong>Customs &amp; Tariffs</strong>: International customers are solely responsible for local customs import clearance and duties in their jurisdiction.</li>
                 </ul>
               </section>
@@ -192,12 +192,12 @@ export default function TermsOfSalePage() {
                   Returns, Refunds &amp; Tamper Seals
                 </h3>
                 <p>
-                  Due to the sterile, temperature-regulated, and chemically pure nature of peptide formulations:
+                  Due to quality control and the temperature-controlled, tamper-evident sealed nature of our products:
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#64748b]">
                   <li><strong>Unopened Hardware</strong>: Complete Pen Sets with intact tamper-evident seals may be returned within 14 days of delivery for a full refund.</li>
                   <li><strong>Refund Timeline</strong>: Approved refunds are processed within <strong>5–10 business days to the original payment method</strong> upon inspection at our returns office.</li>
-                  <li><strong>Compromised Sterile Vials &amp; Cartridges</strong>: Items whose security seals, caps, or borosilicate membranes have been punctured or altered cannot be returned for safety and contamination reasons.</li>
+                  <li><strong>Opened or Unsealed Vials &amp; Cartridges</strong>: Items whose tamper-evident security seals, flip-off caps, or stoppers have been opened or altered cannot be returned for quality and hygiene reasons.</li>
                   <li><strong>Damaged in Transit</strong>: If cold-chain packaging or glass arrives fractured, notify us within 48 hours of courier delivery with lot photos for an immediate replacement dispatch or refund.</li>
                 </ul>
               </section>

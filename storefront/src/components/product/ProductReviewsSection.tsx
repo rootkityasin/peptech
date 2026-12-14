@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from "react"
+import { useCart } from "@/components/cart/CartContext"
 
 export interface ReviewItem {
   id: string
@@ -98,7 +99,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     date: "2 weeks ago",
     verified: true,
     comment:
-      "Discreet outer box with zero external branding. Inside, each unit was neatly sealed with its serialized Device Passport and accessories.",
+      "Arrived in clean, discreet protective packaging. Inside, each unit was neatly sealed with its serialized Device Passport and accessories.",
   },
 
   // --- COLUMN 3 GROUP ---
@@ -514,6 +515,7 @@ interface WriteReviewModalProps {
 }
 
 function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalProps) {
+  const { featuredPromo } = useCart()
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [direction, setDirection] = useState<"next" | "prev">("next")
   const [isAnimating, setIsAnimating] = useState(false)
@@ -654,7 +656,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
 
               <div className="w-full max-w-[380px] border border-slate-200 rounded-2xl p-6 bg-slate-50/60 shadow-xs flex flex-col items-center">
                 <h4 className="text-[16px] font-bold text-[#0B1F3A] mb-4">
-                  Get 10% off your next purchase
+                  {featuredPromo?.code ? `Get ${featuredPromo.badgeText} your next purchase` : "Upload a product photo (optional)"}
                 </h4>
 
                 <input
@@ -752,31 +754,33 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
                 Your verified review has been submitted and posted for {productTitle}.
               </p>
 
-              {/* 10% Discount Coupon Card */}
-              <div className="w-full max-w-[320px] bg-slate-50 border border-slate-200 rounded-xl p-4 mt-6 text-center">
-                <span className="text-[11px] font-bold text-[#16A6A3] uppercase tracking-wider block mb-1">
-                  Your Reward Coupon
-                </span>
-                <div className="flex items-center justify-center gap-2">
-                  <span className="font-mono font-bold text-[18px] text-[#0B1F3A] tracking-widest">
-                    RESEARCH10
+              {/* Active Discount Coupon Card (if featured promo is configured in Admin) */}
+              {featuredPromo?.code && (
+                <div className="w-full max-w-[320px] bg-slate-50 border border-slate-200 rounded-xl p-4 mt-6 text-center">
+                  <span className="text-[11px] font-bold text-[#16A6A3] uppercase tracking-wider block mb-1">
+                    Your Reward Coupon
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText("RESEARCH10")
-                      setCopiedCode(true)
-                      setTimeout(() => setCopiedCode(false), 2000)
-                    }}
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#0B1F3A] hover:bg-[#16A6A3] text-white transition-colors cursor-pointer"
-                  >
-                    {copiedCode ? "Copied! ✓" : "Copy"}
-                  </button>
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="font-mono font-bold text-[18px] text-[#0B1F3A] tracking-widest">
+                      {featuredPromo.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(featuredPromo.code)
+                        setCopiedCode(true)
+                        setTimeout(() => setCopiedCode(false), 2000)
+                      }}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#0B1F3A] hover:bg-[#16A6A3] text-white transition-colors cursor-pointer"
+                    >
+                      {copiedCode ? "Copied! ✓" : "Copy"}
+                    </button>
+                  </div>
+                  <span className="text-[11px] text-slate-400 mt-1 block">
+                    {featuredPromo.badgeText} on your next one-time order
+                  </span>
                 </div>
-                <span className="text-[11px] text-slate-400 mt-1 block">
-                  10% off your next cartridge or vial order
-                </span>
-              </div>
+              )}
 
               <button
                 type="button"

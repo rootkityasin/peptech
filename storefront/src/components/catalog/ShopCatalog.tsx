@@ -217,7 +217,7 @@ export function ShopCatalog({ initialCategory = "all", initialProducts }: ShopCa
       
       {/* 03 Clean Breadcrumbs & Shop Header (Figma Node 37:5547) */}
       <div className="bg-white flex flex-col items-start pb-[14px] pt-[20px] px-4 sm:px-8 lg:px-[80px] w-full border-b border-[#e2e8f0]" data-node-id="37:5547" data-name="03 Clean Breadcrumbs & Shop Header">
-        <div className="flex gap-[8px] items-center text-[13px] leading-normal whitespace-nowrap mb-3" data-name="Breadcrumbs">
+        <div className="flex flex-wrap gap-x-[8px] gap-y-1 items-center text-[12px] sm:text-[13px] leading-normal mb-3" data-name="Breadcrumbs">
           <Link href="/" className="font-normal text-[#64748b] hover:text-[#0b1f3a] transition-colors">
             Home
           </Link>
@@ -591,7 +591,7 @@ export function ShopCatalog({ initialCategory = "all", initialProducts }: ShopCa
                 })}
               </div>
 
-              {/* Research Category Box */}
+              {/* Category Box */}
               <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-[8px] p-[14px] flex flex-col gap-[10px] w-full">
                 <p className="font-bold text-[#64748b] text-[10px] tracking-wider uppercase">
                   CATEGORY
@@ -789,8 +789,8 @@ export function ShopCatalog({ initialCategory = "all", initialProducts }: ShopCa
             })}
           </div>
 
-          {/* Research Category Box */}
-          <div className="bg-white border border-[#e2e8f0] rounded-[8px] p-[14px] flex flex-col gap-[10px] w-full" data-name="Filter Box - Research Category">
+          {/* Category Box */}
+          <div className="bg-white border border-[#e2e8f0] rounded-[8px] p-[14px] flex flex-col gap-[10px] w-full" data-name="Filter Box - Category">
             <p className="font-bold text-[#64748b] text-[10px] tracking-wider uppercase">
               CATEGORY
             </p>
