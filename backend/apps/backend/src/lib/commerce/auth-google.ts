@@ -139,7 +139,13 @@ export async function completeGoogleCustomerAuth(
         metaPatch.role = "Customer Account"
         metaChanged = true
       }
-      if (avatarUrl && !metaPatch.avatar_url) {
+      if (
+        avatarUrl &&
+        (!metaPatch.avatar_url ||
+          (typeof metaPatch.avatar_url === "string" &&
+            metaPatch.avatar_url.includes("googleusercontent.com") &&
+            metaPatch.avatar_url !== avatarUrl))
+      ) {
         metaPatch.avatar_url = avatarUrl
         metaChanged = true
       }

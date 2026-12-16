@@ -202,6 +202,54 @@ describe("completeGoogleCustomerAuth", () => {
     )
   })
 
+  it("refreshes stale Google avatar URLs on subsequent logins without overwriting custom uploads", async () => {
+    const { container, customers, authIdentities, customerModule } = createMockContainer()
+
+    customers.set("cus_stale_avatar", {
+      id: "cus_stale_avatar",
+      email: "stale@peptech.bio",
+      first_name: "Stale",
+      last_name: "Avatar",
+      has_account: true,
+      metadata: {
+        role: "Customer Account",
+        avatar_url: "https://lh3.googleusercontent.com/old-url",
+      },
+      addresses: [],
+    })
+
+    authIdentities.set("au_google_3", {
+      id: "au_google_3",
+      app_metadata: { customer_id: "cus_stale_avatar" },
+      provider_identities: [
+        {
+          provider: "google",
+          entity_id: "55443322",
+          user_metadata: {
+            email: "stale@peptech.bio",
+            picture: "https://lh3.googleusercontent.com/new-url",
+          },
+        },
+      ],
+    })
+
+    await completeGoogleCustomerAuth(container, {
+      actor_id: "cus_stale_avatar",
+      actor_type: "customer",
+      auth_identity_id: "au_google_3",
+      auth_provider: "google",
+    })
+
+    expect(customerModule.updateCustomers).toHaveBeenCalledWith(
+      "cus_stale_avatar",
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          avatar_url: "https://lh3.googleusercontent.com/new-url",
+        }),
+      })
+    )
+  })
+
   it("rejects non-Google authentication tokens", async () => {
     const { container } = createMockContainer()
 

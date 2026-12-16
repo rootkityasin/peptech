@@ -109,6 +109,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.amazonaws.com",
       },
+      {
+        protocol: "https",
+        hostname: "*.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.ggpht.com",
+      },
     ],
   },
   async headers() {
@@ -146,7 +154,7 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://*.googletagmanager.com https://*.google-analytics.com https://connect.facebook.net https://*.facebook.net https://*.facebook.com https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' blob: data: https://*.supabase.co https://*.peptech.bio https://images.unsplash.com https://www.facebook.com https://*.facebook.com https://*.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us https://*.byteoversea.com https://*.ibytedtos.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com",
+              "img-src 'self' blob: data: https://*.supabase.co https://*.peptech.bio https://images.unsplash.com https://*.googleusercontent.com https://*.ggpht.com https://www.facebook.com https://*.facebook.com https://*.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us https://*.byteoversea.com https://*.ibytedtos.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com",
               "font-src 'self' data:",
               "connect-src 'self' blob: data: https://*.supabase.co https://*.peptech.bio http://localhost:9000 http://127.0.0.1:9000 https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://*.facebook.net https://analytics.tiktok.com https://*.tiktok.com https://analytics-ipv6.tiktokw.us https://*.tiktokw.us https://*.byteoversea.com https://*.ibytedtos.com",
               "worker-src 'self' blob:",

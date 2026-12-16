@@ -17,6 +17,7 @@ import { AccountSkeleton } from "@/components/ui/Skeletons"
 import { resolveProductImage } from "@/lib/product-images"
 import { useCustomDialog } from "@/components/ui/CustomDialog"
 import { CustomSelect } from "@/components/ui/CustomSelect"
+import { CustomerAvatar } from "@/components/ui/CustomerAvatar"
 
 function formatOrderDate(rawDate?: string | Date | null): string {
   if (!rawDate) return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
@@ -343,13 +344,6 @@ function AccountContent() {
       isMountedRef.current = false
     }
   }, [])
-
-  // Initials helper
-  const getInitials = (first?: string | null, last?: string | null) => {
-    const f = (first || "").trim()[0] || ""
-    const l = (last || "").trim()[0] || ""
-    return (f + l).toUpperCase() || "RU"
-  }
 
   // Load customer orders, subscriptions, and payment methods
   useEffect(() => {
@@ -804,17 +798,14 @@ function AccountContent() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
             <div className="flex gap-[16px] sm:gap-[20px] items-center min-w-0">
               <div className="relative shrink-0 w-[56px] h-[56px] sm:w-[64px] sm:h-[64px] rounded-full overflow-hidden border-2 border-slate-100 shadow-2xs group">
-                {customer.metadata?.avatar_url ? (
-                  <img
-                    alt={`${customer.first_name || ""} ${customer.last_name || ""}`}
-                    className="w-full h-full object-cover"
-                    src={customer.metadata.avatar_url}
-                  />
-                ) : (
-                  <div className="w-full h-full bg-[#0b1f3a] text-white font-bold text-[20px] sm:text-[22px] flex items-center justify-center tracking-wider">
-                    {getInitials(customer.first_name, customer.last_name)}
-                  </div>
-                )}
+                <CustomerAvatar
+                  src={customer.metadata?.avatar_url}
+                  firstName={customer.first_name}
+                  lastName={customer.last_name}
+                  email={customer.email}
+                  alt={`${customer.first_name || ""} ${customer.last_name || ""}`.trim()}
+                  initialsClassName="text-[20px] sm:text-[22px] tracking-wider"
+                />
                 {/* Hover Camera Overlay to change avatar */}
                 <button
                   type="button"
@@ -2020,17 +2011,13 @@ function AccountContent() {
               {/* Avatar Row in Edit Profile */}
               <div className="flex items-center gap-4 p-3 bg-slate-50 rounded-[12px] border border-slate-100">
                 <div className="w-14 h-14 rounded-full overflow-hidden shrink-0 border-2 border-[#16a6a3] bg-[#0b1f3a] flex items-center justify-center">
-                  {customer?.metadata?.avatar_url ? (
-                    <img
-                      src={customer.metadata.avatar_url}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-white font-bold text-base">
-                      {getInitials(customer?.first_name, customer?.last_name)}
-                    </span>
-                  )}
+                  <CustomerAvatar
+                    src={customer?.metadata?.avatar_url}
+                    firstName={customer?.first_name}
+                    lastName={customer?.last_name}
+                    email={customer?.email}
+                    initialsClassName="text-base"
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 flex-1">
                   <span className="text-[12px] font-semibold text-[#0b1f3a]">Profile Avatar</span>

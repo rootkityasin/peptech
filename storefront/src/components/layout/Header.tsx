@@ -8,6 +8,7 @@ import { useCart } from "../cart/CartContext"
 import { useCustomer } from "@/context/CustomerContext"
 import { useLiveProducts } from "@/hooks/useLiveProducts"
 import { SoundOscillationButton } from "./SoundOscillationButton"
+import { CustomerAvatar } from "@/components/ui/CustomerAvatar"
 
 export function Header() {
   const pathname = usePathname()
@@ -548,17 +549,13 @@ export function Header() {
                 title={`${customer.first_name || ""} ${customer.last_name || ""}`.trim() || customer.email || "Customer Account"}
               >
                 <div className="w-[22px] h-[22px] rounded-full overflow-hidden relative shrink-0 border border-slate-200">
-                  {customer.metadata?.avatar_url ? (
-                    <img
-                      src={customer.metadata.avatar_url}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-[#0b1f3a] text-white font-bold text-[10px] flex items-center justify-center">
-                      {((customer.first_name?.[0] || "") + (customer.last_name?.[0] || "")).toUpperCase() || (customer.email?.[0] || "A").toUpperCase()}
-                    </div>
-                  )}
+                  <CustomerAvatar
+                    src={customer.metadata?.avatar_url}
+                    firstName={customer.first_name}
+                    lastName={customer.last_name}
+                    email={customer.email}
+                    initialsClassName="text-[10px]"
+                  />
                 </div>
                 <span className="hidden sm:inline font-semibold text-[#0b1f3a] group-hover:text-[#16a6a3] text-[12.5px] whitespace-nowrap transition-colors max-w-[140px] truncate">
                   {customer.first_name || customer.last_name
