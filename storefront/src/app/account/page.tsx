@@ -858,7 +858,7 @@ function AccountContent() {
               <button
                 type="button"
                 onClick={logout}
-                className="text-[12px] font-semibold text-[#64748b] hover:text-[#0b1f3a] bg-white border border-[#e2e8f0] px-3 py-2 rounded-[8px] shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer ml-auto sm:ml-0"
+                className="text-[12px] font-semibold text-white bg-red-600 hover:bg-red-700 border border-red-600 hover:border-red-700 px-3 py-2 rounded-[8px] shadow-2xs transition-colors cursor-pointer ml-auto sm:ml-0"
               >
                 Log Out
               </button>
