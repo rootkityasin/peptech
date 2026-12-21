@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react"
 import { usePathname } from "next/navigation"
 import { getShippingOptionsWithConfig, type ShippingOption, type ShippingRatesConfig } from "@/lib/shipping-options"
 import { getBackendUrl, PUBLISHABLE_KEY } from "@/lib/customer-api"
@@ -660,8 +660,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, loaded])
 
-  // Clear any applied promo if user clears the cart (handled in clearCart)
-  // Preserving appliedPromo across empty carts allows visitors to click 'Apply Code' in the announcement bar before adding items
+  // Clear manual promo when the user empties a non-empty cart, while still letting
+  // visitors click 'Apply Code →' in the header before adding their first item.
+  const hadItemsRef = useRef(false)
+  useEffect(() => {
+    if (!loaded) return
+    if (items.length > 0) {
+      hadItemsRef.current = true
+      return
+    }
+    if (hadItemsRef.current && appliedPromo) {
+      hadItemsRef.current = false
+      setAppliedPromo(null)
+      try {
+        localStorage.removeItem("peptech_applied_promo")
+      } catch {}
+    } else {
+      hadItemsRef.current = false
+    }
+  }, [loaded, items.length, appliedPromo])
 
   const resolvedShippingCountryCode = (
     findCountryByName(countryOptions, country)?.code || "GB"

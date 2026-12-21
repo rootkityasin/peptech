@@ -20,6 +20,7 @@ export function CartDrawer() {
     finalSubtotal,
     autoSavings,
     appliedPromo,
+    removePromoCode,
     freeShipping,
   } = useCart()
 
@@ -373,7 +374,16 @@ export function CartDrawer() {
               {/* Manual Promotional Code Discount */}
               {appliedPromo && promoDiscount > 0 && (
                 <div className="flex items-center justify-between text-[#00c5a0] font-semibold">
-                  <span>Promo Code ({appliedPromo.code})</span>
+                  <span className="flex items-center gap-2">
+                    <span>Promo Code ({appliedPromo.code})</span>
+                    <button
+                      type="button"
+                      onClick={removePromoCode}
+                      className="text-[11px] font-medium text-[#94a3b8] hover:text-red-500 underline underline-offset-2 cursor-pointer transition-colors"
+                    >
+                      Remove
+                    </button>
+                  </span>
                   <span>-£{promoDiscount.toFixed(2)}</span>
                 </div>
               )}
