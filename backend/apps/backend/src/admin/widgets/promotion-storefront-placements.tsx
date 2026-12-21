@@ -191,9 +191,6 @@ const StorefrontPromoPlacementsWidget = () => {
               <Heading level="h2" className="text-sm font-semibold text-ui-fg-base">
                 Storefront Promo Placements
               </Heading>
-              <StatusBadge color={hasExplicitConfig ? "green" : "orange"}>
-                {hasExplicitConfig ? "Custom" : "Auto (Latest)"}
-              </StatusBadge>
             </div>
             <Text size="small" className="text-ui-fg-subtle">
               Choose which manual promotion code displays in each storefront location. Customers can still type any active code manually at checkout.
