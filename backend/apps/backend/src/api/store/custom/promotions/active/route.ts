@@ -1,5 +1,9 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import {
+  emptyStorefrontPromoPlacements,
+  resolveStorefrontPromoPlacements,
+} from "../../../../../lib/commerce/promotion-placements"
 
 const DEFAULT_ALLOWED_ORIGIN_PATTERNS = [
   /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/,
@@ -302,7 +306,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     const freeShippingTitle = freeShippingPromo?.metadata?.title || `Free Tracked 24 Shipping over £${freeShippingThreshold}`
     const freeShippingCode = freeShippingPromo?.code || "FREESHIP150"
 
-    // 2. Fetch active manual promotion codes (is_automatic: false) to feature on storefront
+    // 2. Fetch all manual promotion codes (is_automatic: false) so explicit
+    // storefront_placements remain authoritative even if the assigned promo is disabled.
     const { data: manualPromos = [] } = await query.graph({
       entity: "promotion",
       fields: [
@@ -318,7 +323,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         "application_method.*",
       ],
       filters: {
-        status: "active",
         is_automatic: false,
       },
       pagination: {
@@ -326,53 +330,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       },
     })
 
-    // Filter out internal subscription-only codes like SUB28-10 if not meant for public input
-    const publicManualPromo = manualPromos.find((p: any) => {
-      // Must not have exhausted redemption limits
-      if (p.limit !== null && p.limit !== undefined && Number(p.used || 0) >= Number(p.limit)) {
-        return false
-      }
-      return true
-    })
-
-    let featuredPromo: any = null
-    if (publicManualPromo) {
-      const method = publicManualPromo.application_method
-      const mDiscountType = method?.type || "percentage"
-      const mDiscountValue = Number(method?.value || 10)
-      const mCurrencyCode = (method?.currency_code || "gbp").toLowerCase()
-      const mCurrencySymbol = mCurrencyCode === "usd" ? "$" : mCurrencyCode === "eur" ? "€" : "£"
-
-      const mBadgeText = mDiscountType === "percentage"
-        ? `${mDiscountValue}% Off`
-        : `${mCurrencySymbol}${mDiscountValue} Off`
-
-      const mSaveText = mDiscountType === "percentage"
-        ? `Save ${mDiscountValue}%`
-        : `Save ${mCurrencySymbol}${mDiscountValue}`
-
-      const rawTitle = publicManualPromo.metadata?.title
-      const title =
-        rawTitle && !/institutional research/i.test(String(rawTitle))
-          ? rawTitle
-          : publicManualPromo.code === "RESEARCH10" || /institutional research/i.test(String(rawTitle || ""))
-          ? `Customer Discount (${mBadgeText})`
-          : `Promo Code ${publicManualPromo.code}`
-      const announcement = `Use code ${publicManualPromo.code} for ${mBadgeText} one-time orders`
-
-      featuredPromo = {
-        id: publicManualPromo.id,
-        code: publicManualPromo.code,
-        title,
-        is_automatic: false,
-        discount_type: mDiscountType,
-        discount_value: mDiscountValue,
-        currency_code: mCurrencyCode,
-        badge_text: mBadgeText,
-        save_text: mSaveText,
-        announcement,
-      }
-    }
+    const { promoPlacements, featuredPromo } = resolveStorefrontPromoPlacements(manualPromos)
 
     return res.status(200).json({
       success: true,
@@ -389,6 +347,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         save_text: autoSaveText,
       },
       featured_promo: featuredPromo,
+      promo_placements: promoPlacements,
       free_shipping: {
         enabled: freeShippingEnabled,
         threshold: freeShippingThreshold,
@@ -419,18 +378,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         badge_text: "10% Off",
         save_text: "Save 10%",
       },
-      featured_promo: {
-        id: "promo_01RESEARCH10PEPT",
-        code: "RESEARCH10",
-        title: "Customer Discount (10% Off)",
-        is_automatic: false,
-        discount_type: "percentage",
-        discount_value: 10,
-        currency_code: "gbp",
-        badge_text: "10% Off",
-        save_text: "Save 10%",
-        announcement: "Use code RESEARCH10 for 10% off one-time orders",
-      },
+      featured_promo: null,
+      promo_placements: emptyStorefrontPromoPlacements(),
       free_shipping: {
         enabled: true,
         threshold: 150,

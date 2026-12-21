@@ -61,6 +61,41 @@ export interface FeaturedPromoConfig {
   announcement: string
 }
 
+export interface PromoPlacements {
+  top_bar: FeaturedPromoConfig | null
+  cart: FeaturedPromoConfig | null
+  checkout: FeaturedPromoConfig | null
+  review_reward: FeaturedPromoConfig | null
+}
+
+export const EMPTY_PROMO_PLACEMENTS: PromoPlacements = {
+  top_bar: null,
+  cart: null,
+  checkout: null,
+  review_reward: null,
+}
+
+function normalizeFeaturedPromo(raw: any): FeaturedPromoConfig | null {
+  if (!raw || typeof raw !== "object" || !raw.code) return null
+  return {
+    id: String(raw.id || ""),
+    code: String(raw.code),
+    title: String(raw.title || `Promo Code ${raw.code}`),
+    isAutomatic: false,
+    discountType:
+      raw.discount_type === "fixed" || raw.discountType === "fixed"
+        ? "fixed"
+        : "percentage",
+    discountValue: Number(raw.discount_value ?? raw.discountValue ?? 10),
+    currencyCode: String(raw.currency_code || raw.currencyCode || "gbp"),
+    badgeText: String(raw.badge_text || raw.badgeText || "10% Off"),
+    saveText: String(raw.save_text || raw.saveText || "Save 10%"),
+    announcement: String(
+      raw.announcement || `Use code ${raw.code} for discount on one-time orders`
+    ),
+  }
+}
+
 export interface FreeShippingConfig {
   enabled: boolean
   threshold: number
@@ -313,6 +348,7 @@ interface CartContextType {
   removePromoCode: () => void
   autoSavings: AutoSavingsConfig
   featuredPromo: FeaturedPromoConfig | null
+  promoPlacements: PromoPlacements
   freeShipping: FreeShippingConfig
   isFreeShippingUnlocked: boolean
   isOptionEligibleForFree: (option: ShippingOption | null | undefined) => boolean
@@ -363,6 +399,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromotion | null>(null)
   const [autoSavings, setAutoSavings] = useState<AutoSavingsConfig>(DEFAULT_AUTO_SAVINGS)
   const [featuredPromo, setFeaturedPromo] = useState<FeaturedPromoConfig | null>(null)
+  const [promoPlacements, setPromoPlacements] = useState<PromoPlacements>(EMPTY_PROMO_PLACEMENTS)
   const [freeShipping, setFreeShipping] = useState<FreeShippingConfig>(DEFAULT_FREE_SHIPPING)
 
   const setDestination = (dest: "UK" | "INTL") => {
@@ -453,11 +490,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
       }
       const savedFeatured = localStorage.getItem("peptech_featured_promo")
+      let hydratedFeatured: FeaturedPromoConfig | null = null
       if (savedFeatured) {
-        const parsedFeatured = JSON.parse(savedFeatured)
-        if (parsedFeatured && parsedFeatured.code) {
-          setFeaturedPromo(parsedFeatured)
+        hydratedFeatured = normalizeFeaturedPromo(JSON.parse(savedFeatured))
+        if (hydratedFeatured) {
+          setFeaturedPromo(hydratedFeatured)
         }
+      }
+      const savedPlacements = localStorage.getItem("peptech_promo_placements")
+      if (savedPlacements) {
+        const parsedPlacements = JSON.parse(savedPlacements)
+        if (parsedPlacements && typeof parsedPlacements === "object") {
+          setPromoPlacements({
+            top_bar: normalizeFeaturedPromo(parsedPlacements.top_bar),
+            cart: normalizeFeaturedPromo(parsedPlacements.cart),
+            checkout: normalizeFeaturedPromo(parsedPlacements.checkout),
+            review_reward: normalizeFeaturedPromo(parsedPlacements.review_reward),
+          })
+        }
+      } else if (hydratedFeatured) {
+        setPromoPlacements({
+          top_bar: hydratedFeatured,
+          cart: hydratedFeatured,
+          checkout: hydratedFeatured,
+          review_reward: hydratedFeatured,
+        })
       }
       const savedFreeShipping = localStorage.getItem("peptech_free_shipping")
       if (savedFreeShipping) {
@@ -521,27 +578,45 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             } catch {}
           }
 
-          if (data?.success && data?.featured_promo) {
-            const freshFeatured: FeaturedPromoConfig = {
-              id: data.featured_promo.id,
-              code: data.featured_promo.code,
-              title: data.featured_promo.title,
-              isAutomatic: false,
-              discountType: data.featured_promo.discount_type || "percentage",
-              discountValue: Number(data.featured_promo.discount_value || 10),
-              currencyCode: data.featured_promo.currency_code || "gbp",
-              badgeText: data.featured_promo.badge_text || "10% Off",
-              saveText: data.featured_promo.save_text || "Save 10%",
-              announcement: data.featured_promo.announcement || `Use code ${data.featured_promo.code} for discount on one-time orders`,
+          if (data?.success && data?.promo_placements && typeof data.promo_placements === "object") {
+            const freshPlacements: PromoPlacements = {
+              top_bar: normalizeFeaturedPromo(data.promo_placements.top_bar),
+              cart: normalizeFeaturedPromo(data.promo_placements.cart),
+              checkout: normalizeFeaturedPromo(data.promo_placements.checkout),
+              review_reward: normalizeFeaturedPromo(data.promo_placements.review_reward),
             }
-            setFeaturedPromo(freshFeatured)
+            setPromoPlacements(freshPlacements)
+            setFeaturedPromo(freshPlacements.top_bar)
             try {
-              localStorage.setItem("peptech_featured_promo", JSON.stringify(freshFeatured))
+              localStorage.setItem("peptech_promo_placements", JSON.stringify(freshPlacements))
+              if (freshPlacements.top_bar) {
+                localStorage.setItem("peptech_featured_promo", JSON.stringify(freshPlacements.top_bar))
+              } else {
+                localStorage.removeItem("peptech_featured_promo")
+              }
+            } catch {}
+          } else if (data?.success && data?.featured_promo) {
+            const freshFeatured = normalizeFeaturedPromo(data.featured_promo)
+            setFeaturedPromo(freshFeatured)
+            const legacyPlacements: PromoPlacements = {
+              top_bar: freshFeatured,
+              cart: freshFeatured,
+              checkout: freshFeatured,
+              review_reward: freshFeatured,
+            }
+            setPromoPlacements(legacyPlacements)
+            try {
+              if (freshFeatured) {
+                localStorage.setItem("peptech_featured_promo", JSON.stringify(freshFeatured))
+                localStorage.setItem("peptech_promo_placements", JSON.stringify(legacyPlacements))
+              }
             } catch {}
           } else if (data?.success && data?.featured_promo === null) {
             setFeaturedPromo(null)
+            setPromoPlacements(EMPTY_PROMO_PLACEMENTS)
             try {
               localStorage.removeItem("peptech_featured_promo")
+              localStorage.removeItem("peptech_promo_placements")
             } catch {}
           }
 
@@ -1012,6 +1087,7 @@ function getItemFormat(item: CartItem): "pen_set" | "refill" | "vial" {
         removePromoCode,
         autoSavings,
         featuredPromo,
+        promoPlacements,
         freeShipping,
         isFreeShippingUnlocked,
         isOptionEligibleForFree,

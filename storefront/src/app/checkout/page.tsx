@@ -34,7 +34,7 @@ function CheckoutContent() {
     applyPromoCode,
     removePromoCode,
     autoSavings,
-    featuredPromo,
+    promoPlacements,
     shippingCost,
     destination,
     country,
@@ -590,7 +590,7 @@ function CheckoutContent() {
 
           {/* Promo / Coupon Box */}
           <div className="space-y-2">
-            {featuredPromo && !appliedPromo && (
+            {promoPlacements.checkout && !appliedPromo && (
               <div className="rounded-xl bg-slate-900/60 border border-slate-700/60 p-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="bg-[#16A6A3] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
@@ -598,21 +598,23 @@ function CheckoutContent() {
                   </span>
                   <span className="text-xs text-slate-300 truncate">
                     Active promo:{" "}
-                    <strong className="text-white">{featuredPromo.code}</strong>{" "}
-                    ({featuredPromo.badgeText})
+                    <strong className="text-white">{promoPlacements.checkout.code}</strong>{" "}
+                    ({promoPlacements.checkout.badgeText})
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={async () => {
+                    if (!promoPlacements.checkout) return;
+                    const code = promoPlacements.checkout.code;
                     setCouponLoading(true);
                     setCouponError("");
-                    const res = await applyPromoCode(featuredPromo.code);
+                    const res = await applyPromoCode(code);
                     setCouponLoading(false);
                     if (!res.success) {
                       setCouponError(res.message || "Failed to apply code.");
                     } else {
-                      setCouponCode(featuredPromo.code);
+                      setCouponCode(code);
                     }
                   }}
                   className="text-xs text-[#00C5A0] hover:underline font-semibold shrink-0 ml-2 cursor-pointer"

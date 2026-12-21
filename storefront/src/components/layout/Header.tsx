@@ -16,10 +16,11 @@ export function Header() {
     itemCount,
     setIsDrawerOpen,
     autoSavings,
-    featuredPromo,
+    promoPlacements,
     applyPromoCode,
     appliedPromo,
   } = useCart()
+  const topBarPromo = promoPlacements.top_bar
   const { customer, isAuthenticated } = useCustomer()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [shopMenuOpen, setShopMenuOpen] = useState(false)
@@ -155,15 +156,15 @@ export function Header() {
           <div className="animate-marquee-ltr flex items-center select-none py-1">
             {/* Repeated Sequence 1 */}
             <div className="flex items-center gap-3 shrink-0 px-3">
-              {featuredPromo ? (
+              {topBarPromo ? (
                 <>
                   <span className="bg-[#16a6a3]/25 text-[#00c5a0] text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide uppercase border border-[#16a6a3]/40 shrink-0">
                     Promo
                   </span>
                   <span className="font-normal text-[#e2e8f0] text-[11.5px] whitespace-nowrap">
-                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
+                    Use code <strong className="font-bold text-white tracking-wider">{topBarPromo.code}</strong> for {topBarPromo.badgeText} one-time orders
                   </span>
-                  {appliedPromo?.code === featuredPromo.code ? (
+                  {appliedPromo?.code === topBarPromo.code ? (
                     <span className="text-[10.5px] font-semibold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
                       ✓ Applied
                     </span>
@@ -172,7 +173,7 @@ export function Header() {
                       type="button"
                       onClick={async (e) => {
                         e.stopPropagation()
-                        await applyPromoCode(featuredPromo.code)
+                        await applyPromoCode(topBarPromo.code)
                         setIsDrawerOpen(true)
                       }}
                       className="text-[11px] font-semibold text-[#16a6a3] hover:text-white underline underline-offset-2 transition-colors cursor-pointer shrink-0"
@@ -199,15 +200,15 @@ export function Header() {
 
             {/* Repeated Sequence 2 (Identical for seamless infinite loop) */}
             <div className="flex items-center gap-3 shrink-0 px-3" aria-hidden="true">
-              {featuredPromo ? (
+              {topBarPromo ? (
                 <>
                   <span className="bg-[#16a6a3]/25 text-[#00c5a0] text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide uppercase border border-[#16a6a3]/40 shrink-0">
                     Promo
                   </span>
                   <span className="font-normal text-[#e2e8f0] text-[11.5px] whitespace-nowrap">
-                    Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
+                    Use code <strong className="font-bold text-white tracking-wider">{topBarPromo.code}</strong> for {topBarPromo.badgeText} one-time orders
                   </span>
-                  {appliedPromo?.code === featuredPromo.code ? (
+                  {appliedPromo?.code === topBarPromo.code ? (
                     <span className="text-[10.5px] font-semibold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
                       ✓ Applied
                     </span>
@@ -216,7 +217,7 @@ export function Header() {
                       type="button"
                       onClick={async (e) => {
                         e.stopPropagation()
-                        await applyPromoCode(featuredPromo.code)
+                        await applyPromoCode(topBarPromo.code)
                         setIsDrawerOpen(true)
                       }}
                       className="text-[11px] font-semibold text-[#16a6a3] hover:text-white underline underline-offset-2 transition-colors cursor-pointer shrink-0"
@@ -246,15 +247,15 @@ export function Header() {
         {/* Desktop Static Announcement Bar */}
         <div className="hidden sm:flex max-w-[1240px] w-full mx-auto items-center justify-between">
           <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-            {featuredPromo ? (
+            {topBarPromo ? (
               <div className="flex items-center gap-2">
                 <span className="bg-[#16a6a3]/25 text-[#00c5a0] text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide uppercase border border-[#16a6a3]/40">
                   Promo
                 </span>
                 <span className="font-normal text-[#e2e8f0] truncate text-[11.5px] sm:text-[12px]">
-                  Use code <strong className="font-bold text-white tracking-wider">{featuredPromo.code}</strong> for {featuredPromo.badgeText} one-time orders
+                  Use code <strong className="font-bold text-white tracking-wider">{topBarPromo.code}</strong> for {topBarPromo.badgeText} one-time orders
                 </span>
-                {appliedPromo?.code === featuredPromo.code ? (
+                {appliedPromo?.code === topBarPromo.code ? (
                   <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30 shrink-0">
                     ✓ Applied
                   </span>
@@ -262,7 +263,7 @@ export function Header() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await applyPromoCode(featuredPromo.code)
+                      await applyPromoCode(topBarPromo.code)
                       setIsDrawerOpen(true)
                     }}
                     className="text-[11px] font-semibold text-[#16a6a3] hover:text-white underline underline-offset-2 ml-1 transition-colors cursor-pointer shrink-0"

@@ -515,7 +515,8 @@ interface WriteReviewModalProps {
 }
 
 function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalProps) {
-  const { featuredPromo } = useCart()
+  const { promoPlacements } = useCart()
+  const rewardPromo = promoPlacements.review_reward
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [direction, setDirection] = useState<"next" | "prev">("next")
   const [isAnimating, setIsAnimating] = useState(false)
@@ -656,7 +657,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
 
               <div className="w-full max-w-[380px] border border-slate-200 rounded-2xl p-6 bg-slate-50/60 shadow-xs flex flex-col items-center">
                 <h4 className="text-[16px] font-bold text-[#0B1F3A] mb-4">
-                  {featuredPromo?.code ? `Get ${featuredPromo.badgeText} your next purchase` : "Upload a product photo (optional)"}
+                  {rewardPromo?.code ? `Get ${rewardPromo.badgeText} your next purchase` : "Upload a product photo (optional)"}
                 </h4>
 
                 <input
@@ -754,20 +755,20 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
                 Your verified review has been submitted and posted for {productTitle}.
               </p>
 
-              {/* Active Discount Coupon Card (if featured promo is configured in Admin) */}
-              {featuredPromo?.code && (
+              {/* Active Discount Coupon Card (if review reward promo is configured in Admin) */}
+              {rewardPromo?.code && (
                 <div className="w-full max-w-[320px] bg-slate-50 border border-slate-200 rounded-xl p-4 mt-6 text-center">
                   <span className="text-[11px] font-bold text-[#16A6A3] uppercase tracking-wider block mb-1">
                     Your Reward Coupon
                   </span>
                   <div className="flex items-center justify-center gap-2">
                     <span className="font-mono font-bold text-[18px] text-[#0B1F3A] tracking-widest">
-                      {featuredPromo.code}
+                      {rewardPromo.code}
                     </span>
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(featuredPromo.code)
+                        navigator.clipboard.writeText(rewardPromo.code)
                         setCopiedCode(true)
                         setTimeout(() => setCopiedCode(false), 2000)
                       }}
@@ -777,7 +778,7 @@ function WriteReviewModal({ productTitle, onClose, onSubmit }: WriteReviewModalP
                     </button>
                   </div>
                   <span className="text-[11px] text-slate-400 mt-1 block">
-                    {featuredPromo.badgeText} on your next one-time order
+                    {rewardPromo.badgeText} on your next one-time order
                   </span>
                 </div>
               )}

@@ -5,7 +5,7 @@ import React from "react"
 import Script from "next/script"
 
 export function MetaPixel({ pixelId: propPixelId }: { pixelId?: string } = {}) {
-  const pixelId = (propPixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.META_PIXEL_ID)?.trim()
+  const pixelId = propPixelId?.trim()
 
   // Do not render broken script tags if pixel ID is missing
   if (!pixelId) {

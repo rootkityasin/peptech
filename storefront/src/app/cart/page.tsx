@@ -22,7 +22,7 @@ function CartContent() {
     applyPromoCode,
     removePromoCode,
     autoSavings,
-    featuredPromo,
+    promoPlacements,
     isFreeShippingUnlocked,
     shippingCost,
     selectedShippingOption,
@@ -250,23 +250,25 @@ function CartContent() {
 
                 {/* Promo Code Section */}
                 <div className="space-y-2">
-                  {featuredPromo && !appliedPromo && (
+                  {promoPlacements.cart && !appliedPromo && (
                     <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-[#0b1f3a]">
                       <div className="flex items-center gap-2 truncate">
                         <span className="bg-[#16a6a3] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CODE</span>
-                        <span className="truncate">Active promo: <strong>{featuredPromo.code}</strong> ({featuredPromo.badgeText})</span>
+                        <span className="truncate">Active promo: <strong>{promoPlacements.cart.code}</strong> ({promoPlacements.cart.badgeText})</span>
                       </div>
                       <button
                         type="button"
                         onClick={async () => {
+                          if (!promoPlacements.cart) return
+                          const code = promoPlacements.cart.code
                           setPromoLoading(true)
                           setPromoError("")
-                          const res = await applyPromoCode(featuredPromo.code)
+                          const res = await applyPromoCode(code)
                           setPromoLoading(false)
                           if (!res.success) {
                             setPromoError(res.message || "Failed to apply promo.")
                           } else {
-                            setPromoInput(featuredPromo.code)
+                            setPromoInput(code)
                           }
                         }}
                         className="text-[#16a6a3] hover:underline font-bold shrink-0 ml-2 cursor-pointer"
